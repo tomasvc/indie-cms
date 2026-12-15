@@ -1,7 +1,6 @@
 "use client"
 
 import {
-    ChevronsUpDown,
     LogOut,
     Settings,
 } from "lucide-react"
@@ -20,20 +19,31 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
-} from "@/components/ui/sidebar"
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { profileQuery, userQuery } from "@/lib/queries/account";
+import { cn } from "@/lib/utils";
 
-export function NavUser() {
+type User = { full_name: string; email: string; avatar_url?: string | null };
+
+/** "Alex Rivera" → "AR"; one name gives one letter. */
+function initials(name: string) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "?";
+    const first = parts[0].charAt(0);
+    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+    return (first + last).toUpperCase();
+}
+
+/**
+ * The account menu, opened from the avatar. Sits at the foot of the navigation rail
+ * (menu opens to the right) and at the end of the phone bar (menu opens below).
+ */
+export function NavUser({ side = "right", className }: { side?: "right" | "bottom"; className?: string }) {
     const { data: authUser } = useQuery(userQuery);
     const { data: profile } = useQuery(profileQuery);
-    if (!authUser || profile === undefined) return null;
+    // Hold the avatar's space while the account loads
+    if (!authUser || profile === undefined) return <span className={cn("block size-11 shrink-0", className)} aria-hidden />;
 
     const demo = Boolean(authUser.is_anonymous);
     const metadataName = typeof authUser.user_metadata?.full_name === "string" ? authUser.user_metadata.full_name : "";
@@ -43,82 +53,71 @@ export function NavUser() {
         <NavUserMenu
             user={{ email: authUser.email ?? "", full_name: fullName || (demo ? "Alex Rivera" : ""), avatar_url: profile?.avatar_url ?? null }}
             demo={demo}
+            side={side}
+            className={className}
         />
     );
 }
 
-function NavUserMenu({
-    user,
-    demo,
-}: {
-    user: {
-        full_name: string
-        email: string
-        avatar_url?: string | null
-    },
-    demo: boolean
-}) {
-    const { isMobile } = useSidebar()
+function UserAvatar({ user, className }: { user: User; className?: string }) {
+    return (
+        <Avatar className={cn("size-9 after:hidden", className)}>
+            {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
+            <AvatarFallback className="bg-wr-mist text-[12px] font-bold text-[#112e28] [font-family:inherit]">
+                {initials(user.full_name || user.email)}
+            </AvatarFallback>
+        </Avatar>
+    );
+}
 
+function NavUserMenu({ user, demo, side, className }: {
+    user: User;
+    demo: boolean;
+    side: "right" | "bottom";
+    className?: string;
+}) {
     const router = useRouter();
+    const name = user.full_name || user.email;
 
     return (
-        <SidebarMenu>
-            <SidebarMenuItem>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton
-                            size="lg"
-                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                        >
-                            <Avatar className="h-8 w-8 rounded-lg">
-                                {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
-                                <AvatarFallback className="rounded-lg">{user.full_name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium text-foreground">{user.full_name}</span>
-                                {!demo &&
-                                    <span className="truncate text-[13px] text-muted-foreground">{user.email}</span>
-                                }
-                            </div>
-                            <ChevronsUpDown className="ml-auto size-4" />
-                        </SidebarMenuButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                        side={isMobile ? "bottom" : "right"}
-                        align="end"
-                        sideOffset={4}
-                    >
-                        <DropdownMenuLabel className="p-0 font-normal">
-                            <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                                <Avatar className="h-8 w-8 rounded-lg">
-                                    {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
-                                    <AvatarFallback className="rounded-lg">{user.full_name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-medium text-foreground">{user.full_name}</span>
-                                    {!demo &&
-                                        <span className="truncate text-[13px] text-muted-foreground">{user.email}</span>
-                                    }
-                                </div>
-                            </div>
-                        </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                            <DropdownMenuItem onClick={() => router.push("/settings")}>
-                                <Settings />
-                                Settings
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => router.push("/auth/logout")}>
-                            <LogOut />
-                            Log out
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </SidebarMenuItem>
-        </SidebarMenu>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button
+                    type="button"
+                    aria-label={`Account menu for ${name}`}
+                    className={cn(
+                        "grid size-11 shrink-0 place-items-center rounded-full outline-none transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/60",
+                        className
+                    )}
+                >
+                    <UserAvatar user={user} />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="min-w-56 rounded-lg" side={side} align="end" sideOffset={side === "right" ? 12 : 6}>
+                <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                        <UserAvatar user={user} className="size-8" />
+                        <div className="grid flex-1 text-left text-sm leading-tight">
+                            <span className="truncate font-medium text-foreground">{user.full_name}</span>
+                            {!demo &&
+                                <span className="truncate text-[13px] text-muted-foreground">{user.email}</span>
+                            }
+                        </div>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem onClick={() => router.push("/settings")}>
+                        <Settings />
+                        Settings
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/auth/logout")}>
+                    <LogOut />
+                    Log out
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     )
 }

@@ -1,117 +1,69 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { panelClass } from "./workroom";
 
+/** The dashboard's shape while data loads: same regions, same order, same panels as the real page. */
 export function DashboardFallback() {
     return (
-        <div className="flex-1 w-full flex flex-col gap-3 animate-fadein" aria-busy="true" aria-label="Loading dashboard">
-            {/* Page header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
-                <div>
-                    <Skeleton className="h-8 w-36 mb-2" />
-                    <Skeleton className="h-4 w-40" />
+        <div className="flex w-full flex-1 flex-col gap-5 pb-6 @4xl/dash:gap-6" aria-busy="true" aria-label="Loading dashboard">
+            <div className="flex flex-wrap items-start justify-between gap-4 @4xl/dash:pt-1">
+                <div className="flex-1 basis-80">
+                    <Skeleton className="h-9 w-48 bg-card" />
+                    <Skeleton className="mt-3 h-4 w-72 max-w-full bg-card" />
                 </div>
-                <div className="flex gap-2">
-                    <Skeleton className="h-8 w-32" />
-                    <Skeleton className="h-8 w-32" />
+                <div className="flex w-full gap-2 @xl/dash:w-auto">
+                    <Skeleton className="h-11 flex-1 rounded-[12px] bg-card @xl/dash:w-24 @xl/dash:flex-none" />
+                    <Skeleton className="h-11 flex-1 rounded-[12px] bg-card @xl/dash:w-32 @xl/dash:flex-none" />
+                    <Skeleton className="h-11 flex-1 rounded-[12px] bg-card @xl/dash:w-36 @xl/dash:flex-none" />
                 </div>
             </div>
 
-            {/* Needs attention */}
-            <Card className="gap-0">
-                <CardHeader className="border-b">
-                    <CardTitle><Skeleton className="h-4 w-32" /></CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3 py-3">
-                    <Skeleton className="h-10 w-full rounded" />
-                    <Skeleton className="h-10 w-full rounded" />
-                </CardContent>
-            </Card>
-
-            {/* Top stats bar skeleton - matches TopStats Card layout */}
-            <Card className="grid grid-cols-2 lg:grid-cols-4 gap-0 rounded-lg p-0">
-                {[...Array(4)].map((_, i) => (
-                    <div
-                        key={i}
-                        className={cn(
-                            "flex flex-col gap-1 p-4",
-                            i % 2 === 1 && "border-l",
-                            i < 2 && "border-b lg:border-b-0",
-                            i === 2 && "lg:border-l"
-                        )}
-                    >
-                        <div className="flex justify-between items-center">
-                            <Skeleton className="h-3 w-24" />
-                            <Skeleton className="h-4 w-4 rounded-full" />
-                        </div>
-                        <div>
-                            <Skeleton className="h-7 w-20 mb-1" />
-                            <Skeleton className="h-3 w-12" />
-                        </div>
+            <div className="flex flex-col gap-4 @4xl/dash:grid @4xl/dash:grid-cols-[minmax(0,728fr)_minmax(19rem,396fr)] @4xl/dash:gap-5">
+                <div className="order-1 flex flex-col gap-4 rounded-[21px] bg-wr-statement p-[18px] @2xl/dash:p-6 @4xl/dash:order-2">
+                    <Skeleton className="h-4 w-28 bg-wr-seam" />
+                    <Skeleton className="h-10 w-44 bg-wr-seam @4xl/dash:h-12" />
+                    <Skeleton className="h-4 w-56 bg-wr-seam" />
+                    <div className="grid grid-cols-2 gap-4 border-t border-wr-seam pt-4">
+                        <Skeleton className="h-12 bg-wr-seam" />
+                        <Skeleton className="h-12 bg-wr-seam" />
                     </div>
-                ))}
-            </Card>
-
-            {/* Coming up (2 columns) + Insights */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                <Card className="lg:col-span-2">
-                    <CardHeader className="border-b">
-                        <CardTitle><Skeleton className="h-4 w-24" /></CardTitle>
-                    </CardHeader>
-                    <CardContent className="divide-y">
-                        <div className="pb-3">
-                            <Skeleton className="h-3 w-28 mb-2" />
-                            <Skeleton className="h-16 w-full rounded" />
+                </div>
+                <div className={cn(panelClass, "order-2 @4xl/dash:order-1")}>
+                    <Skeleton className="h-7 w-48" />
+                    <div className="divide-y">
+                        {[0, 1, 2].map((row) => (
+                            <div key={row} className="flex items-center gap-3.5 py-4">
+                                <Skeleton className="size-10 shrink-0 rounded-[12px]" />
+                                <div className="flex-1">
+                                    <Skeleton className="h-4 w-3/5" />
+                                    <Skeleton className="mt-2 h-3 w-2/5" />
+                                </div>
+                                <Skeleton className="hidden h-10 w-36 rounded-[12px] @xl/dash:block" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className={cn(panelClass, "order-3")}>
+                    <Skeleton className="h-5 w-40" />
+                    <div className="divide-y">
+                        {[0, 1, 2].map((row) => (
+                            <div key={row} className="flex items-center gap-3.5 py-3.5">
+                                <Skeleton className="size-10 shrink-0 rounded-[12px]" />
+                                <Skeleton className="h-4 flex-1" />
+                                <Skeleton className="h-2 w-24 rounded-full" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="order-4 flex flex-col gap-3 px-[18px] pt-2 @4xl/dash:px-2 @4xl/dash:pt-[22px]">
+                    <Skeleton className="h-5 w-36 bg-card" />
+                    {[0, 1, 2].map((row) => (
+                        <div key={row} className="flex items-center gap-3">
+                            <Skeleton className="h-11 w-[4.75rem] rounded-[12px] bg-card" />
+                            <Skeleton className="h-4 flex-1 bg-card" />
                         </div>
-                        <div className="pt-3">
-                            <Skeleton className="h-3 w-32 mb-2" />
-                            <Skeleton className="h-12 w-full rounded" />
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="border-b">
-                        <CardTitle><Skeleton className="h-4 w-20" /></CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-2">
-                        <Skeleton className="h-14 w-full rounded-lg" />
-                        <div className="pt-2">
-                            <Skeleton className="h-3 w-24 mb-2" />
-                            <Skeleton className="h-20 w-full rounded" />
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Unpaid invoices + Recent activity - matches grid-cols-2 */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                <Card>
-                    <CardHeader className="border-b">
-                        <CardTitle><Skeleton className="h-4 w-28" /></CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <Skeleton className="h-6 w-20 mb-3" />
-                        <Skeleton className="h-24 w-full rounded-lg" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="border-b">
-                        <CardTitle><Skeleton className="h-4 w-40" /></CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        <div className="px-4 py-2 flex gap-4 border-b">
-                            <Skeleton className="h-3 w-16" />
-                            <Skeleton className="h-3 w-16" />
-                            <Skeleton className="h-3 w-16" />
-                            <Skeleton className="h-3 w-16" />
-                        </div>
-                        <div className="p-4 space-y-2">
-                            <Skeleton className="h-10 w-full rounded" />
-                            <Skeleton className="h-10 w-full rounded" />
-                            <Skeleton className="h-10 w-full rounded" />
-                        </div>
-                    </CardContent>
-                </Card>
+                    ))}
+                </div>
             </div>
         </div>
     );

@@ -1,10 +1,10 @@
 import { HistoryIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import type { DashboardCoreData } from "@/lib/queries/dashboard";
 import { getSinceLastVisit } from "@/lib/dashboard/since-last-visit";
-import { daysBetween, formatMoneyByCurrency, todayISO } from "@/lib/money";
+import { daysBetween, todayISO } from "@/lib/money";
+import { moneyTotals } from "./workroom";
 
-/** A one-line catch-up after time away. Hidden when nothing happened. */
+/** A one-line catch-up under the page title after time away. Hidden when nothing happened. */
 export function SinceLastVisit({ data, previousVisit, locale, currency }: {
     data: DashboardCoreData;
     previousVisit: string | null;
@@ -20,19 +20,17 @@ export function SinceLastVisit({ data, previousVisit, locale, currency }: {
     if (summary.isEmpty) return null;
 
     const parts = [
-        summary.paid.count > 0 && `${formatMoneyByCurrency(summary.paid.totals, locale, currency)} paid (${summary.paid.count} ${summary.paid.count === 1 ? "invoice" : "invoices"})`,
+        summary.paid.count > 0 && `${moneyTotals(summary.paid.totals, locale, currency)} paid`,
         summary.becameOverdue.count > 0 && `${summary.becameOverdue.count} ${summary.becameOverdue.count === 1 ? "invoice" : "invoices"} went overdue`,
         summary.deadlinesMissed > 0 && `${summary.deadlinesMissed} task ${summary.deadlinesMissed === 1 ? "deadline" : "deadlines"} passed`,
         summary.tasksDone > 0 && `${summary.tasksDone} ${summary.tasksDone === 1 ? "task" : "tasks"} finished`,
-    ].filter(Boolean);
+    ].filter((part): part is string => Boolean(part));
+    const list = new Intl.ListFormat("en", { type: "conjunction" }).format(parts);
 
     return (
-        <Card className="flex flex-row items-center gap-3 px-4 py-3">
-            <HistoryIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="text-[14px] text-foreground">
-                <span className="font-medium">Since your last visit {days === 1 ? "yesterday" : `${days} days ago`}:</span>{" "}
-                {parts.join(" · ")}
-            </p>
-        </Card>
+        <p className="mt-2 flex items-start gap-2 text-[14px] font-medium text-muted-foreground @xl/dash:text-[15px]">
+            <HistoryIcon className="mt-[3px] hidden size-4 shrink-0 @xl/dash:block" aria-hidden />
+            <span className="text-pretty">{days === 1 ? "Since yesterday" : `Since your visit ${days} days ago`}: {list}.</span>
+        </p>
     );
 }

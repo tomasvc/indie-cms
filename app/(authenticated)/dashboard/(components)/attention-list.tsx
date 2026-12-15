@@ -17,10 +17,10 @@ export function AttentionList({ rows, visible = 4 }: { rows: React.ReactNode[]; 
                     type="button"
                     onClick={() => setExpanded((value) => !value)}
                     aria-expanded={expanded}
-                    className="flex w-full items-center justify-center gap-1.5 border-t px-4 py-2.5 text-[13px] font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 border-t text-[14px] font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                 >
                     {expanded ? "Show less" : `Show ${hidden} more`}
-                    <ChevronDownIcon className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden />
+                    <ChevronDownIcon className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} aria-hidden />
                 </button>
             )}
         </>

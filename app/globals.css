@@ -43,6 +43,19 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  /* Workroom (dashboard only): see .workroom below */
+  --color-wr-statement: var(--wr-statement);
+  --color-wr-on-statement: var(--wr-on-statement);
+  --color-wr-frost: var(--wr-frost);
+  --color-wr-mint: var(--wr-mint);
+  --color-wr-seam: var(--wr-seam);
+  --color-wr-lime: var(--wr-lime);
+  --color-wr-late: var(--wr-late);
+  --color-wr-warn: var(--wr-warn);
+  --color-wr-soft: var(--wr-soft);
+  --color-wr-tile: var(--wr-tile);
+  --color-wr-avatar: var(--wr-avatar);
+  --color-wr-mist: var(--wr-mist);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-weight-light: 300;
@@ -296,5 +309,112 @@
 
   .font-bold {
     font-weight: 700 !important;
+  }
+}
+
+/*
+ * Workroom: the dashboard's visual language (sage paper, white panels, one deep-green statement,
+ * lime only on the open-action count). Scoped to the dashboard; the rest of the app keeps its tokens.
+ * The :has() rule carries the tokens to the whole shell wrapper on the dashboard route, so the
+ * gutter around the navigation rail and the phone bar sit on the same paper as the page.
+ */
+@layer base {
+  :where([data-slot="sidebar-wrapper"]:has(.workroom)),
+  .workroom {
+    --wr-paper: #edf2ef;
+    --wr-panel: #ffffff;
+    --wr-ink: #162e2a;
+    --wr-sub: #506761;
+    --wr-rule: #d4e1da;
+    --wr-accent: #125f4b;
+    --wr-statement: #112e28;
+    --wr-on-statement: #ffffff;
+    --wr-frost: #c3d9d0;
+    --wr-mint: #97e5be;
+    --wr-seam: #36564d;
+    --wr-lime: #dcfa87;
+    --wr-late: #ad3b27;
+    --wr-warn: #ffece3;
+    --wr-soft: #e2f4ec;
+    --wr-tile: #f0f3f1;
+    --wr-avatar: #e5f0e9;
+
+    --background: var(--wr-paper);
+    --foreground: var(--wr-ink);
+    --card: var(--wr-panel);
+    --card-foreground: var(--wr-ink);
+    --muted: var(--wr-tile);
+    --muted-foreground: var(--wr-sub);
+    --border: var(--wr-rule);
+    --input: var(--wr-rule);
+    --primary: var(--wr-accent);
+    --primary-foreground: #ffffff;
+    --destructive: var(--wr-late);
+    --ring: var(--wr-accent);
+    --radius: 0.75rem;
+  }
+
+  .dark :where([data-slot="sidebar-wrapper"]:has(.workroom)),
+  .dark .workroom {
+    --wr-paper: #13211d;
+    --wr-panel: #1a2c27;
+    --wr-ink: #e4eeea;
+    --wr-sub: #9bb2ab;
+    --wr-rule: #2b433a;
+    --wr-accent: #74d3a9;
+    /* The statement stays the deepest surface; a seam border separates it from the ground */
+    --wr-statement: #04140f;
+    --wr-on-statement: #e9f2ee;
+    --wr-frost: #a7c3b8;
+    --wr-seam: #23423a;
+    --wr-late: #f19580;
+    --wr-warn: #44241c;
+    --wr-soft: #1d3a30;
+    --wr-tile: #22362f;
+    --wr-avatar: #22382f;
+    --primary-foreground: #06231a;
+  }
+
+  .workroom {
+    --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+  }
+
+  /*
+   * The navigation rail is Workroom on every page: it is shared chrome, so it must not change
+   * look between routes. Its tokens sit on the sidebar element itself (desktop rail and phone
+   * sheet both carry data-slot="sidebar"), and the generic tokens are re-pointed so shadcn
+   * controls inside it (the theme switch) adapt without one-off classes.
+   */
+  :root {
+    --wr-mist: #d8ebe1;
+  }
+
+  [data-slot="sidebar"] {
+    --sidebar: #112e28;
+    --sidebar-foreground: #c3d9d0;
+    --sidebar-accent: #2d5246;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #36564d;
+    --sidebar-ring: #97e5be;
+    --foreground: var(--sidebar-accent-foreground);
+    --muted: var(--sidebar-accent);
+    --ring: var(--sidebar-ring);
+    --border: var(--sidebar-border);
+  }
+
+  /* Dark: the rail stays the deepest surface, edged with a seam like the statement */
+  .dark [data-slot="sidebar"] {
+    --sidebar: #04140f;
+    --sidebar-foreground: #a7c3b8;
+    --sidebar-accent: #21433a;
+    --sidebar-accent-foreground: #e9f2ee;
+    --sidebar-border: #23423a;
+  }
+
+  .workroom ::selection {
+    background: color-mix(in oklab, var(--wr-accent) 24%, transparent);
+    color: var(--wr-ink);
   }
 }

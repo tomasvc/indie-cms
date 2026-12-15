@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T14:40:00Z",
+  "title": "Design System: Freelance OS (Workroom)",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Workroom Green",
+        "canonical": "#125f4b",
+        "tonalRamp": [
+          "oklch(15.0% 0.047 170.6)",
+          "oklch(26.4% 0.055 170.6)",
+          "oklch(37.9% 0.063 170.6)",
+          "oklch(49.3% 0.071 170.6)",
+          "oklch(60.7% 0.078 170.6)",
+          "oklch(72.1% 0.070 170.6)",
+          "oklch(83.6% 0.062 170.6)",
+          "oklch(95.0% 0.054 170.6)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Workroom Green (dark)",
+        "canonical": "#74d3a9",
+        "tonalRamp": [
+          "oklch(15.0% 0.065 163.5)",
+          "oklch(26.4% 0.077 163.5)",
+          "oklch(37.9% 0.088 163.5)",
+          "oklch(49.3% 0.099 163.5)",
+          "oklch(60.7% 0.109 163.5)",
+          "oklch(72.1% 0.098 163.5)",
+          "oklch(83.6% 0.086 163.5)",
+          "oklch(95.0% 0.075 163.5)"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "on-accent-dark": {
+        "role": "neutral",
+        "displayName": "On Accent (dark)",
+        "canonical": "#06231a",
+        "tonalRamp": [
+          "oklch(15.0% 0.023 169.1)",
+          "oklch(26.4% 0.027 169.1)",
+          "oklch(37.9% 0.031 169.1)",
+          "oklch(49.3% 0.035 169.1)",
+          "oklch(60.7% 0.039 169.1)",
+          "oklch(72.1% 0.035 169.1)",
+          "oklch(83.6% 0.031 169.1)",
+          "oklch(95.0% 0.027 169.1)"
+        ]
+      },
+      "statement": {
+        "role": "primary",
+        "displayName": "Statement Green",
+        "canonical": "#112e28",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 178.0)",
+          "oklch(26.4% 0.026 178.0)",
+          "oklch(37.9% 0.030 178.0)",
+          "oklch(49.3% 0.033 178.0)",
+          "oklch(60.7% 0.037 178.0)",
+          "oklch(72.1% 0.033 178.0)",
+          "oklch(83.6% 0.029 178.0)",
+          "oklch(95.0% 0.025 178.0)"
+        ]
+      },
+      "statement-dark": {
+        "role": "primary",
+        "displayName": "Statement Green (dark)",
+        "canonical": "#04140f",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 171.9)",
+          "oklch(26.4% 0.018 171.9)",
+          "oklch(37.9% 0.021 171.9)",
+          "oklch(49.3% 0.023 171.9)",
+          "oklch(60.7% 0.026 171.9)",
+          "oklch(72.1% 0.023 171.9)",
+          "oklch(83.6% 0.020 171.9)",
+          "oklch(95.0% 0.018 171.9)"
+        ]
+      },
+      "on-statement": {
+        "role": "neutral",
+        "displayName": "On Statement",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "on-statement-dark": {
+        "role": "neutral",
+        "displayName": "On Statement (dark)",
+        "canonical": "#e9f2ee",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 167.8)",
+          "oklch(26.4% 0.008 167.8)",
+          "oklch(37.9% 0.009 167.8)",
+          "oklch(49.3% 0.010 167.8)",
+          "oklch(60.7% 0.011 167.8)",
+          "oklch(72.1% 0.010 167.8)",
+          "oklch(83.6% 0.009 167.8)",
+          "oklch(95.0% 0.007 167.8)"
+        ]
+      },
+      "frost": {
+        "role": "secondary",
+        "displayName": "Frost",
+        "canonical": "#c3d9d0",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 169.2)",
+          "oklch(26.4% 0.019 169.2)",
+          "oklch(37.9% 0.021 169.2)",
+          "oklch(49.3% 0.024 169.2)",
+          "oklch(60.7% 0.026 169.2)",
+          "oklch(72.1% 0.024 169.2)",
+          "oklch(83.6% 0.021 169.2)",
+          "oklch(95.0% 0.018 169.2)"
+        ]
+      },
+      "frost-dark": {
+        "role": "secondary",
+        "displayName": "Frost (dark)",
+        "canonical": "#a7c3b8",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 169.7)",
+          "oklch(26.4% 0.024 169.7)",
+          "oklch(37.9% 0.027 169.7)",
+          "oklch(49.3% 0.031 169.7)",
+          "oklch(60.7% 0.034 169.7)",
+          "oklch(72.1% 0.030 169.7)",
+          "oklch(83.6% 0.027 169.7)",
+          "oklch(95.0% 0.023 169.7)"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#97e5be",
+        "tonalRamp": [
+          "oklch(15.0% 0.056 161.8)",
+          "oklch(26.4% 0.066 161.8)",
+          "oklch(37.9% 0.076 161.8)",
+          "oklch(49.3% 0.086 161.8)",
+          "oklch(60.7% 0.094 161.8)",
+          "oklch(72.1% 0.084 161.8)",
+          "oklch(83.6% 0.075 161.8)",
+          "oklch(95.0% 0.065 161.8)"
+        ]
+      },
+      "seam": {
+        "role": "secondary",
+        "displayName": "Seam",
+        "canonical": "#36564d",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 174.6)",
+          "oklch(26.4% 0.028 174.6)",
+          "oklch(37.9% 0.033 174.6)",
+          "oklch(49.3% 0.037 174.6)",
+          "oklch(60.7% 0.040 174.6)",
+          "oklch(72.1% 0.036 174.6)",
+          "oklch(83.6% 0.032 174.6)",
+          "oklch(95.0% 0.028 174.6)"
+        ]
+      },
+      "seam-dark": {
+        "role": "secondary",
+        "displayName": "Seam (dark)",
+        "canonical": "#23423a",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 175.4)",
+          "oklch(26.4% 0.028 175.4)",
+          "oklch(37.9% 0.032 175.4)",
+          "oklch(49.3% 0.036 175.4)",
+          "oklch(60.7% 0.040 175.4)",
+          "oklch(72.1% 0.035 175.4)",
+          "oklch(83.6% 0.031 175.4)",
+          "oklch(95.0% 0.027 175.4)"
+        ]
+      },
+      "lime": {
+        "role": "tertiary",
+        "displayName": "Lime",
+        "canonical": "#dcfa87",
+        "tonalRamp": [
+          "oklch(15.0% 0.086 121.3)",
+          "oklch(26.4% 0.101 121.3)",
+          "oklch(37.9% 0.116 121.3)",
+          "oklch(49.3% 0.131 121.3)",
+          "oklch(60.7% 0.144 121.3)",
+          "oklch(72.1% 0.129 121.3)",
+          "oklch(83.6% 0.114 121.3)",
+          "oklch(95.0% 0.099 121.3)"
+        ]
+      },
+      "late": {
+        "role": "tertiary",
+        "displayName": "Rust",
+        "canonical": "#ad3b27",
+        "tonalRamp": [
+          "oklch(15.0% 0.091 32.3)",
+          "oklch(26.4% 0.107 32.3)",
+          "oklch(37.9% 0.122 32.3)",
+          "oklch(49.3% 0.138 32.3)",
+          "oklch(60.7% 0.152 32.3)",
+          "oklch(72.1% 0.136 32.3)",
+          "oklch(83.6% 0.120 32.3)",
+          "oklch(95.0% 0.105 32.3)"
+        ]
+      },
+      "late-dark": {
+        "role": "tertiary",
+        "displayName": "Rust (dark)",
+        "canonical": "#f19580",
+        "tonalRamp": [
+          "oklch(15.0% 0.069 33.6)",
+          "oklch(26.4% 0.081 33.6)",
+          "oklch(37.9% 0.093 33.6)",
+          "oklch(49.3% 0.105 33.6)",
+          "oklch(60.7% 0.115 33.6)",
+          "oklch(72.1% 0.103 33.6)",
+          "oklch(83.6% 0.091 33.6)",
+          "oklch(95.0% 0.079 33.6)"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Blush",
+        "canonical": "#ffece3",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 47.1)",
+          "oklch(26.4% 0.017 47.1)",
+          "oklch(37.9% 0.019 47.1)",
+          "oklch(49.3% 0.022 47.1)",
+          "oklch(60.7% 0.024 47.1)",
+          "oklch(72.1% 0.021 47.1)",
+          "oklch(83.6% 0.019 47.1)",
+          "oklch(95.0% 0.016 47.1)"
+        ]
+      },
+      "warn-dark": {
+        "role": "tertiary",
+        "displayName": "Blush (dark)",
+        "canonical": "#44241c",
+        "tonalRamp": [
+          "oklch(15.0% 0.030 34.9)",
+          "oklch(26.4% 0.036 34.9)",
+          "oklch(37.9% 0.041 34.9)",
+          "oklch(49.3% 0.046 34.9)",
+          "oklch(60.7% 0.051 34.9)",
+          "oklch(72.1% 0.046 34.9)",
+          "oklch(83.6% 0.040 34.9)",
+          "oklch(95.0% 0.035 34.9)"
+        ]
+      },
+      "soft": {
+        "role": "tertiary",
+        "displayName": "Leaf",
+        "canonical": "#e2f4ec",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 167.5)",
+          "oklch(26.4% 0.015 167.5)",
+          "oklch(37.9% 0.017 167.5)",
+          "oklch(49.3% 0.020 167.5)",
+          "oklch(60.7% 0.022 167.5)",
+          "oklch(72.1% 0.019 167.5)",
+          "oklch(83.6% 0.017 167.5)",
+          "oklch(95.0% 0.015 167.5)"
+        ]
+      },
+      "soft-dark": {
+        "role": "tertiary",
+        "displayName": "Leaf (dark)",
+        "canonical": "#1d3a30",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 169.5)",
+          "oklch(26.4% 0.028 169.5)",
+          "oklch(37.9% 0.032 169.5)",
+          "oklch(49.3% 0.036 169.5)",
+          "oklch(60.7% 0.039 169.5)",
+          "oklch(72.1% 0.035 169.5)",
+          "oklch(83.6% 0.031 169.5)",
+          "oklch(95.0% 0.027 169.5)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Sage Paper",
+        "canonical": "#edf2ef",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 160.1)",
+          "oklch(26.4% 0.005 160.1)",
+          "oklch(37.9% 0.005 160.1)",
+          "oklch(49.3% 0.006 160.1)",
+          "oklch(60.7% 0.007 160.1)",
+          "oklch(72.1% 0.006 160.1)",
+          "oklch(83.6% 0.005 160.1)",
+          "oklch(95.0% 0.005 160.1)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Sage Paper (dark)",
+        "canonical": "#13211d",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 174.6)",
+          "oklch(26.4% 0.015 174.6)",
+          "oklch(37.9% 0.017 174.6)",
+          "oklch(49.3% 0.019 174.6)",
+          "oklch(60.7% 0.021 174.6)",
+          "oklch(72.1% 0.019 174.6)",
+          "oklch(83.6% 0.016 174.6)",
+          "oklch(95.0% 0.014 174.6)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Panel White (dark)",
+        "canonical": "#1a2c27",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 175.0)",
+          "oklch(26.4% 0.018 175.0)",
+          "oklch(37.9% 0.020 175.0)",
+          "oklch(49.3% 0.023 175.0)",
+          "oklch(60.7% 0.025 175.0)",
+          "oklch(72.1% 0.023 175.0)",
+          "oklch(83.6% 0.020 175.0)",
+          "oklch(95.0% 0.018 175.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#162e2a",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 182.0)",
+          "oklch(26.4% 0.022 182.0)",
+          "oklch(37.9% 0.025 182.0)",
+          "oklch(49.3% 0.028 182.0)",
+          "oklch(60.7% 0.031 182.0)",
+          "oklch(72.1% 0.028 182.0)",
+          "oklch(83.6% 0.025 182.0)",
+          "oklch(95.0% 0.021 182.0)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#e4eeea",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 170.3)",
+          "oklch(26.4% 0.008 170.3)",
+          "oklch(37.9% 0.010 170.3)",
+          "oklch(49.3% 0.011 170.3)",
+          "oklch(60.7% 0.012 170.3)",
+          "oklch(72.1% 0.011 170.3)",
+          "oklch(83.6% 0.009 170.3)",
+          "oklch(95.0% 0.008 170.3)"
+        ]
+      },
+      "sub": {
+        "role": "neutral",
+        "displayName": "Lichen",
+        "canonical": "#506761",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 177.3)",
+          "oklch(26.4% 0.020 177.3)",
+          "oklch(37.9% 0.023 177.3)",
+          "oklch(49.3% 0.026 177.3)",
+          "oklch(60.7% 0.029 177.3)",
+          "oklch(72.1% 0.026 177.3)",
+          "oklch(83.6% 0.023 177.3)",
+          "oklch(95.0% 0.020 177.3)"
+        ]
+      },
+      "sub-dark": {
+        "role": "neutral",
+        "displayName": "Lichen (dark)",
+        "canonical": "#9bb2ab",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 175.3)",
+          "oklch(26.4% 0.019 175.3)",
+          "oklch(37.9% 0.022 175.3)",
+          "oklch(49.3% 0.025 175.3)",
+          "oklch(60.7% 0.027 175.3)",
+          "oklch(72.1% 0.024 175.3)",
+          "oklch(83.6% 0.021 175.3)",
+          "oklch(95.0% 0.019 175.3)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d4e1da",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 162.7)",
+          "oklch(26.4% 0.012 162.7)",
+          "oklch(37.9% 0.013 162.7)",
+          "oklch(49.3% 0.015 162.7)",
+          "oklch(60.7% 0.017 162.7)",
+          "oklch(72.1% 0.015 162.7)",
+          "oklch(83.6% 0.013 162.7)",
+          "oklch(95.0% 0.012 162.7)"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark)",
+        "canonical": "#2b433a",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 169.0)",
+          "oklch(26.4% 0.024 169.0)",
+          "oklch(37.9% 0.027 169.0)",
+          "oklch(49.3% 0.031 169.0)",
+          "oklch(60.7% 0.034 169.0)",
+          "oklch(72.1% 0.030 169.0)",
+          "oklch(83.6% 0.027 169.0)",
+          "oklch(95.0% 0.023 169.0)"
+        ]
+      },
+      "tile": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#f0f3f1",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 157.2)",
+          "oklch(26.4% 0.003 157.2)",
+          "oklch(37.9% 0.003 157.2)",
+          "oklch(49.3% 0.004 157.2)",
+          "oklch(60.7% 0.004 157.2)",
+          "oklch(72.1% 0.004 157.2)",
+          "oklch(83.6% 0.003 157.2)",
+          "oklch(95.0% 0.003 157.2)"
+        ]
+      },
+      "tile-dark": {
+        "role": "neutral",
+        "displayName": "Stone (dark)",
+        "canonical": "#22362f",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 170.5)",
+          "oklch(26.4% 0.020 170.5)",
+          "oklch(37.9% 0.023 170.5)",
+          "oklch(49.3% 0.026 170.5)",
+          "oklch(60.7% 0.029 170.5)",
+          "oklch(72.1% 0.026 170.5)",
+          "oklch(83.6% 0.023 170.5)",
+          "oklch(95.0% 0.020 170.5)"
+        ]
+      },
+      "mist": {
+        "role": "tertiary",
+        "displayName": "Mist",
+        "canonical": "#d8ebe1",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 163.1)",
+          "oklch(26.4% 0.017 163.1)",
+          "oklch(37.9% 0.019 163.1)",
+          "oklch(49.3% 0.022 163.1)",
+          "oklch(60.7% 0.024 163.1)",
+          "oklch(72.1% 0.022 163.1)",
+          "oklch(83.6% 0.019 163.1)",
+          "oklch(95.0% 0.017 163.1)"
+        ]
+      },
+      "rail-active": {
+        "role": "secondary",
+        "displayName": "Rail Moss",
+        "canonical": "#2d5246",
+        "tonalRamp": [
+          "oklch(15.0% 0.028 171.0)",
+          "oklch(26.4% 0.033 171.0)",
+          "oklch(37.9% 0.038 171.0)",
+          "oklch(49.3% 0.043 171.0)",
+          "oklch(60.7% 0.047 171.0)",
+          "oklch(72.1% 0.042 171.0)",
+          "oklch(83.6% 0.037 171.0)",
+          "oklch(95.0% 0.033 171.0)"
+        ]
+      },
+      "rail-active-dark": {
+        "role": "secondary",
+        "displayName": "Rail Moss (dark)",
+        "canonical": "#21433a",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 174.6)",
+          "oklch(26.4% 0.030 174.6)",
+          "oklch(37.9% 0.035 174.6)",
+          "oklch(49.3% 0.039 174.6)",
+          "oklch(60.7% 0.043 174.6)",
+          "oklch(72.1% 0.038 174.6)",
+          "oklch(83.6% 0.034 174.6)",
+          "oklch(95.0% 0.030 174.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The Owed-to-you amount on the statement. One per screen; 36px on phone."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title; 32px on phone. The attention title is a step down at 22px/20px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row titles (15px semibold), buttons (14px semibold), body text (14px medium)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta lines, dates and captions in Lichen."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Invoice codes only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hover-lift",
+        "value": "0 1px 3px oklch(0 0 0 / 7%), 0 1px 2px oklch(0 0 0 / 4%)",
+        "purpose": "Outline buttons on hover only (shared --c-shadow). Surfaces never carry a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "roll-digits",
+        "value": "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Amounts roll digit by digit when they change. Off under reduced motion."
+      },
+      {
+        "name": "row-collapse",
+        "value": "grid-template-rows 250ms ease-out",
+        "purpose": "A paid row collapses so rows below slide up. Off under reduced motion."
+      },
+      {
+        "name": "page-fade",
+        "value": "opacity 150ms ease-out",
+        "purpose": "Page entrance. Opacity only."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "shell-md",
+        "value": "768px (viewport): rail from here, phone bar below"
+      },
+      {
+        "name": "dash-xl",
+        "value": "36rem (container)"
+      },
+      {
+        "name": "dash-2xl",
+        "value": "42rem (container)"
+      },
+      {
+        "name": "dash-4xl",
+        "value": "56rem (container): two-column layout"
+      },
+      {
+        "name": "panel-lg",
+        "value": "32rem (panel container): one-line rows, subgrid ledger"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in the header (New invoice).",
+      "html": "<button class=\"ds-btn-primary\">New invoice</button>",
+      "css": ".ds-btn-primary { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #125f4b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .2s; } .ds-btn-primary:hover { background: rgb(18 95 75 / 0.9); } .ds-btn-primary:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary header actions (Log time, New project).",
+      "html": "<button class=\"ds-btn-outline\">Log time</button>",
+      "css": ".ds-btn-outline { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; height: 44px; padding: 0 14px; border: 1px solid #d4e1da; border-radius: 12px; background: #fff; color: #162e2a; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .2s; } .ds-btn-outline:hover { background: #f0f3f1; box-shadow: 0 1px 3px oklch(0 0 0 / 7%), 0 1px 2px oklch(0 0 0 / 4%); } .ds-btn-outline:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "Dark labelled rail: logo tile, stacked icon-over-label items, current page in Rail Moss.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Primary\"><span class=\"ds-rail-logo\" aria-hidden=\"true\">OS</span><a class=\"ds-rail-item\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Dashboard</span></a><a class=\"ds-rail-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/></svg><span>Projects</span></a></nav>",
+      "css": ".ds-rail { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 94px; padding: 24px 10px 20px; box-sizing: border-box; border-radius: 22px; background: #112e28; } .ds-rail-logo { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 18px; border-radius: 12px; background: #d8ebe1; color: #112e28; font-size: 15px; font-weight: 800; } .ds-rail-item { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 74px; padding: 14px 4px 10px; box-sizing: border-box; border-radius: 14px; color: #c3d9d0; font-size: 12px; line-height: 1; font-weight: 600; text-decoration: none; transition: background-color .15s, color .15s; } .ds-rail-item:hover { background: rgb(45 82 70 / 0.5); color: #fff; } .ds-rail-item[aria-current=page] { background: #2d5246; color: #fff; } .ds-rail-item:focus-visible { outline: none; box-shadow: 0 0 0 2px #97e5be; }"
+    },
+    {
+      "name": "Count Badge",
+      "kind": "chip",
+      "refersTo": "count-badge",
+      "description": "Lime count of open actions beside the attention title. The only lime on the page.",
+      "html": "<h2 class=\"ds-attn-title\">Needs attention <span class=\"ds-count\">5</span></h2>",
+      "css": ".ds-attn-title { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #162e2a; } .ds-count { display: inline-grid; place-items: center; height: 28px; min-width: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; background: #dcfa87; color: #112e28; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Attention Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Icon tile, money-first title, status and a fixed-width row action.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-row\"><span class=\"ds-tile ds-tile-late\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/></svg></span><div><p class=\"ds-row-title\">$3,105 from Fieldnote</p><p class=\"ds-row-meta\"><code>INV-2403</code> · Fieldnote mobile MVP</p></div><span class=\"ds-late\">11 days overdue</span><button class=\"ds-row-action\">Record payment</button></div><div class=\"ds-row\"><span class=\"ds-tile ds-tile-ok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg></span><div><p class=\"ds-row-title\">$540 in unbilled time</p><p class=\"ds-row-meta\">Lumen marketing site · Lumen Health</p></div><span class=\"ds-ok\">6 h logged</span><button class=\"ds-row-action\">Invoice time</button></div></div>",
+      "css": ".ds-panel { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #fff; color: #162e2a; border-radius: 21px; padding: 8px 26px; } .ds-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 152px; align-items: center; gap: 14px; padding: 14px 0; } .ds-row + .ds-row { border-top: 1px solid #d4e1da; } .ds-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; } .ds-tile-late { background: #ffece3; color: #ad3b27; } .ds-tile-ok { background: #e2f4ec; color: #125f4b; } .ds-row-title { margin: 0; font-size: 15px; font-weight: 600; } .ds-row-meta { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #506761; } .ds-row-meta code { font-family: 'Geist Mono', ui-monospace, monospace; } .ds-late { font-size: 14px; font-weight: 500; color: #ad3b27; } .ds-ok { font-size: 14px; font-weight: 500; color: #125f4b; } .ds-row-action { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; height: 40px; width: 152px; border: 1px solid #d4e1da; border-radius: 12px; background: #fff; color: #162e2a; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-row-action:hover { background: #f0f3f1; box-shadow: 0 1px 3px oklch(0 0 0 / 7%), 0 1px 2px oklch(0 0 0 / 4%); } .ds-row-action:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Statement",
+      "kind": "card",
+      "refersTo": "statement",
+      "description": "The single dark slab: amount owed, 30-day note, two secondary figures, Client insights disclosure.",
+      "html": "<section class=\"ds-stmt\"><div class=\"ds-stmt-head\"><h2>Owed to you</h2><span>2 unpaid invoices · USD</span></div><p class=\"ds-stmt-amount\">$5,905</p><p class=\"ds-stmt-note\">Includes $2,800 due in the next 30 days</p><dl class=\"ds-stmt-list\"><div><dt>Paid this month</dt><dd>$2,700</dd></div><div><dt>Left to invoice</dt><dd>$24,695</dd></div></dl><button class=\"ds-stmt-toggle\" aria-expanded=\"false\">Client insights<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></section>",
+      "css": ".ds-stmt { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #112e28; color: #fff; border-radius: 21px; padding: 24px; } .ds-stmt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; } .ds-stmt-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #c3d9d0; } .ds-stmt-head span { font-size: 14px; font-weight: 500; color: #c3d9d0; } .ds-stmt-amount { margin: 8px 0 10px; font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; } .ds-stmt-note { margin: 0; font-size: 14px; font-weight: 600; } .ds-stmt-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0 16px; padding-top: 16px; border-top: 1px solid #36564d; } .ds-stmt-list dt { font-size: 14px; font-weight: 500; color: #c3d9d0; } .ds-stmt-list dd { margin: 4px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-stmt-toggle { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 44px; padding: 0; border: 0; border-top: 1px solid #36564d; background: none; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; } .ds-stmt-toggle:hover { color: #97e5be; } .ds-stmt-toggle:focus-visible { outline: 2px solid #97e5be; outline-offset: 2px; }"
+    },
+    {
+      "name": "Project Row",
+      "kind": "custom",
+      "refersTo": "icon-tile-muted",
+      "description": "Whole-row link with initials tile, status, progress bar and percent.",
+      "html": "<a class=\"ds-proj\" href=\"#\"><span class=\"ds-proj-tile\">HC</span><span><span class=\"ds-proj-name\">Helio brand refresh</span><span class=\"ds-proj-client\">Helio Coffee</span></span><span class=\"ds-proj-status\">Active</span><span class=\"ds-bar\" role=\"progressbar\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span style=\"width:50%\"></span></span><span class=\"ds-proj-pct\">50%</span></a>",
+      "css": ".ds-proj { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; display: grid; grid-template-columns: 40px minmax(0,1.2fr) 6.5rem minmax(6rem,1fr) 3rem; align-items: center; gap: 14px; padding: 14px 0; color: #162e2a; text-decoration: none; } .ds-proj:hover .ds-proj-name { text-decoration: underline; text-underline-offset: 3px; } .ds-proj:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; border-radius: 12px; } .ds-proj-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #f0f3f1; font-size: 13px; font-weight: 700; } .ds-proj-name { display: block; font-size: 15px; font-weight: 600; } .ds-proj-client { display: block; font-size: 13px; font-weight: 500; color: #506761; } .ds-proj-status { font-size: 14px; font-weight: 500; color: #506761; } .ds-bar { display: block; height: 8px; border-radius: 999px; background: #d4e1da; overflow: hidden; } .ds-bar span { display: block; height: 100%; background: #125f4b; border-radius: inherit; } .ds-proj-pct { text-align: right; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Workroom",
+    "overview": "A workroom, not a report. The things to act on and the balance owed sit side by side at the top of the page, and every row carries its own action, so the visitor reads and acts in the same place. Analytics wait behind one disclosure instead of filling the screen with charts. The mood is calm, practical and a little warm: sage paper, clean white panels, and one deep-green slab that holds the money.\n\nDensity is moderate. Rows are about 72px tall on wide layouts with generous gaps, and type stays at 13–15px for working text, so a full morning queue fits without feeling cramped. Colour carries status only. Green means the account and its progress, rust means late, amber flags revenue risk, and lime marks the one number that says how much needs doing.\n\n**Scope.** Workroom governs two things:\n- the dashboard (`app/(authenticated)/dashboard/`), whose tokens are scoped under `.workroom` in `app/globals.css`;\n- the app's navigation: the rail on desktop, and the top bar and sheet on phones. It is shared chrome, so it is Workroom on every page; its tokens sit on the sidebar element itself.\n\nEvery other page's content, and portaled dialogs and toasts, still use the incumbent shadcn tokens with Geist. Extending Workroom to another page is a deliberate decision, not a default.",
+    "keyCharacteristics": [
+      "Sage paper ground with white panels at a soft 21px radius.",
+      "One dark statement slab per screen, holding the money figure.",
+      "Rows led by 40px rounded icon tiles in three tones (late, muted, ok).",
+      "Row actions share one fixed box, so the action column reads as a column.",
+      "Flat: depth comes from tone, never shadow.",
+      "Manrope throughout, Geist Mono only for invoice codes.",
+      "A narrow dark rail with stacked icon-over-label items; never icon-only."
+    ],
+    "rules": [
+      {
+        "name": "The Scope Rule",
+        "body": "Workroom tokens apply inside `.workroom` and on the navigation shell, and nowhere else until the user decides to extend the world. New dashboard sections use them; other pages do not borrow them piecemeal.",
+        "section": "overview"
+      },
+      {
+        "name": "The Lime Rule",
+        "body": "Lime appears once per screen, on the open-action count. It never decorates, never marks success, and never becomes a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Slab Rule",
+        "body": "Inside the page content, only the statement is dark. A second dark surface there would split the page's single point of gravity. The rail shares the statement's green, but it is chrome at the window edge, and it never holds figures.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rust Means Late Rule",
+        "body": "Rust is reserved for overdue status. Destructive actions inherit it through `--destructive`, but no decorative use is allowed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Whole Amount Rule",
+        "body": "Money prints without \".00\" when an amount has no cents. Real cents stay. Every amount goes through the currency-aware formatters. Different currencies are listed side by side, joined with \" · \", and never summed.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every amount, count and percentage sets `tabular-nums`, so the digits stay still when a figure rolls to a new value.",
+        "section": "typography"
+      },
+      {
+        "name": "The Names Truncate, Figures Don't Rule",
+        "body": "Only names (clients, projects, tasks) may truncate. Money, dates and codes never truncate: their columns size to the widest value (subgrid `auto` tracks) and use `nowrap`.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tonal Depth Rule",
+        "body": "Surfaces separate by value, not by shadow. If two planes need more separation, widen the tonal step; don't add a shadow. The button hover lift is a state, not a surface.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Lime on the open-action count and nowhere else.",
+      "Do print every amount through the currency-aware formatter. Whole amounts drop \".00\", and mixed currencies are joined with \" · \", never summed.",
+      "Do give every row action the same box: 152px wide, 44px tall on touch layouts, 40px from 56rem, 12px radius.",
+      "Do lead list rows with a 40px icon tile in one of the three tones (late, muted, ok).",
+      "Do key responsive changes off the `dash` container or a panel's own container, not the viewport.",
+      "Do keep 44px touch targets on phone layouts."
+    ],
+    "donts": [
+      "Don't put shadows on surfaces. Depth is tonal (paper, panel, statement).",
+      "Don't add a second dark slab inside the page. The statement is the only dark surface in the content; the rail is the only dark chrome.",
+      "Don't use Rust for anything but overdue status.",
+      "Don't truncate money, dates or invoice codes. Only names may truncate.",
+      "Don't apply Workroom tokens outside `.workroom` and the navigation shell until the user extends the world further.",
+      "Don't ship icon-only primary navigation. Rail items always carry their label."
+    ]
+  }
+}

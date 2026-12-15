@@ -69,11 +69,13 @@ export function exceptCurrency(totals: MoneyByCurrency, currency: string | null)
 }
 
 /** `whole` drops the pennies, for summary figures that are read at a glance rather than reconciled. */
-export function formatMoney(amount: number, currency: string, locale = "en", { whole = false } = {}) {
+export function formatMoney(amount: number, currency: string, locale = "en", { whole = false, compact = false } = {}) {
     return Intl.NumberFormat(locale, {
         style: "currency",
         currency: currency || "USD",
         ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
+        // "$48K": for labels too small for the full figure, such as a chart's centre
+        ...(compact ? { notation: "compact", maximumFractionDigits: 1 } : {}),
     }).format(Number.isFinite(amount) ? amount : 0);
 }
 

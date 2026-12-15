@@ -8,6 +8,8 @@ const FOLLOW_UP_AFTER_DAYS = 30;
 export type ActivityItem = {
     id: string;
     type: "invoice" | "project" | "client" | "task";
+    /** What happened, for choosing the row's icon. */
+    kind: "sent" | "paid" | "overdue" | "finished" | "new-project" | "new-client" | "follow-up";
     /** What happened, as a short sentence. */
     text: string;
     projectTitle?: string;
@@ -32,6 +34,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
             items.push({
                 id: `invoice-sent-${invoice.id}`,
                 type: "invoice",
+                kind: "sent",
                 text: `Sent INV-${invoice.code} to ${client}`,
                 projectTitle: projectTitle.get(invoice.project_id),
                 timestamp: invoice.sent_at,
@@ -43,6 +46,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
             items.push({
                 id: `invoice-paid-${invoice.id}`,
                 type: "invoice",
+                kind: "paid",
                 text: `${client} paid INV-${invoice.code}`,
                 projectTitle: projectTitle.get(invoice.project_id),
                 timestamp: invoice.paid_date.slice(0, 10),
@@ -53,6 +57,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
             items.push({
                 id: `invoice-overdue-${invoice.id}`,
                 type: "invoice",
+                kind: "overdue",
                 text: `INV-${invoice.code} to ${client} became overdue`,
                 projectTitle: projectTitle.get(invoice.project_id),
                 timestamp: addDaysISO(invoice.due_date.slice(0, 10), 1),
@@ -67,6 +72,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
         items.push({
             id: `task-${task.id}`,
             type: "task",
+            kind: "finished",
             text: `Finished “${task.title}”`,
             projectTitle: projectTitle.get(task.project_id),
             timestamp: task.completed_date,
@@ -79,6 +85,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
         items.push({
             id: `project-${project.id}`,
             type: "project",
+            kind: "new-project",
             text: `New project: ${project.title}`,
             timestamp: project.created_at,
             dateOnly: false,
@@ -92,6 +99,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
             items.push({
                 id: `client-follow-up-${client.id}`,
                 type: "client",
+                kind: "follow-up",
                 text: `${client.name} is due a follow-up`,
                 timestamp: addDaysISO(client.last_contact.slice(0, 10), FOLLOW_UP_AFTER_DAYS),
                 dateOnly: true,
@@ -101,6 +109,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
             items.push({
                 id: `client-${client.id}`,
                 type: "client",
+                kind: "new-client",
                 text: `New client: ${client.name}`,
                 timestamp: client.created_at,
                 dateOnly: false,

@@ -73,30 +73,35 @@ export function withRecentlyPaid(
     return [...live, ...paid].sort((a, b) => (a.invoice.due_date ?? "").localeCompare(b.invoice.due_date ?? ""));
 }
 
-/** A list row that collapses its height when leaving, so the rows below slide up instead of jumping. */
-export function CollapsibleRow({ phase, className, children }: { phase: RowPhase; className?: string; children: React.ReactNode }) {
+/**
+ * A list row that collapses its height when leaving, so the rows below slide up instead of jumping.
+ * `passThroughClass` lets the list's column grid reach the row through both wrappers (subgrid).
+ */
+export function CollapsibleRow({ phase, className, passThroughClass, children }: {
+    phase: RowPhase;
+    className?: string;
+    passThroughClass?: string;
+    children: React.ReactNode;
+}) {
     const leaving = phase === "leaving";
     return (
         <li
-            className="grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out motion-reduce:transition-none"
+            className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out motion-reduce:transition-none ${passThroughClass ?? ""}`}
             style={{ gridTemplateRows: leaving ? "0fr" : "1fr", opacity: leaving ? 0 : 1 }}
             aria-hidden={leaving || undefined}
         >
-            <div className="min-h-0 overflow-hidden">
-                <div
-                    className={`transition-colors duration-300 ${phase === "open" ? "" : "bg-primary/5"} ${className ?? ""}`}
-                >
-                    {children}
-                </div>
+            {/* Clip only while collapsing, so focus rings at the row's edges stay visible */}
+            <div className={`${leaving ? "min-h-0 overflow-hidden" : "min-h-0"} ${passThroughClass ?? ""}`}>
+                <div className={className}>{children}</div>
             </div>
         </li>
     );
 }
 
 /** Takes the place of the "Record payment" button once an invoice is paid. */
-export function PaidLabel() {
+export function PaidLabel({ className }: { className?: string }) {
     return (
-        <span className="inline-flex h-8 items-center gap-1.5 px-1 text-[13px] font-medium text-primary">
+        <span className={`inline-flex h-11 w-[9.5rem] items-center justify-center gap-1.5 text-[14px] font-semibold text-primary @4xl/dash:h-10 ${className ?? ""}`}>
             <CheckIcon className="size-4" aria-hidden />
             Paid
         </span>

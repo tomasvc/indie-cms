@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelance OS — Workroom dashboard (design mock)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #edf2ef;
+      --ink: #162e2a;
+      --sub: #506761;
+      --rule: #d4e1da;
+      --panel: #ffffff;
+      --accent: #125f4b;
+      --dark: #112e28;
+      --lime: #dcfa87;
+      --frost: #c3d9d0;
+      --mint: #97e5be;
+      --seam: #36564d;
+      --late: #ad3b27;
+      --warn: #ffece3;
+      --soft: #e2f4ec;
+      --avatar: #e5f0e9;
+      --radius: 21px;
+      --radius-sm: 12px;
+      --font: Manrope, system-ui, sans-serif;
+      --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: #dfe8e3;
+      min-height: 100dvh;
+      padding: 24px 16px 48px;
+    }
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .banner {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .banner strong { font-size: 14px; }
+    .banner p { font-size: 13px; color: var(--sub); max-width: 62ch; }
+    .banner nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .banner a, .toggle {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .banner a[aria-current="page"], .toggle[aria-pressed="true"] {
+      background: var(--dark);
+      color: var(--panel);
+      border-color: var(--dark);
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 94px 1fr;
+      gap: 0;
+      min-height: 948px;
+      background: var(--paper);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #c9d7d0;
+    }
+    .rail {
+      background: var(--dark);
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: #d8ebe1;
+      color: var(--dark);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 15px;
+      margin-bottom: 18px;
+    }
+    .rail a {
+      width: 70px;
+      border-radius: 14px;
+      padding: 14px 6px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--frost);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rail a.on { background: #2d5246; color: var(--panel); }
+    .rail .spacer { flex: 1; }
+    .rail .util {
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      display: grid; place-items: center;
+      color: var(--frost);
+      font-size: 12px;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 999px;
+      background: #cee5dc;
+      color: var(--dark);
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 12px;
+    }
+    .main { padding: 28px 32px 36px; display: grid; gap: 20px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .top h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .top .meta { margin-top: 8px; font-size: 15px; color: var(--sub); font-weight: 500; display: flex; gap: 8px; align-items: center; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 728fr) minmax(280px, 396fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 20px; }
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 22px 26px 8px;
+    }
+    .card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .count {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--lime);
+      color: var(--dark);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto auto;
+      gap: 12px 14px;
+      align-items: center;
+      padding: 16px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .row:first-of-type { border-top: 0; }
+    .ico {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 16px;
+    }
+    .ico.warn { background: var(--warn); color: var(--late); }
+    .ico.muted { background: #f0f3f1; color: var(--ink); }
+    .ico.ok { background: var(--soft); color: var(--accent); }
+    .title { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--sub); font-weight: 500; margin-top: 2px; }
+    .status { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
+    .status.late { color: var(--late); }
+    .status.ok { color: var(--accent); }
+    .ghost {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    .section-head span { font-size: 14px; color: var(--sub); font-weight: 500; }
+    .project {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1.2fr) 110px minmax(120px, 1fr) 48px 24px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .project:first-of-type { border-top: 0; }
+    .mono-mark {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--avatar);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px;
+    }
+    .bar {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--rule);
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+    .pct { font-size: 14px; font-weight: 700; text-align: right; }
+    .invoice {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 100px 140px 80px auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid var(--rule);
+      font-size: 14px;
+    }
+    .invoice:first-of-type { border-top: 0; }
+    .invoice .code { font-family: var(--mono); font-size: 13px; color: var(--sub); }
+    .invoice .amt { font-weight: 700; text-align: right; }
+    .statement {
+      background: var(--dark);
+      color: var(--panel);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .statement .label { font-size: 15px; font-weight: 600; color: var(--frost); }
+    .statement .head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+    .statement .amount {
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      margin: 8px 0 10px;
+      line-height: 1;
+    }
+    .statement .note {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--panel);
+      padding-left: 22px;
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .statement .note::before {
+      content: "";
+      position: absolute;
+      left: 4px; top: 0;
+      width: 8px; height: 18px;
+      border-left: 1.5px solid var(--frost);
+      border-bottom: 1.5px solid var(--frost);
+      border-radius: 0 0 0 6px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--seam);
+    }
+    .metrics .k { font-size: 14px; color: var(--frost); font-weight: 600; }
+    .metrics .v { font-size: 28px; font-weight: 600; margin-top: 6px; letter-spacing: -0.02em; }
+    .metrics .s { font-size: 13px; color: var(--mint); font-weight: 600; margin-top: 4px; }
+    .metrics .s.muted { color: var(--frost); font-weight: 500; }
+    .disclose {
+      width: 100%;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--seam);
+      background: none;
+      border-left: 0; border-right: 0; border-bottom: 0;
+      color: var(--panel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .disclose svg { transition: transform 150ms ease; }
+    .disclose[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .insights {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--seam);
+      gap: 18px;
+    }
+    .insights.open { display: grid; }
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .donut {
+      width: 108px; height: 108px;
+      border-radius: 999px;
+      background:
+        conic-gradient(
+          var(--mint) 0 42%,
+          #60b494 42% 70%,
+          #498475 70% 88%,
+          #335f56 88% 100%
+        );
+      display: grid; place-items: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "$48k";
+      width: 68px; height: 68px;
+      border-radius: 999px;
+      background: var(--dark);
+      display: grid; place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .legend { display: grid; gap: 8px; }
+    .legend div {
+      display: grid;
+      grid-template-columns: 10px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .kpi2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--seam);
+    }
+    .kpi2 p:first-child { font-size: 14px; color: var(--frost); font-weight: 500; }
+    .kpi2 p:last-child { font-size: 28px; font-weight: 600; margin-top: 6px; }
+    .deadline {
+      display: grid;
+      grid-template-columns: 66px minmax(0, 1fr) 18px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+    }
+    .date-pill {
+      height: 44px;
+      border-radius: 12px;
+      background: var(--panel);
+      display: grid; place-items: center;
+      font-size: 14px; font-weight: 700;
+      border: 1px solid var(--rule);
+    }
+    .activity {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .activity time { color: var(--sub); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .refs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .refs figure {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .refs img { width: 100%; display: block; }
+    .refs figcaption {
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 500;
+    }
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail { flex-direction: row; justify-content: space-between; padding: 12px 16px; }
+      .logo { margin: 0; }
+      .rail a { width: auto; padding: 8px 10px; }
+      .rail .spacer, .rail .util { display: none; }
+      .layout { grid-template-columns: 1fr; }
+      .project { grid-template-columns: 40px minmax(0, 1fr) 64px; }
+      .project .status-col, .project .arrow { display: none; }
+      .invoice { grid-template-columns: 1fr auto; }
+      .invoice .code, .invoice .due { grid-column: 1; }
+    }
+    @media (max-width: 720px) {
+      .row { grid-template-columns: 40px 1fr; }
+      .row .status, .row .ghost { grid-column: 2; justify-self: start; }
+      .metrics, .kpi2, .insights-grid { grid-template-columns: 1fr; }
+      .statement .amount { font-size: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .disclose svg { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="banner">
+      <div>
+        <strong>Freelance OS · Workroom dashboard mock</strong>
+        <p>Design study only. Not wired to app data or routes. Open this file in a browser, or use the PNGs below as visual reference.</p>
+      </div>
+      <nav aria-label="Mock views">
+        <a href="./index.html" aria-current="page">Interactive</a>
+        <a href="./desktop.png">Desktop PNG</a>
+        <a href="./desktop-insights.png">Insights PNG</a>
+        <a href="./mobile.png">Mobile PNG</a>
+        <a href="./README.md">README</a>
+      </nav>
+    </div>
+
+    <div class="shell" aria-label="Workroom dashboard preview">
+      <aside class="rail" aria-label="Primary navigation">
+        <div class="logo" aria-hidden="true">OS</div>
+        <a class="on" href="#dashboard">Dashboard</a>
+        <a href="#projects">Projects</a>
+        <a href="#clients">Clients</a>
+        <a href="#invoices">Invoices</a>
+        <div class="spacer"></div>
+        <div class="util" aria-hidden="true">▣</div>
+        <div class="util" aria-hidden="true">☾</div>
+        <div class="avatar" title="Tom V.">TV</div>
+      </aside>
+
+      <div class="main">
+        <header class="top">
+          <div>
+            <h1 id="dashboard">Dashboard</h1>
+            <p class="meta">
+              <span>Tuesday, 15 December</span>
+              <span aria-hidden="true">·</span>
+              <span>Since yesterday: $1,600 paid and 1 task finished.</span>
+            </p>
+          </div>
+          <div class="acts">
+            <button type="button" class="btn">Log time</button>
+            <button type="button" class="btn">New project</button>
+            <button type="button" class="btn primary">+ New invoice</button>
+          </div>
+        </header>
+
+        <div class="layout">
+          <div class="stack">
+            <section class="card" aria-labelledby="attention-title">
+              <h2 id="attention-title">Needs attention <span class="count">3</span></h2>
+              <div class="row">
+                <div class="ico warn" aria-hidden="true">🧾</div>
+                <div>
+                  <p class="title">$2,400 from Folio Supply</p>
+                  <p class="sub">INV-1042 · Storefront redesign</p>
+                </div>
+                <p class="status late">6 days overdue</p>
+                <button type="button" class="ghost">Record payment</button>
+              </div>
+              <div class="row">
+                <div class="ico muted" aria-hidden="true">⚑</div>
+                <div>
+                  <p class="title">Approve type studies</p>
+                  <p class="sub">Brand guidelines · High priority</p>
+                </div>
+                <p class="status late">2 days overdue</p>
+                <button type="button" class="ghost">Open task</button>
+              </div>
+              <div class="row">
+                <div class="ico ok" aria-hidden="true">◷</div>
+                <div>
+                  <p class="title">$960 in unbilled time</p>
+                  <p class="sub">Member portal · Northline</p>
+                </div>
+                <p class="status ok">8 h logged</p>
+                <button type="button" class="ghost">Invoice time</button>
+              </div>
+            </section>
+
+            <section class="card" id="projects" aria-labelledby="projects-title">
+              <div class="section-head">
+                <h2 id="projects-title">Active projects</h2>
+                <span>Progress</span>
+              </div>
+              <div class="project">
+                <div class="mono-mark">FS</div>
+                <div>
+                  <p class="title">Storefront redesign</p>
+                  <p class="sub">Folio Supply</p>
+                </div>
+                <p class="status-col sub">Active</p>
+                <div class="bar" role="img" aria-label="72% complete"><i style="width:72%"></i></div>
+                <p class="pct">72%</p>
+                <span class="arrow sub" aria-hidden="true">↗</span>
+              </div>
+              <div class="project">
+                <div class="mono-mark">AS</div>
+                <div>
+                  <p class="title">Brand guidelines</p>
+                  <p class="sub">Alto Studio</p>
+                </div>
+                <p class="status-col sub">In review</p>
+                <div class="bar" role="img" aria-label="90% complete"><i style="width:90%"></i></div>
+                <p class="pct">90%</p>
+                <span class="arrow sub" aria-hidden="true">↗</span>
+              </div>
+              <div class="project">
+                <div class="mono-mark">N</div>
+                <div>
+                  <p class="title">Member portal</p>
+                  <p class="sub">Northline</p>
+                </div>
+                <p class="status-col sub">Active</p>
+                <div class="bar" role="img" aria-label="36% complete"><i style="width:36%"></i></div>
+                <p class="pct">36%</p>
+                <span class="arrow sub" aria-hidden="true">↗</span>
+              </div>
+
+              <div class="section-head" style="margin-top:22px" id="invoices">
+                <h2>Unpaid invoices</h2>
+              </div>
+              <div class="invoice">
+                <p class="title">Folio Supply</p>
+                <p class="code">INV-1042</p>
+                <p class="due status late">Overdue · 9 Dec</p>
+                <p class="amt">$2,400</p>
+                <button type="button" class="ghost">Record payment</button>
+              </div>
+              <div class="invoice">
+                <p class="title">Alto Studio</p>
+                <p class="code">INV-1045</p>
+                <p class="due sub">Due 22 Dec</p>
+                <p class="amt">$1,850</p>
+                <button type="button" class="ghost">Record payment</button>
+              </div>
+              <div class="invoice">
+                <p class="title">Northline</p>
+                <p class="code">INV-1048</p>
+                <p class="due sub">Due 5 Jan</p>
+                <p class="amt">$1,350</p>
+                <button type="button" class="ghost">Record payment</button>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack">
+            <section class="statement" aria-labelledby="owed-title">
+              <div class="head">
+                <p class="label" id="owed-title">Owed to you</p>
+                <p class="label">3 unpaid invoices · USD</p>
+              </div>
+              <p class="amount">$5,600</p>
+              <p class="note">Includes $3,200 due in the next 30 days</p>
+              <div class="metrics">
+                <div>
+                  <p class="k">Paid this month</p>
+                  <p class="v">$8,640</p>
+                  <p class="s">+20% vs November</p>
+                </div>
+                <div>
+                  <p class="k">Left to invoice</p>
+                  <p class="v">$4,750</p>
+                  <p class="s muted">Agreed fees not billed</p>
+                </div>
+              </div>
+              <button type="button" class="disclose" id="insights-toggle" aria-expanded="false" aria-controls="client-insights">
+                Client insights
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="insights" id="client-insights">
+                <div class="insights-grid">
+                  <div class="donut" role="img" aria-label="Revenue by client, all-time paid $48k"></div>
+                  <div class="legend">
+                    <div><span class="swatch" style="background:var(--mint)"></span><span>Folio Supply</span><span>42%</span></div>
+                    <div><span class="swatch" style="background:#60b494"></span><span>Alto Studio</span><span>28%</span></div>
+                    <div><span class="swatch" style="background:#498475"></span><span>Northline</span><span>18%</span></div>
+                    <div><span class="swatch" style="background:#335f56"></span><span>Kindred</span><span>12%</span></div>
+                  </div>
+                </div>
+                <div class="kpi2">
+                  <div>
+                    <p>Revenue from repeat clients</p>
+                    <p>70%</p>
+                  </div>
+                  <div>
+                    <p>Average time to pay</p>
+                    <p>12 days</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="deadlines-title">
+              <div class="section-head">
+                <h2 id="deadlines-title">Task deadlines</h2>
+                <span>Next 14 days</span>
+              </div>
+              <div class="deadline">
+                <div class="date-pill">16 Dec</div>
+                <div>
+                  <p class="title">Review checkout flow</p>
+                  <p class="sub">Storefront redesign</p>
+                </div>
+                <span class="sub" aria-hidden="true">↗</span>
+              </div>
+              <div class="deadline">
+                <div class="date-pill">18 Dec</div>
+                <div>
+                  <p class="title">Send brand files</p>
+                  <p class="sub">Brand guidelines</p>
+                </div>
+                <span class="sub" aria-hidden="true">↗</span>
+              </div>
+              <div class="deadline">
+                <div class="date-pill">22 Dec</div>
+                <div>
+                  <p class="title">Test sign-in flow</p>
+                  <p class="sub">Member portal</p>
+                </div>
+                <span class="sub" aria-hidden="true">↗</span>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="activity-title">
+              <div class="section-head">
+                <h2 id="activity-title">Recent activity</h2>
+              </div>
+              <div class="activity"><span aria-hidden="true">◎</span><span>Alto Studio paid INV-1041</span><time>15 Dec</time></div>
+              <div class="activity"><span aria-hidden="true">✓</span><span>Finished “Map the user flow”</span><time>14 Dec</time></div>
+              <div class="activity"><span aria-hidden="true">↗</span><span>Sent INV-1048 to Northline</span><time>12 Dec</time></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <section class="banner" style="display:block">
+      <strong>Static PNG references</strong>
+      <p style="margin:8px 0 12px">Use these when you need a fixed visual, not the interactive HTML.</p>
+      <div class="refs">
+        <figure>
+          <a href="./desktop.png"><img src="./desktop.png" alt="Workroom desktop, client insights collapsed"></a>
+          <figcaption>desktop.png — default desktop</figcaption>
+        </figure>
+        <figure>
+          <a href="./desktop-insights.png"><img src="./desktop-insights.png" alt="Workroom desktop with client insights expanded"></a>
+          <figcaption>desktop-insights.png — insights open</figcaption>
+        </figure>
+        <figure>
+          <a href="./mobile.png"><img src="./mobile.png" alt="Workroom phone opening view"></a>
+          <figcaption>mobile.png — phone opening view</figcaption>
+        </figure>
+        <figure>
+          <a href="./mobile-expanded.png"><img src="./mobile-expanded.png" alt="Workroom phone with sections expanded"></a>
+          <figcaption>mobile-expanded.png — phone expanded</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const toggle = document.getElementById("insights-toggle");
+    const panel = document.getElementById("client-insights");
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      panel.classList.toggle("open", !open);
+    });
+  </script>
+</body>
+</html>

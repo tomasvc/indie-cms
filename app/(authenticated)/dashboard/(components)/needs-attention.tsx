@@ -1,28 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangleIcon, CircleCheckIcon, ClockIcon, FileWarningIcon, ListTodoIcon, ReceiptIcon } from "lucide-react";
+import { AlertTriangleIcon, CircleCheckIcon, ClockIcon, FlagIcon, ReceiptTextIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Typography } from "@/components/ui/typography";
 import type { DashboardCoreData } from "@/lib/queries/dashboard";
 import { getClientRevenueBreakdown } from "@/lib/dashboard/financials";
 import { getOverdueTasks } from "@/lib/dashboard/workload";
-import { clientLabel } from "@/lib/helpers/clients";
-import { formatMoney } from "@/lib/helpers/format";
 import { isOverdue } from "@/lib/helpers/invoices";
 import { daysBetween, todayISO } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { Invoice, Task } from "@/types";
 import { RecordPaymentButton } from "../../invoices/(components)/record-payment-button";
-import { FlagSolidIcon } from "./icons";
 import { RevenueWarningText } from "./revenue-warning-text";
 import { AttentionList } from "./attention-list";
 import { CollapsibleRow, PaidLabel, withRecentlyPaid, type RecentlyPaid } from "./recently-paid";
+import { IconTile, clientName, money, panelClass, rowActionClass } from "./workroom";
 
 type NeedsAttentionProps = {
     data: DashboardCoreData;
     locale: string;
     recentlyPaid: RecentlyPaid;
+    className?: string;
 };
 
 const daysOverdue = (dueDate: string, today: string) => {
@@ -30,12 +28,24 @@ const daysOverdue = (dueDate: string, today: string) => {
     return days === 1 ? "1 day overdue" : `${days} days overdue`;
 };
 
+/*
+ * Phones: icon and text on one line, status and action on the next.
+ * From a panel width of 32rem: icon, text, status, action in one line.
+ */
+const rowClass = "grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-3 py-4 @lg:grid-cols-[40px_minmax(0,1fr)_auto_9.5rem]";
+const textClass = "col-span-2 min-w-0 @lg:col-span-1";
+const statusClass = "col-span-2 col-start-1 text-[14px] font-semibold @lg:col-span-1 @lg:col-start-auto @lg:text-right";
+const titleClass = "truncate text-[16px] leading-snug font-bold";
+const subClass = "mt-0.5 truncate text-[13px] font-medium text-muted-foreground";
+
 /** The first thing on the dashboard: what to act on today, each with its next step. */
-export function NeedsAttention({ data, locale, recentlyPaid }: NeedsAttentionProps) {
+export function NeedsAttention({ data, locale, recentlyPaid, className }: NeedsAttentionProps) {
     const today = todayISO();
     const invoices = data.invoices as unknown as Invoice[];
     const clientById = new Map(data.clients.map((client) => [client.id, client]));
-    const projectTitle = new Map(data.projects.map((project) => [project.id, project.title]));
+    const projectById = new Map(data.projects.map((project) => [project.id, project]));
+    const projectTitle = (id: string) => projectById.get(id)?.title;
+    const hours = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
     const isOverdueToday = (invoice: Invoice) => isOverdue(invoice, today);
     const invoiceRows = withRecentlyPaid(invoices.filter(isOverdueToday), recentlyPaid, isOverdueToday);
@@ -43,7 +53,6 @@ export function NeedsAttention({ data, locale, recentlyPaid }: NeedsAttentionPro
     const overdueTasks = getOverdueTasks(data.tasks as unknown as Task[], today)
         .sort((a, b) => a.due_date.localeCompare(b.due_date));
     const { warnings } = getClientRevenueBreakdown(data.clients, invoices);
-    const projectById = new Map(data.projects.map((project) => [project.id, project]));
     const unbilledByProject = [...data.unbilledTime.reduce((acc, entry) => {
         if (!entry.project_id) return acc;
         const current = acc.get(entry.project_id) ?? { hours: 0, amount: 0 };
@@ -55,130 +64,124 @@ export function NeedsAttention({ data, locale, recentlyPaid }: NeedsAttentionPro
         .filter(([, total]) => total.amount > 0)
         .sort((a, b) => b[1].amount - a[1].amount);
 
-    // Only rows with a next step count: revenue risks are long-running, so they would keep the card red for months.
+    // Only rows with a next step count: revenue risks are long-running, so they would keep the count up for months.
     // Just-paid rows stay visible for a moment but no longer count.
     const count = overdueCount + overdueTasks.length + unbilledByProject.length;
     const rowCount = invoiceRows.length + overdueTasks.length + unbilledByProject.length;
 
     return (
-        <Card className="gap-0 border-destructive/30 data-[clear=true]:border-border" data-clear={count === 0}>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b">
-                <CardTitle>
-                    <Typography variant="cardTitle" as="h2">Needs attention</Typography>
-                </CardTitle>
+        <section aria-labelledby="attention-title" className={cn(panelClass, className)}>
+            <h2 id="attention-title" className="mb-1 flex items-center gap-2.5 text-[20px] leading-tight font-bold tracking-[-0.02em] @2xl/dash:text-[22px]">
+                Needs attention
                 {count > 0 && (
-                    <Typography variant="metadataMedium" as="span" className="text-destructive">
-                        {count} {count === 1 ? "item" : "items"}
-                    </Typography>
+                    // Lime is reserved for this count: the one number on the page that asks for action
+                    <span className="inline-grid h-7 min-w-7 place-items-center rounded-[10px] bg-wr-lime px-2 text-[14px] font-extrabold text-[#112e28] tabular-nums">
+                        {count}
+                        <span className="sr-only"> {count === 1 ? "item" : "items"}</span>
+                    </span>
                 )}
-            </CardHeader>
-            <CardContent className="p-0">
-                {rowCount === 0 ? (
-                    <p className="flex items-center gap-2 px-5 py-4">
-                        {/* Pops only when this visit's payments are what cleared the list */}
-                        <CircleCheckIcon className={`size-4 text-primary ${recentlyPaid.paidIds.size > 0 ? "animate-pop" : ""}`} aria-hidden />
-                        <Typography variant="body" as="span">Nothing overdue or waiting to be billed. You&apos;re all caught up.</Typography>
-                    </p>
-                ) : (
-                    <AttentionList rows={[
-                        ...invoiceRows.map(({ invoice, phase }) => (
-                            <CollapsibleRow key={invoice.id} phase={phase} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
+            </h2>
+
+            {rowCount === 0 ? (
+                <p className="flex items-center gap-3.5 py-4">
+                    {/* Pops only when this visit's payments are what cleared the list */}
+                    <IconTile tone="ok"><CircleCheckIcon className={recentlyPaid.paidIds.size > 0 ? "animate-pop" : undefined} /></IconTile>
+                    <span>
+                        <span className="block text-[16px] font-bold">You&apos;re all caught up</span>
+                        <span className="block text-[13px] font-medium text-muted-foreground">Nothing overdue or waiting to be billed.</span>
+                    </span>
+                </p>
+            ) : (
+                <AttentionList rows={[
+                    ...invoiceRows.map(({ invoice, phase }) => {
+                        const project = projectTitle(invoice.project_id);
+                        return (
+                            <CollapsibleRow key={invoice.id} phase={phase} className={rowClass}>
                                 {phase === "open"
-                                    ? <AttentionIcon tone="destructive"><FileWarningIcon aria-hidden /></AttentionIcon>
-                                    : <AttentionIcon tone="success"><CircleCheckIcon aria-hidden /></AttentionIcon>}
-                                <div className="flex min-w-[14rem] flex-1 flex-col">
-                                    <Typography variant="body" as="span" className="font-medium">
-                                        {formatMoney(invoice.total, invoice.currency, locale)} from {clientLabel(clientById.get(invoice.client_id))}
-                                    </Typography>
-                                    <Typography variant="bodySmall" color="muted" as="span">
-                                        INV-{invoice.code}
-                                        {projectTitle.get(invoice.project_id) ? ` · ${projectTitle.get(invoice.project_id)}` : ""}
-                                        {" · "}
-                                        {phase === "open"
-                                            ? <span className="text-destructive">{daysOverdue(invoice.due_date!, today)}</span>
-                                            : "Payment recorded"}
-                                    </Typography>
+                                    ? <IconTile tone="late"><ReceiptTextIcon /></IconTile>
+                                    : <IconTile tone="ok"><CircleCheckIcon /></IconTile>}
+                                <div className={textClass}>
+                                    <p className={titleClass}>
+                                        {money(Number(invoice.total), invoice.currency || "USD", locale)} from {clientName(clientById.get(invoice.client_id), "a client")}
+                                    </p>
+                                    <p className={subClass}>
+                                        <span className="font-mono text-[12px]">INV-{invoice.code}</span>
+                                        {project ? ` · ${project}` : ""}
+                                    </p>
                                 </div>
-                                <div className="ml-11 sm:ml-0">
-                                    {phase === "open"
-                                        ? <RecordPaymentButton invoice={invoice} onPaid={() => recentlyPaid.markPaid(invoice)} />
-                                        : <PaidLabel />}
-                                </div>
+                                {phase === "open" ? (
+                                    <>
+                                        <p className={cn(statusClass, "text-wr-late")}>{daysOverdue(invoice.due_date!, today)}</p>
+                                        <RecordPaymentButton
+                                            invoice={invoice}
+                                            onPaid={() => recentlyPaid.markPaid(invoice)}
+                                            className={rowActionClass}
+                                            icon={false}
+                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className={cn(statusClass, "text-primary")}>Payment recorded</p>
+                                        <PaidLabel />
+                                    </>
+                                )}
                             </CollapsibleRow>
-                        )),
-                        ...overdueTasks.map((task) => (
-                            <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
-                                <AttentionIcon tone={task.priority === "high" ? "destructive" : "muted"}>
-                                    <FlagSolidIcon className="size-4" />
-                                </AttentionIcon>
-                                <div className="flex min-w-[14rem] flex-1 flex-col">
-                                    <Typography variant="body" as="span" className="font-medium">{task.title}</Typography>
-                                    <Typography variant="bodySmall" color="muted" as="span">
-                                        {projectTitle.get(task.project_id) ?? "Project"}
-                                        {task.priority === "high" ? " · High priority" : ""}
-                                        {" · "}
-                                        <span className="text-destructive">{daysOverdue(task.due_date, today)}</span>
-                                    </Typography>
+                        );
+                    }),
+                    ...overdueTasks.map((task) => (
+                        <li key={task.id} className={rowClass}>
+                            <IconTile tone="muted"><FlagIcon /></IconTile>
+                            <div className={textClass}>
+                                <p className={titleClass}>{task.title}</p>
+                                <p className={subClass}>
+                                    {projectTitle(task.project_id) ?? "Project"}
+                                    {task.priority === "high" ? " · High priority" : ""}
+                                </p>
+                            </div>
+                            <p className={cn(statusClass, "text-wr-late")}>{daysOverdue(task.due_date, today)}</p>
+                            <Button asChild variant="outline" className={rowActionClass}>
+                                <Link href={`/projects/${task.project_id}?tab=tasks`}>Open task</Link>
+                            </Button>
+                        </li>
+                    )),
+                    ...unbilledByProject.map(([projectId, total]) => {
+                        const project = projectById.get(projectId);
+                        const client = project?.client_id ? clientById.get(project.client_id) : undefined;
+                        return (
+                            <li key={`unbilled-${projectId}`} className={rowClass}>
+                                <IconTile tone="ok"><ClockIcon /></IconTile>
+                                <div className={textClass}>
+                                    <p className={titleClass}>
+                                        {money(total.amount, project?.currency || "USD", locale)} in unbilled time
+                                    </p>
+                                    <p className={subClass}>
+                                        {project?.title ?? "Project"}
+                                        {client ? ` · ${clientName(client)}` : ""}
+                                    </p>
                                 </div>
-                                <Button asChild variant="outline" size="sm" className="ml-11 sm:ml-0">
-                                    <Link href={`/projects/${task.project_id}?tab=tasks`}>
-                                        <ListTodoIcon aria-hidden />
-                                        Open task
-                                    </Link>
+                                <p className={cn(statusClass, "text-primary")}>{hours.format(total.hours)} h logged</p>
+                                <Button asChild variant="outline" className={rowActionClass}>
+                                    <Link href={`/invoices/new?project=${projectId}&time=unbilled`}>Invoice time</Link>
                                 </Button>
                             </li>
-                        )),
-                        ...unbilledByProject.map(([projectId, total]) => {
-                            const project = projectById.get(projectId);
-                            return (
-                                <li key={`unbilled-${projectId}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
-                                    <AttentionIcon tone="muted"><ClockIcon aria-hidden /></AttentionIcon>
-                                    <div className="flex min-w-[14rem] flex-1 flex-col">
-                                        <Typography variant="body" as="span" className="font-medium">
-                                            {formatMoney(total.amount, project?.currency || "USD", locale)} of unbilled time
-                                        </Typography>
-                                        <Typography variant="bodySmall" color="muted" as="span">
-                                            {project?.title ?? "Project"} · {total.hours.toFixed(1)} h logged, not yet invoiced
-                                        </Typography>
-                                    </div>
-                                    <Button asChild variant="outline" size="sm" className="ml-11 sm:ml-0">
-                                        <Link href={`/invoices/new?project=${projectId}&time=unbilled`}>
-                                            <ReceiptIcon aria-hidden />
-                                            Invoice it
-                                        </Link>
-                                    </Button>
-                                </li>
-                            );
-                        }),
-                    ]} />
-                )}
-                {warnings.length > 0 && (
-                    <ul className="divide-y border-t bg-muted/30">
-                        {warnings.map((warning, index) => (
-                            <li key={`warning-${index}`} className="flex items-center gap-3 px-5 py-2.5">
-                                <AlertTriangleIcon className="size-4 shrink-0 text-warning" aria-hidden />
-                                <Typography variant="bodySmall" as="span" className="flex-1">
-                                    <RevenueWarningText warning={warning} />
-                                    <span className="text-muted-foreground"> · Revenue risk, all-time paid invoices</span>
-                                </Typography>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </CardContent>
-        </Card>
-    );
-}
+                        );
+                    }),
+                ]} />
+            )}
 
-function AttentionIcon({ tone, children }: { tone: "destructive" | "success" | "muted"; children: React.ReactNode }) {
-    const toneClass = {
-        destructive: "bg-destructive/10 text-destructive",
-        success: "bg-primary/10 text-primary",
-        muted: "bg-muted text-muted-foreground",
-    }[tone];
-    return (
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4 ${toneClass}`} aria-hidden>
-            {children}
-        </span>
+            {warnings.length > 0 && (
+                <ul className="mb-2 border-t pt-3">
+                    {warnings.map((warning, index) => (
+                        <li key={`warning-${index}`} className="flex items-start gap-2.5 py-1.5 text-[13px] font-medium text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
+                            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                            <span><RevenueWarningText warning={warning} /></span>
+                        </li>
+                    ))}
+                    <li className="py-1.5 pl-[26px] text-[13px] font-medium text-muted-foreground">
+                        {warnings.length === 1 ? "Revenue risk" : "Revenue risks"}, from all-time paid invoices.
+                    </li>
+                </ul>
+            )}
+        </section>
     );
 }

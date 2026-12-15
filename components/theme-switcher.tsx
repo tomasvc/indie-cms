@@ -11,8 +11,14 @@ import {
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
-const ThemeSwitcher = () => {
+/** Light, dark or system theme. `className` sizes the trigger; `side`/`align` place the menu. */
+const ThemeSwitcher = ({ className, side, align = "start" }: {
+  className?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+}) => {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -20,8 +26,9 @@ const ThemeSwitcher = () => {
     setMounted(true);
   }, []);
 
+  // Hold the trigger's space until the stored theme is known, so nothing below it shifts
   if (!mounted) {
-    return null;
+    return <span className={cn("block size-9 shrink-0", className)} aria-hidden />;
   }
 
   const ICON_SIZE = 16;
@@ -29,7 +36,7 @@ const ThemeSwitcher = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size={"icon-md"}>
+        <Button variant="ghost" size={"icon-md"} className={className} aria-label="Change theme">
           {theme === "light" ? (
             <Sun
               key="light"
@@ -48,7 +55,7 @@ const ThemeSwitcher = () => {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-content" align="start">
+      <DropdownMenuContent className="w-content" side={side} align={align}>
         <DropdownMenuRadioGroup
           value={theme}
           onValueChange={(e) => setTheme(e)}

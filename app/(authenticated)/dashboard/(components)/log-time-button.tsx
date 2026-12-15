@@ -14,8 +14,9 @@ import { TimeEntryForm } from "../../projects/[id]/(components)/time-entry-form"
 type LoggableProject = { id: string; title: string; currency: string | null; hourly_rate: number | null };
 
 /** Log time from the dashboard without opening the project first. */
-export function LogTimeButton({ projects, profileRate, defaultProjectId }: {
+export function LogTimeButton({ projects, profileRate, defaultProjectId, className }: {
     projects: LoggableProject[];
+    className?: string;
     profileRate: number;
     /** Falls back to the first project when missing or no longer active. */
     defaultProjectId?: string | null;
@@ -33,8 +34,8 @@ export function LogTimeButton({ projects, profileRate, defaultProjectId }: {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline">
-                    <ClockIcon aria-hidden />
+                <Button variant="outline" className={className}>
+                    <ClockIcon className="hidden @xl/dash:block" aria-hidden />
                     Log time
                 </Button>
             </DialogTrigger>
