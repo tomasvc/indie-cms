@@ -8,14 +8,22 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { projectTasksQuery } from "@/lib/queries/tasks";
+import { toast } from "@/components/ui/toast";
 import { TimeEntryForm } from "../../projects/[id]/(components)/time-entry-form";
 
 type LoggableProject = { id: string; title: string; currency: string | null; hourly_rate: number | null };
 
 /** Log time from the dashboard without opening the project first. */
-export function LogTimeButton({ projects, profileRate }: { projects: LoggableProject[]; profileRate: number }) {
+export function LogTimeButton({ projects, profileRate, defaultProjectId }: {
+    projects: LoggableProject[];
+    profileRate: number;
+    /** Falls back to the first project when missing or no longer active. */
+    defaultProjectId?: string | null;
+}) {
     const [open, setOpen] = useState(false);
-    const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
+    const [projectId, setProjectId] = useState(
+        projects.find((p) => p.id === defaultProjectId)?.id ?? projects[0]?.id ?? ""
+    );
     const project = projects.find((p) => p.id === projectId);
     const rate = Number(project?.hourly_rate) > 0 ? Number(project?.hourly_rate) : profileRate;
     const { data: tasks = [] } = useQuery({ ...projectTasksQuery(projectId), enabled: open && !!projectId });
@@ -39,6 +47,14 @@ export function LogTimeButton({ projects, profileRate }: { projects: LoggablePro
                         currency={project.currency || "USD"}
                         defaultHourlyRate={rate}
                         onDone={() => setOpen(false)}
+                        onSaved={(formData) => {
+                            // The entry lands on the project page, not here, so say where it went
+                            const hours = Number(formData.get("hours"));
+                            const billable = ["on", "true"].includes(String(formData.get("billable")));
+                            toast(`Logged ${hours === 1 ? "1 hour" : `${hours} hours`} to ${project.title}`, {
+                                description: billable ? "Listed under Needs attention until it's invoiced." : "Marked as non-billable.",
+                            });
+                        }}
                         leadingFields={
                             <Field>
                                 <FieldLabel htmlFor="log-time-project">Project</FieldLabel>

@@ -6,6 +6,7 @@ import { getTopStatsData } from "@/lib/dashboard/top-stats";
 import { comparableChange, formatMoney, moneyEntries, type MoneyByCurrency } from "@/lib/money";
 import { Profile } from "@/types";
 import { cn } from "@/lib/utils";
+import { RollingText } from "@/components/rolling-text";
 
 type TopStatsProps = {
     data: DashboardCoreData;
@@ -30,7 +31,7 @@ export function TopStats({ data, profile }: TopStatsProps) {
         <>
             {moneyEntries(totals, profile.currency).map(([currency, amount], index) => (
                 <span key={currency} className={cn("block", index > 0 && "text-[16px] text-muted-foreground")}>
-                    {formatMoney(amount, currency, locale, { whole: true })}
+                    <RollingText value={formatMoney(amount, currency, locale, { whole: true })} />
                 </span>
             ))}
         </>
@@ -66,12 +67,12 @@ export function TopStats({ data, profile }: TopStatsProps) {
             subValueText: stats.forecastCount === 1 ? "unpaid invoice" : "unpaid invoices",
         },
         {
-            id: "invoices",
-            name: "Awaiting payment",
+            id: "owed",
+            name: "Owed to you",
             icon: FileClock,
-            value: stats.invoicesSent,
-            subvalue: "",
-            subValueText: stats.invoicesSent === 1 ? "sent invoice not yet paid" : "sent invoices not yet paid",
+            value: money(stats.outstanding),
+            subvalue: stats.invoicesSent,
+            subValueText: stats.invoicesSent === 1 ? "unpaid invoice" : "unpaid invoices",
         },
     ];
 

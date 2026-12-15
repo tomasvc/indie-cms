@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import type { DashboardCoreData } from "@/lib/queries/dashboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
-import { CircleAlertIcon, ClockIcon, UsersIcon, ChevronDownIcon, PercentIcon, InfoIcon, ChartPieIcon } from "lucide-react";
+import { ClockIcon, UsersIcon, ChevronDownIcon, PercentIcon, InfoIcon, ChartPieIcon } from "lucide-react";
 import { getFinancialSummary, getRepeatBusinessData, getClientRevenueBreakdown } from "@/lib/dashboard/financials";
 import type { Invoice } from "@/types";
 import { type ChartConfig } from "@/components/ui/chart";
@@ -37,10 +37,8 @@ export function Financials({ data, profile }: FinancialsProps) {
     const [clientsRevenueAnimKey, setClientsRevenueAnimKey] = useState(0);
 
     const financialSummary = getFinancialSummary(data.invoices as unknown as Invoice[]);
-    const { outstanding, unpaidCount, avgDaysToPay } = financialSummary;
+    const { avgDaysToPay } = financialSummary;
     const locale = profile.language || "en";
-    const money = (totals: Parameters<typeof formatMoneyByCurrency>[0]) =>
-        formatMoneyByCurrency(totals, locale, profile.currency);
 
     const { chartData: repeatChartData, currency: repeatCurrency, otherCurrencies: repeatOthers } = getRepeatBusinessData(
         data.clients,
@@ -66,18 +64,8 @@ export function Financials({ data, profile }: FinancialsProps) {
                 <CardTitle><Typography variant="cardTitle" as="h2">Insights</Typography></CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-                <div className="pb-2 divide-y border-b">
-                    <div className="flex gap-3 pb-3">
-                        <div className="flex items-center justify-center w-7 h-7 bg-muted rounded-lg">
-                            <CircleAlertIcon className="w-3 h-3" aria-hidden />
-                        </div>
-                        <div>
-                            <Typography variant="overline" as="p">Owed to you</Typography>
-                            <Typography variant="metricValue" as="p" className="tabular-nums">{money(outstanding)}</Typography>
-                            <Typography variant="kpiSub" as="p">{unpaidCount} unpaid {unpaidCount === 1 ? "invoice" : "invoices"}</Typography>
-                        </div>
-                    </div>
-                    <div className="flex gap-3 pt-3">
+                <div className="pb-3 border-b">
+                    <div className="flex gap-3">
                         <div className="flex items-center justify-center w-7 h-7 bg-muted rounded-lg">
                             <ClockIcon className="w-3 h-3" aria-hidden />
                         </div>

@@ -15,6 +15,7 @@ export type TopStatsData = {
     unbilled: MoneyByCurrency;
     forecast30d: MoneyByCurrency;
     forecastCount: number;
+    outstanding: MoneyByCurrency;
     invoicesSent: number;
     totalInvoices: number;
     portfolioViews: number;
@@ -58,7 +59,8 @@ export function getTopStatsData(
         unbilled: getUnbilled(projects, invoices),
         forecast30d: sumByCurrency(forecastInvoices, (invoice) => invoiceTotal(invoice), currencyOf),
         forecastCount: forecastInvoices.length,
-        invoicesSent: invoices.filter(isOutstanding).length,
+        outstanding: summary.outstanding,
+        invoicesSent: summary.unpaidCount,
         totalInvoices: invoices.length,
         portfolioViews: (portfolio ?? []).reduce(
             (acc, item) => acc + (typeof item.view_count === "number" ? item.view_count : 0),

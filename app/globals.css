@@ -247,6 +247,33 @@
       opacity: 1;
     }
   }
+
+  /* A one-off overshoot for a finishing moment, such as clearing the last item that needed attention */
+  .animate-pop {
+    animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+
+    60% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pop {
+      animation: none;
+    }
+  }
 }
 
 /* Force font-weight utilities to apply (Tailwind v4 + overrides from Typography etc.) */

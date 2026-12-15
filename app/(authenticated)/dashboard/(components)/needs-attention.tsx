@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { AlertTriangleIcon, CircleCheckIcon, ClockIcon, FileWarningIcon, ListTodoIcon, ReceiptIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,10 +17,12 @@ import { RecordPaymentButton } from "../../invoices/(components)/record-payment-
 import { FlagSolidIcon } from "./icons";
 import { RevenueWarningText } from "./revenue-warning-text";
 import { AttentionList } from "./attention-list";
+import { CollapsibleRow, PaidLabel, withRecentlyPaid, type RecentlyPaid } from "./recently-paid";
 
 type NeedsAttentionProps = {
     data: DashboardCoreData;
     locale: string;
+    recentlyPaid: RecentlyPaid;
 };
 
 const daysOverdue = (dueDate: string, today: string) => {
@@ -27,15 +31,15 @@ const daysOverdue = (dueDate: string, today: string) => {
 };
 
 /** The first thing on the dashboard: what to act on today, each with its next step. */
-export function NeedsAttention({ data, locale }: NeedsAttentionProps) {
+export function NeedsAttention({ data, locale, recentlyPaid }: NeedsAttentionProps) {
     const today = todayISO();
     const invoices = data.invoices as unknown as Invoice[];
     const clientById = new Map(data.clients.map((client) => [client.id, client]));
     const projectTitle = new Map(data.projects.map((project) => [project.id, project.title]));
 
-    const overdueInvoices = invoices
-        .filter((invoice) => isOverdue(invoice, today))
-        .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
+    const isOverdueToday = (invoice: Invoice) => isOverdue(invoice, today);
+    const invoiceRows = withRecentlyPaid(invoices.filter(isOverdueToday), recentlyPaid, isOverdueToday);
+    const overdueCount = invoiceRows.filter((row) => row.phase === "open").length;
     const overdueTasks = getOverdueTasks(data.tasks as unknown as Task[], today)
         .sort((a, b) => a.due_date.localeCompare(b.due_date));
     const { warnings } = getClientRevenueBreakdown(data.clients, invoices);
@@ -51,7 +55,10 @@ export function NeedsAttention({ data, locale }: NeedsAttentionProps) {
         .filter(([, total]) => total.amount > 0)
         .sort((a, b) => b[1].amount - a[1].amount);
 
-    const count = overdueInvoices.length + overdueTasks.length + unbilledByProject.length + warnings.length;
+    // Only rows with a next step count: revenue risks are long-running, so they would keep the card red for months.
+    // Just-paid rows stay visible for a moment but no longer count.
+    const count = overdueCount + overdueTasks.length + unbilledByProject.length;
+    const rowCount = invoiceRows.length + overdueTasks.length + unbilledByProject.length;
 
     return (
         <Card className="gap-0 border-destructive/30 data-[clear=true]:border-border" data-clear={count === 0}>
@@ -66,16 +73,19 @@ export function NeedsAttention({ data, locale }: NeedsAttentionProps) {
                 )}
             </CardHeader>
             <CardContent className="p-0">
-                {count === 0 ? (
+                {rowCount === 0 ? (
                     <p className="flex items-center gap-2 px-5 py-4">
-                        <CircleCheckIcon className="size-4 text-primary" aria-hidden />
+                        {/* Pops only when this visit's payments are what cleared the list */}
+                        <CircleCheckIcon className={`size-4 text-primary ${recentlyPaid.paidIds.size > 0 ? "animate-pop" : ""}`} aria-hidden />
                         <Typography variant="body" as="span">Nothing overdue or waiting to be billed. You&apos;re all caught up.</Typography>
                     </p>
                 ) : (
                     <AttentionList rows={[
-                        ...overdueInvoices.map((invoice) => (
-                            <li key={invoice.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
-                                <AttentionIcon tone="destructive"><FileWarningIcon aria-hidden /></AttentionIcon>
+                        ...invoiceRows.map(({ invoice, phase }) => (
+                            <CollapsibleRow key={invoice.id} phase={phase} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
+                                {phase === "open"
+                                    ? <AttentionIcon tone="destructive"><FileWarningIcon aria-hidden /></AttentionIcon>
+                                    : <AttentionIcon tone="success"><CircleCheckIcon aria-hidden /></AttentionIcon>}
                                 <div className="flex min-w-[14rem] flex-1 flex-col">
                                     <Typography variant="body" as="span" className="font-medium">
                                         {formatMoney(invoice.total, invoice.currency, locale)} from {clientLabel(clientById.get(invoice.client_id))}
@@ -84,11 +94,17 @@ export function NeedsAttention({ data, locale }: NeedsAttentionProps) {
                                         INV-{invoice.code}
                                         {projectTitle.get(invoice.project_id) ? ` · ${projectTitle.get(invoice.project_id)}` : ""}
                                         {" · "}
-                                        <span className="text-destructive">{daysOverdue(invoice.due_date!, today)}</span>
+                                        {phase === "open"
+                                            ? <span className="text-destructive">{daysOverdue(invoice.due_date!, today)}</span>
+                                            : "Payment recorded"}
                                     </Typography>
                                 </div>
-                                <div className="ml-11 sm:ml-0"><RecordPaymentButton invoice={invoice} /></div>
-                            </li>
+                                <div className="ml-11 sm:ml-0">
+                                    {phase === "open"
+                                        ? <RecordPaymentButton invoice={invoice} onPaid={() => recentlyPaid.markPaid(invoice)} />
+                                        : <PaidLabel />}
+                                </div>
+                            </CollapsibleRow>
                         )),
                         ...overdueTasks.map((task) => (
                             <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
@@ -134,26 +150,30 @@ export function NeedsAttention({ data, locale }: NeedsAttentionProps) {
                                 </li>
                             );
                         }),
-                        ...warnings.map((warning, index) => (
-                            <li key={`warning-${index}`} className="flex items-center gap-3 px-5 py-3">
-                                <AttentionIcon tone="warning"><AlertTriangleIcon aria-hidden /></AttentionIcon>
-                                <div className="flex min-w-[14rem] flex-1 flex-col">
-                                    <Typography variant="body" as="span"><RevenueWarningText warning={warning} /></Typography>
-                                    <Typography variant="bodySmall" color="muted" as="span">Revenue risk · all-time paid invoices</Typography>
-                                </div>
-                            </li>
-                        )),
                     ]} />
+                )}
+                {warnings.length > 0 && (
+                    <ul className="divide-y border-t bg-muted/30">
+                        {warnings.map((warning, index) => (
+                            <li key={`warning-${index}`} className="flex items-center gap-3 px-5 py-2.5">
+                                <AlertTriangleIcon className="size-4 shrink-0 text-warning" aria-hidden />
+                                <Typography variant="bodySmall" as="span" className="flex-1">
+                                    <RevenueWarningText warning={warning} />
+                                    <span className="text-muted-foreground"> · Revenue risk, all-time paid invoices</span>
+                                </Typography>
+                            </li>
+                        ))}
+                    </ul>
                 )}
             </CardContent>
         </Card>
     );
 }
 
-function AttentionIcon({ tone, children }: { tone: "destructive" | "warning" | "muted"; children: React.ReactNode }) {
+function AttentionIcon({ tone, children }: { tone: "destructive" | "success" | "muted"; children: React.ReactNode }) {
     const toneClass = {
         destructive: "bg-destructive/10 text-destructive",
-        warning: "bg-warning/10 text-warning",
+        success: "bg-primary/10 text-primary",
         muted: "bg-muted text-muted-foreground",
     }[tone];
     return (

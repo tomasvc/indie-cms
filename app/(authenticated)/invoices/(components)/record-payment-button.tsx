@@ -7,7 +7,7 @@ import type { Invoice } from "@/types";
 import { MarkPaidDialog } from "./invoice-dialogs";
 
 /** Opens the record-payment dialog for one invoice, for use outside the invoices table. */
-export function RecordPaymentButton({ invoice }: { invoice: Invoice }) {
+export function RecordPaymentButton({ invoice, onPaid }: { invoice: Invoice; onPaid?: () => void }) {
     const [open, setOpen] = useState(false);
     return (
         <>
@@ -15,7 +15,7 @@ export function RecordPaymentButton({ invoice }: { invoice: Invoice }) {
                 <BanknoteIcon aria-hidden />
                 Record payment
             </Button>
-            {open && <MarkPaidDialog invoice={invoice} onOpenChange={setOpen} />}
+            {open && <MarkPaidDialog invoice={invoice} onOpenChange={setOpen} onPaid={onPaid} />}
         </>
     );
 }

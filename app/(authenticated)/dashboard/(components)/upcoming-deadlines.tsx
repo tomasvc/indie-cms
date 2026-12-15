@@ -27,7 +27,7 @@ export function UpcomingDeadlines({ upcomingDeadlines, locale }: { upcomingDeadl
                     <div key={item.id} className="group relative flex justify-between">
                         <div className="absolute -inset-x-2.5 -inset-y-1 rounded-lg transition-colors group-hover:bg-muted/50 group-has-[:focus-visible]:bg-muted/50 pointer-events-none" />
                         <Link
-                            href={item.project_id ? `/projects/${item.project_id}` : "/projects"}
+                            href={item.project_id ? `/projects/${item.project_id}?tab=tasks` : "/projects"}
                             className="absolute -inset-x-2.5 -inset-y-1 rounded-lg z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label={`${item.title}, ${item.projectTitle}, ${when.toLowerCase()}`}
                         />

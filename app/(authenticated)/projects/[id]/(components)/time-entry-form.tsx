@@ -32,6 +32,7 @@ export function TimeEntryForm({
     defaultHourlyRate,
     entry,
     onDone,
+    onSaved,
     leadingFields,
 }: {
     projectId: string;
@@ -40,12 +41,17 @@ export function TimeEntryForm({
     defaultHourlyRate: number;
     entry?: TimeEntry;
     onDone: () => void;
+    /** Called with the submitted fields after a successful save, before `onDone`. */
+    onSaved?: (formData: FormData) => void;
     /** Rendered above the entry fields, below the dialog header. */
     leadingFields?: ReactNode;
 }) {
     const isEdit = !!entry;
     const { state, isPending, onSubmit, errors } = useFormAction(isEdit ? updateTimeEntry : createTimeEntry, {
-        onSuccess: onDone,
+        onSuccess: (formData) => {
+            onSaved?.(formData);
+            onDone();
+        },
     });
     const idPrefix = isEdit ? "edit-entry" : "new-entry";
 

@@ -42,9 +42,12 @@ type DialogProps = {
     onOpenChange: (open: boolean) => void;
 };
 
-export function MarkPaidDialog({ invoice, onOpenChange }: DialogProps) {
+export function MarkPaidDialog({ invoice, onOpenChange, onPaid }: DialogProps & { onPaid?: () => void }) {
     const { state, isPending, onSubmit, errors } = useFormAction(markInvoicePaid, {
-        onSuccess: () => onOpenChange(false),
+        onSuccess: () => {
+            onPaid?.();
+            onOpenChange(false);
+        },
     });
 
     return (

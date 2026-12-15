@@ -8,12 +8,12 @@ type FormAction = (prev: ActionState, formData: FormData) => Promise<ActionState
  * Runs a server action from a native form via `onSubmit` rather than the `action` prop,
  * so React doesn't reset the inputs when the server returns validation errors.
  */
-export function useFormAction(action: FormAction, options: { onSuccess?: () => void } = {}) {
+export function useFormAction(action: FormAction, options: { onSuccess?: (formData: FormData) => void } = {}) {
     const [runAction] = useServerAction(action);
     const [state, dispatch, isPending] = useActionState<ActionState, FormData>(
         async (prev, formData) => {
             const result = await runAction(prev, formData);
-            if (result.ok) options.onSuccess?.();
+            if (result.ok) options.onSuccess?.(formData);
             return result;
         },
         {}

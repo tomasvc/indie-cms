@@ -75,7 +75,6 @@ export function DashboardFallback() {
                     </CardHeader>
                     <CardContent className="flex flex-col gap-2">
                         <Skeleton className="h-14 w-full rounded-lg" />
-                        <Skeleton className="h-14 w-full rounded-lg" />
                         <div className="pt-2">
                             <Skeleton className="h-3 w-24 mb-2" />
                             <Skeleton className="h-20 w-full rounded" />
