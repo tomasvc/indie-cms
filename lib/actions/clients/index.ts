@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { PG_ERROR, databaseError, validationError, type ActionState } from "@/lib/forms/action-state";
 import { id as idSchema, toNullable } from "@/lib/schemas/common";
-import { clientFormSchema, clientUpdateSchema } from "@/lib/schemas/client";
+import { DEFAULT_CURRENCY_CHOICE, clientFormSchema, clientUpdateSchema } from "@/lib/schemas/client";
 
 async function requireUser() {
     const supabase = await createClient();
@@ -14,8 +14,8 @@ async function requireUser() {
     return { supabase, user };
 }
 
-export async function handleCreateClient(_prev: ActionState, formData: FormData): Promise<ActionState> {
-    const parsed = clientFormSchema.safeParse(Object.fromEntries(formData));
+async function insertClient(input: unknown): Promise<ActionState & { id?: string }> {
+    const parsed = clientFormSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
     const { supabase, user } = await requireUser();
@@ -32,8 +32,19 @@ export async function handleCreateClient(_prev: ActionState, formData: FormData)
     });
 
     if (error) return databaseError(error, "Couldn't create this client. Please try again.");
+    return { ok: true, id };
+}
+
+export async function handleCreateClient(_prev: ActionState, formData: FormData): Promise<ActionState> {
+    const result = await insertClient(Object.fromEntries(formData));
+    if (!result.ok) return result;
     // Land on the new client so it's obvious the save worked
-    redirect(`/clients/${id}`);
+    redirect(`/clients/${result.id}`);
+}
+
+/** Adds a client without leaving the form that needed it (such as New project), and returns its id. */
+export async function createClientInPlace(input: { name: string; company: string; email: string }): Promise<ActionState & { id?: string }> {
+    return insertClient({ ...input, status: "active" });
 }
 
 export async function handleUpdateClient(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -41,7 +52,7 @@ export async function handleUpdateClient(_prev: ActionState, formData: FormData)
     if (!parsed.success) return validationError(parsed.error);
 
     const { supabase, user } = await requireUser();
-    const { id, name, company, email, status, phone, website, address, country, vat_number, last_contact } = parsed.data;
+    const { id, name, company, email, status, phone, website, address, country, vat_number, currency, payment_terms_days, tax_treatment } = parsed.data;
 
     const { error } = await supabase
         .from('clients')
@@ -55,7 +66,9 @@ export async function handleUpdateClient(_prev: ActionState, formData: FormData)
             address: toNullable(address),
             country: toNullable(country),
             vat_number: toNullable(vat_number),
-            last_contact: toNullable(last_contact),
+            currency: currency === DEFAULT_CURRENCY_CHOICE ? null : currency,
+            payment_terms_days,
+            tax_treatment,
         })
         .eq('id', id)
         .eq('user_id', user.id);

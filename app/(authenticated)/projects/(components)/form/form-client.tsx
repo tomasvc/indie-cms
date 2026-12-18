@@ -1,9 +1,6 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 import { FieldGroup, Field, FieldLabel, FieldError } from "@/components/ui/field"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Card, CardContent } from "@/components/ui/card"
-import { Typography } from "@/components/ui/typography"
 import { Client } from "@/types"
 import type { ProjectFormValues } from "./types"
 import { clientLabel, sortClients } from "@/lib/helpers/clients"
@@ -39,25 +36,9 @@ export const FormClient = ({ clients }: { clients: Client[] }) => {
                     )}
                 />
                 {linkedClient && (
-                    <Card>
-                        <CardContent className="flex items-center gap-3 py-4">
-                            <Avatar size="lg">
-                                <AvatarFallback className="bg-primary text-primary-foreground">
-                                    {(linkedClient.company || linkedClient.name).charAt(0).toUpperCase()}
-                                </AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <Typography variant="body" className="font-semibold">
-                                    {linkedClient.company || linkedClient.name}
-                                </Typography>
-                                {linkedClient.email && (
-                                    <Typography variant="bodySmall" className="text-muted-foreground">
-                                        {linkedClient.email}
-                                    </Typography>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <p className="-mt-3 text-meta font-medium text-muted-foreground">
+                        {linkedClient.email || "No email on file for this client yet."}
+                    </p>
                 )}
             </FieldGroup>
         </div>

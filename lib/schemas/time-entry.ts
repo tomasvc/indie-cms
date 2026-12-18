@@ -10,7 +10,7 @@ const taskId = z
     .transform((value) => (!value || value === NO_TASK_VALUE ? null : value))
     .pipe(id("Task").nullable());
 
-export const timeEntryCreateSchema = z.object({
+const timeEntryFields = z.object({
     project_id: id("Project"),
     entry_date: requiredDate("Entry date"),
     description: optionalText("Description", 1000),
@@ -23,9 +23,15 @@ export const timeEntryCreateSchema = z.object({
     ),
     rate: formNumber(amount("Rate"), 0),
     billable: formCheckbox,
+    /** Set when the project had no rate in its currency: the rate given here becomes the project's. */
+    save_rate: formCheckbox,
 });
 
-export const timeEntryUpdateSchema = timeEntryCreateSchema.extend({
+export const timeEntryCreateSchema = timeEntryFields.refine((v) => !v.save_rate || v.rate > 0, {
+    error: "Enter this project's hourly rate",
+    path: ["rate"],
+});
+
+export const timeEntryUpdateSchema = timeEntryFields.extend({
     id: id("Time entry"),
-    approved: formCheckbox,
 });

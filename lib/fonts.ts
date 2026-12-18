@@ -1,9 +1,9 @@
 import { Manrope } from "next/font/google";
 
 /**
- * Workroom type. The dashboard sets it as its sans through `--font-manrope`; the app shell
- * (navigation rail and phone bar) uses `manrope.className` directly, because the phone
- * navigation sheet renders in a portal outside any element that defines the variable.
+ * Workroom type. The root layout defines `--font-manrope` on <html>, and the Workroom scope
+ * (every signed-in page, and its portals) makes it the sans. The rail and phone bar also take
+ * `manrope.className` directly, so the navigation never depends on the scope.
  */
 export const manrope = Manrope({
     subsets: ["latin"],

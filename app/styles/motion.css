@@ -1,0 +1,288 @@
+/*
+ * Motion vocabulary. Everything settles: arrivals and exits both slow into their last frame, so
+ * nothing stops dead. Exits (ease-leave) are a softer curve and run shorter. 100ms acknowledges
+ * a press, 150–250ms changes a state, 300–400ms moves layout.
+ * The curves are theme tokens (theme.css): `var(--ease-arrive)` here, `ease-arrive` as a
+ * utility, and `EASE_ARRIVE` in script (lib/motion.ts).
+ */
+
+@layer base {
+  .animate-fadein {
+    animation: fadeIn 200ms var(--ease-arrive);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeOut {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* A one-off overshoot for a finishing moment, such as clearing the last item that needed attention */
+  .animate-pop {
+    animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+
+    60% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Something new arriving in place: an empty state, a selected invoice, a band that opens */
+  .animate-enter {
+    animation: enter 240ms var(--ease-arrive) backwards;
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* A list that appears as a list: rows arrive in reading order, capped at 240ms in total */
+  .stagger > * {
+    animation: enter 260ms var(--ease-arrive) backwards;
+  }
+  .stagger > :nth-child(2) { animation-delay: 30ms; }
+  .stagger > :nth-child(3) { animation-delay: 60ms; }
+  .stagger > :nth-child(4) { animation-delay: 90ms; }
+  .stagger > :nth-child(5) { animation-delay: 120ms; }
+  .stagger > :nth-child(6) { animation-delay: 150ms; }
+  .stagger > :nth-child(7) { animation-delay: 180ms; }
+  .stagger > :nth-child(8) { animation-delay: 210ms; }
+  .stagger > :nth-child(n + 9) { animation-delay: 240ms; }
+
+  /*
+   * An invoice being opened. Beside the list it simply swaps, so flicking through invoices never
+   * waits on a fade. On a phone, where it replaces the list, it slides in from the right as one
+   * level deeper, and the list returns from the left.
+   */
+  .animate-open {
+    animation: none;
+  }
+
+  @container page (width < 64rem) {
+    .animate-open {
+      animation: forward 280ms var(--ease-arrive) backwards;
+    }
+  }
+
+  .animate-back {
+    animation: back 280ms var(--ease-arrive) backwards;
+  }
+
+  @keyframes forward {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+
+  @keyframes back {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+  }
+
+  /* A check mark draws itself, so "done" reads as something that just happened */
+  .animate-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: draw 300ms 60ms var(--ease-arrive) forwards;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A completed state settling into place, with a small overshoot: Paid chips and labels */
+  .animate-settle {
+    animation: settle 380ms var(--ease-arrive) backwards;
+  }
+
+  @keyframes settle {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* A kanban card picked up: it lifts and tilts as it leaves the column */
+  .animate-lift {
+    animation: lift 160ms var(--ease-arrive) forwards;
+  }
+
+  @keyframes lift {
+    to {
+      transform: rotate(1deg) scale(1.03);
+    }
+  }
+
+  /* Spinners inside buttons that are waiting */
+  .animate-spin-soft {
+    animation: spin 700ms linear infinite;
+  }
+
+  /* View transitions: layout changes on one page morph instead of jumping */
+  ::view-transition-group(*) {
+    animation-duration: 340ms;
+    animation-timing-function: var(--ease-arrive);
+  }
+
+  /* The cross-fade between old and new snapshots settles too, rather than ending on a linear cut */
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-timing-function: var(--ease-arrive);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+
+  /*
+   * Client insights opening and closing. It unrolls from the statement's edge and rolls back up,
+   * so it never fades at full height over the panels sliding past it.
+   */
+  ::view-transition-new(dash-insights) {
+    animation: vt-unroll 340ms var(--ease-arrive) both;
+  }
+
+  ::view-transition-old(dash-insights) {
+    animation: vt-roll-up 220ms var(--ease-leave) both;
+  }
+
+  @keyframes vt-unroll {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0 round 21px);
+    }
+  }
+
+  @keyframes vt-roll-up {
+    to {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0 round 21px);
+    }
+  }
+
+  /*
+   * Menus, selects and popovers grow out of their trigger (Radix sets the transform origin to the
+   * trigger's side) and shrink back into it a little faster than they opened.
+   */
+  .menu-surface {
+    --menu-x: 0px;
+    --menu-y: -4px;
+  }
+  .menu-surface[data-side="top"] { --menu-y: 4px; }
+  .menu-surface[data-side="left"] { --menu-x: 4px; --menu-y: 0px; }
+  .menu-surface[data-side="right"] { --menu-x: -4px; --menu-y: 0px; }
+
+  /* Tooltips open as "delayed-open" or "instant-open" */
+  .menu-surface:is([data-state="open"], [data-state$="-open"]) {
+    animation: menu-in 180ms var(--ease-arrive);
+  }
+
+  /* Selects stay mounted for their close and mark it with data-closing (components/ui/select.tsx) */
+  .menu-surface[data-state="closed"],
+  .menu-surface[data-state][data-closing] {
+    animation: menu-out 120ms var(--ease-leave) forwards;
+  }
+
+  .menu-surface[data-closing] {
+    pointer-events: none;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--menu-x), var(--menu-y)) scale(0.96);
+    }
+  }
+
+  @keyframes menu-out {
+    to {
+      opacity: 0;
+      transform: translate(calc(var(--menu-x) / 2), calc(var(--menu-y) / 2)) scale(0.97);
+    }
+  }
+
+  /*
+   * Reduced motion keeps what carries meaning (opacity, colour, the state itself) and drops
+   * movement: arrivals become fades, overshoots and slides go, check marks appear drawn.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pop,
+    .animate-settle,
+    .animate-lift {
+      animation: none;
+    }
+
+    .animate-enter,
+    .stagger > *,
+    .animate-open,
+    .animate-back {
+      animation-name: fadeIn !important;
+    }
+
+    .stagger > * {
+      animation-delay: 0ms !important;
+    }
+
+    .animate-check path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .menu-surface:is([data-state="open"], [data-state$="-open"]) {
+      animation-name: fadeIn;
+    }
+
+    .menu-surface[data-state="closed"],
+    .menu-surface[data-state][data-closing] {
+      animation-name: fadeOut;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 120ms !important;
+      animation-name: fadeIn !important;
+    }
+
+    ::view-transition-old(*) {
+      animation-direction: reverse !important;
+    }
+  }
+}

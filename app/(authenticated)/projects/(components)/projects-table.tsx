@@ -1,13 +1,16 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { ProjectStatusBadge } from "@/components/project-status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Project } from "@/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { KeyboardEvent } from "react";
-import { formatLocalDate, formatMoney } from "@/lib/helpers/format";
+import { formatLocalDate } from "@/lib/helpers/format";
+import { money } from "@/components/workroom";
+import { panelClass } from "@/components/workroom";
+import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/empty-state";
 
 interface ProjectsTableProps {
     /** Already filtered and sorted. */
@@ -27,7 +30,7 @@ export function ProjectsTable({ projects, clientNames, locale }: ProjectsTablePr
     const router = useRouter();
     const date = (value?: string | null) => (value ? formatLocalDate(value, locale) : "—");
     return (
-        <Card className="p-0">
+        <div className={cn(panelClass, "overflow-hidden px-0 pt-1 pb-1 @2xl/page:px-0 @2xl/page:pt-1")}>
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -44,7 +47,9 @@ export function ProjectsTable({ projects, clientNames, locale }: ProjectsTablePr
                 <TableBody>
                     {projects.length === 0 && (
                         <TableRow className="hover:bg-transparent">
-                            <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">No projects match. Try another status or search.</TableCell>
+                            <TableCell colSpan={8} className="px-4 whitespace-normal">
+                                <EmptyState size="compact" art="search" title="No projects match">Try another status, or a shorter search.</EmptyState>
+                            </TableCell>
                         </TableRow>
                     )}
                     {projects.map((project) => {
@@ -64,8 +69,8 @@ export function ProjectsTable({ projects, clientNames, locale }: ProjectsTablePr
                             </TableCell>
                             <TableCell>{clientNames[project.client_id ?? ""] ?? "—"}</TableCell>
                             <TableCell><ProjectStatusBadge status={project.status} /></TableCell>
-                            <TableCell className="text-right tabular-nums">{project.progress}%</TableCell>
-                            <TableCell className="text-right tabular-nums">{formatMoney(project.value ?? 0, project.currency, locale)}</TableCell>
+                            <TableCell className="text-right tabular-nums">{project.progress === null ? <span className="text-muted-foreground">No tasks</span> : `${project.progress}%`}</TableCell>
+                            <TableCell className="text-right tabular-nums">{money(Number(project.value ?? 0), project.currency || "USD", locale)}</TableCell>
                             <TableCell>{date(project.start_date)}</TableCell>
                             <TableCell>{date(project.due_date)}</TableCell>
                             <TableCell className="pr-4">{date(project.completed_date)}</TableCell>
@@ -74,6 +79,6 @@ export function ProjectsTable({ projects, clientNames, locale }: ProjectsTablePr
                     })}
                 </TableBody>
             </Table>
-        </Card>
+        </div>
     )
 }

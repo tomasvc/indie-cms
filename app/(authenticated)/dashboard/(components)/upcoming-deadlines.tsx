@@ -1,19 +1,22 @@
+"use client";
+
+import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "lucide-react";
 import type { DashboardCoreData } from "@/lib/queries/dashboard";
-import { getUpcomingDeadlines } from "@/lib/dashboard/workload";
+import { upcomingDeadlines } from "@/lib/helpers/attention";
+import { FlagTriangleRightIcon } from "lucide-react";
 import { daysBetween, todayISO } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import type { Task } from "@/types";
-import { SectionTitle, shortDate } from "./workroom";
+import { FoldToggle, MetaLine, SectionTitle, shortDate } from "@/components/workroom";
+import { EmptyState } from "@/components/empty-state";
 
 const VISIBLE = 5;
 
-/** Task deadlines in the next 14 days, set on the paper ground with a date pill per task. */
+/** Task and milestone deadlines in the next 14 days, set on the paper ground with a date pill each. */
 export function UpcomingDeadlines({ data, locale, className }: { data: DashboardCoreData; locale: string; className?: string }) {
     const today = todayISO();
     const projectTitle = new Map(data.projects.map((project) => [project.id, project.title]));
-    const deadlines = getUpcomingDeadlines(data.tasks as unknown as Task[], today);
+    const deadlines = upcomingDeadlines(data.tasks, data.milestones, today, data.projects);
     const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
     const pill = (dueDate: string) => {
         const days = daysBetween(dueDate, today);
@@ -22,34 +25,56 @@ export function UpcomingDeadlines({ data, locale, className }: { data: Dashboard
         return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
     };
     const hidden = deadlines.length - VISIBLE;
+    const [open, setOpen] = useState(false);
+    const listId = useId();
+    const folds = deadlines.length > 0;
 
     return (
         <section aria-labelledby="deadlines-title" className={cn("@container", className)}>
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-                <SectionTitle id="deadlines-title">Task deadlines</SectionTitle>
-                <span className="text-[14px] font-medium text-muted-foreground">Next 14 days</span>
+            <div className="relative flex min-h-11 items-center justify-between gap-3 @4xl/page:mb-2 @4xl/page:min-h-0 @4xl/page:items-baseline">
+                <SectionTitle id="deadlines-title">Deadlines</SectionTitle>
+                <span className={cn("text-body font-medium text-muted-foreground", folds && "hidden @4xl/page:inline")}>Next 14 days</span>
+                {folds && (
+                    <FoldToggle
+                        open={open}
+                        onToggle={() => setOpen((value) => !value)}
+                        controls={listId}
+                        label="deadlines"
+                        summary={deadlines.length}
+                    />
+                )}
             </div>
 
+            <div id={listId} className={cn(folds && !open && "hidden @4xl/page:block")}>
+
             {deadlines.length === 0 ? (
-                <p className="py-3 text-[14px] font-medium text-muted-foreground">No task deadlines in the next 14 days.</p>
+                <EmptyState size="compact" art="deadlines" title="A clear fortnight">No tasks or milestones due in the next 14 days.</EmptyState>
             ) : (
                 <ul>
-                    {deadlines.slice(0, VISIBLE).map((task) => {
-                        const project = projectTitle.get(task.project_id) ?? "Project";
-                        const when = pill(task.due_date);
+                    {deadlines.slice(0, VISIBLE).map((item) => {
+                        const project = projectTitle.get(item.project_id) ?? "Project";
+                        const when = pill(item.due_date);
+                        const milestone = item.kind === "milestone";
                         return (
-                            <li key={task.id}>
+                            <li key={`${item.kind}-${item.id}`}>
                                 <Link
-                                    href={task.project_id ? `/projects/${task.project_id}?tab=tasks` : "/projects"}
-                                    aria-label={`${task.title}, ${project}, due ${when}`}
-                                    className="group -mx-2 grid grid-cols-[4.75rem_minmax(0,1fr)_18px] items-center gap-3 rounded-[14px] px-2 py-2 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+                                    href={item.project_id ? `/projects/${item.project_id}${milestone ? "" : "?tab=tasks"}` : "/projects"}
+                                    aria-label={`${milestone ? "Milestone " : ""}${item.title}, ${project}, due ${when}`}
+                                    className="group -mx-2 grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-3 rounded-row px-2 py-2 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
                                 >
-                                    <span className="grid h-11 place-items-center rounded-[12px] border bg-card text-[14px] font-bold tabular-nums">{when}</span>
+                                    <span className="grid h-11 place-items-center rounded-control border bg-card text-body font-bold tabular-nums">{when}</span>
                                     <span className="min-w-0">
-                                        <span className="block truncate text-[16px] leading-snug font-bold">{task.title}</span>
-                                        <span className="block truncate text-[13px] font-medium text-muted-foreground">{project}</span>
+                                        <span className="block truncate text-title leading-snug font-bold">{item.title}</span>
+                                        <MetaLine className="text-meta font-medium text-muted-foreground">
+                                            {milestone && (
+                                                <span className="shrink-0 font-semibold text-foreground">
+                                                    {/* Inline, centred on the capitals (half the cap height less half its 14px) */}
+                                                    <FlagTriangleRightIcon className="mr-1 inline-block size-3.5 align-[calc(0.5cap-7px)] text-primary" aria-hidden />Milestone
+                                                </span>
+                                            )}
+                                            <span className="truncate">{project}</span>
+                                        </MetaLine>
                                     </span>
-                                    <ArrowUpRightIcon className="size-[18px] text-muted-foreground group-hover:text-foreground" aria-hidden />
                                 </Link>
                             </li>
                         );
@@ -57,10 +82,11 @@ export function UpcomingDeadlines({ data, locale, className }: { data: Dashboard
                 </ul>
             )}
             {hidden > 0 && (
-                <p className="mt-1 text-[13px] font-medium text-muted-foreground">
+                <p className="mt-1 text-meta font-medium text-muted-foreground">
                     {hidden} more due by {shortDate(deadlines[deadlines.length - 1].due_date, locale, today)}
                 </p>
             )}
+            </div>
         </section>
     );
 }

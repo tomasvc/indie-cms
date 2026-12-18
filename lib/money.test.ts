@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import {
     addDaysISO,
+    capList,
     comparableChange,
     formatMoney,
     formatMoneyByCurrency,
     isOnOrBetween,
+    moneyEntries,
     monthRange,
     sumByCurrency,
     todayISO,
@@ -47,3 +49,11 @@ assert.equal(formatMoney(0, "USD", "en-US"), "$0.00");
 assert.match(todayISO(new Date(2026, 0, 2)), /^2026-01-02$/);
 
 console.log("money tests passed");
+
+// The home currency leads; amounts in other currencies can't be compared with it
+assert.deepEqual(moneyEntries({ JPY: 1_000_000, USD: 900, EUR: 2_000 }, "USD"), [["USD", 900], ["JPY", 1_000_000], ["EUR", 2_000]]);
+assert.deepEqual(moneyEntries({ GBP: 0 }, "USD"), [["USD", 0]]);
+
+// capList never shows more than max lines, counting the "+ N more" line
+assert.deepEqual(capList([1, 2, 3], 3), { shown: [1, 2, 3], hidden: [] });
+assert.deepEqual(capList([1, 2, 3, 4, 5], 3), { shown: [1, 2], hidden: [3, 4, 5] });

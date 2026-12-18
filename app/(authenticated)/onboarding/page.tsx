@@ -1,17 +1,15 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export const metadata: Metadata = {
-    title: "Onboarding",
-    description: "Welcome to Freelance OS. Your workspace for projects, clients, and invoices. Get set up in a few quick steps and start managing your work with ease.",
+    title: "Set up your invoices",
+    description: "Your name, business, currency and rate: the details every invoice carries.",
 };
 
 export default function OnboardingPage() {
     return (
-        <div className="flex min-h-[60vh] w-full animate-fadein">
+        <div className="flex w-full animate-fadein">
             <OnboardingFlow />
         </div>
     );
 }
-
-

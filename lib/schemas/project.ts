@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { amount, isOnOrAfter, optionalDate, optionalId, optionalText, requiredText } from "./common";
+import { amount, formCheckbox, formNumber, id, isOnOrAfter, optionalDate, optionalId, optionalText, requiredText } from "./common";
 
 export const PROJECT_STATUSES = ["proposal", "active", "on_hold", "review", "completed", "archived", "draft"] as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
@@ -13,16 +13,15 @@ export const projectFormSchema = z
     .object({
         title: requiredText("Title", 120),
         description: optionalText("Description", 2000),
+        /** What the fee doesn't cover. */
+        outOfScope: optionalText("Out of scope", 4000),
+        /** Why the fee or dates changed; recorded with the change, then cleared. */
+        changeReason: optionalText("Reason", 500).optional(),
         category: optionalText("Category", 60),
-        color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #22c55e"),
+        color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #2f6b55"),
         tags: optionalText("Tags", 500),
         status: projectStatusSchema,
         priority: z.enum(PRIORITIES, { error: "Choose a priority" }),
-        progress: z
-            .number({ error: "Progress must be a number" })
-            .int()
-            .min(0, "Progress can't be below 0%")
-            .max(100, "Progress can't exceed 100%"),
         currency: z.string().regex(/^[A-Z]{3}$/, "Choose a currency"),
         billingType: z.enum(BILLING_TYPES, { error: "Choose how you bill this project" }),
         hourlyRate: amount("Hourly rate"),
@@ -48,3 +47,24 @@ export const projectFormSchema = z
     });
 
 export type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+/** Scope, edited in place on the project's Overview. */
+export const projectScopeSchema = z.object({
+    id: id("Project"),
+    description: optionalText("What's included", 2000),
+    out_of_scope: optionalText("Out of scope", 4000),
+});
+
+/** The closing checklist. A write-off settles fee that won't be invoiced. */
+export const closeProjectSchema = z
+    .object({
+        id: id("Project"),
+        completed_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the day it finished"),
+        finish_open_tasks: formCheckbox,
+        write_off: formCheckbox,
+        write_off_amount: formNumber(z.number({ error: "Amount must be a number" }).min(0, "Amount can't be negative"), 0),
+        // Only on the form while "Write it off" is ticked, so absent means empty
+        write_off_reason: optionalText("Reason", 500).default(""),
+    })
+    .refine((v) => !v.write_off || v.write_off_amount > 0, { error: "Enter the amount to write off", path: ["write_off_amount"] })
+    .refine((v) => !v.write_off || v.write_off_reason.length > 0, { error: "Say why, for the record", path: ["write_off_reason"] });

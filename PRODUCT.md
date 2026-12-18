@@ -32,8 +32,8 @@ Success right now: a reviewer who logs into the demo understands what the produc
 
 ## Capabilities and Constraints
 
-- **Domains:** Dashboard (KPIs, financial charts, workload, activity, overdue alerts, quick actions), Projects (status, priority, budget, timeline, tasks todo / in progress / done, time entries, activity, kanban), Clients (directory, billing history, per-client projects and invoices), Invoices (line items, tax, discounts; draft → sent → paid / overdue / void), Settings (profile, notifications, security), light/dark theme.
-- **Coming soon (not built; don't present as working):** Time & Earnings (`/earnings`), Portfolio (`/portfolio`).
+- **Domains:** Dashboard (what needs attention with its next step, money owed and left to invoice, deadlines, recent activity, client insights), Projects (fixed fee or hourly; status, priority, budget, timeline; milestones that are both checkpoints and the fee schedule; scope written as included and not included; tasks with estimates, milestones and "waits on"; time entries; expenses with receipts; a change history; kanban), Clients (directory, defaults for currency, payment terms and tax treatment, a notes log of calls, emails, meetings and decisions, billing history), Invoices (line items, discounts, one tax line with VAT, reverse charge or exempt per client; draft → sent → part paid → paid, or void; reminders; revisions of sent invoices), Settings (the details invoices carry, tax and payment details, default rate, currency and terms, language and timezone, photo, password); light/dark theme.
+- **Rules the product keeps:** invoices are created as drafts and change state only through explicit actions (send, remind, record payment, move back to draft, void); money received is a list of payments, so an invoice can be part paid; billed time and expenses can't change while their invoice stands; rebillable expenses and tax are never counted as fee; progress is the estimated work done (each task weighs its estimate) and a project without tasks shows no progress; a client's last contact follows from what actually happened (notes that record contact, invoices sent or reminded, payments), never typed in; email is composed for the user's own mail app, never sent by the product.
 - **Multi-currency and locale are required.** Clients are billed in different currencies and locales. Money always goes through the currency-aware formatters (`lib/helpers/format.ts`). Never hard-code a currency symbol, number format, or date format.
 - **Mobile matters.** Every authenticated surface must be fully usable at phone width, not just shrunk down.
 - Stack (existing): Next.js App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, RLS), Recharts, Framer Motion.
@@ -46,7 +46,7 @@ Success right now: a reviewer who logs into the demo understands what the produc
 
 ## Evidence on Hand
 
-- Demo workspace data comes from the seeded demo user. `@faker-js/faker` is a dev dependency, and `NEXT_PUBLIC_USE_MOCK_DASHBOARD` renders the dashboard with mock data.
+- Demo workspace data comes from `seed_demo_data()` (a fictional London studio, VAT-registered, with US, UK, German and Canadian clients), dated relative to today so overdue, part-paid and "this week" stay true. Every concept above appears in it at least once. `@faker-js/faker` is a dev dependency, and `NEXT_PUBLIC_USE_MOCK_DASHBOARD` renders the dashboard with mock data.
 - No real customers, testimonials, usage numbers, or pricing exist. Never invent them, including on auth and marketing surfaces.
 
 ## Product Principles

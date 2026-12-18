@@ -57,10 +57,10 @@ export function DemoResetButton({
                         Your clients, projects, and invoices are replaced with the original sample studio. This only affects your demo.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && <p className="text-body text-destructive">{error}</p>}
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-                    <Button type="button" onClick={reset} disabled={isPending}>
+                    <Button type="button" onClick={reset} disabled={isPending} pending={isPending}>
                         {isPending ? "Resetting…" : "Reset demo"}
                     </Button>
                 </AlertDialogFooter>

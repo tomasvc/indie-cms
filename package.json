@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test 'lib/**/*.test.ts'",
     "watch": "tailwindcss -i ./app/globals.css -o ./styles/globals.css --watch"
   },
   "dependencies": {

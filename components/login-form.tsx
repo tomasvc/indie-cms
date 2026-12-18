@@ -52,10 +52,7 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-8", className)} {...props}>
-      <AuthHeading
-        title="Welcome back"
-        description="Enter your email and password to access your account"
-      />
+      <AuthHeading title="Sign in" />
 
       <form onSubmit={handleLogin} noValidate className="flex flex-col gap-5">
         <div className="grid gap-2">
@@ -104,14 +101,14 @@ export function LoginForm({
           <div className="flex justify-end">
             <Link
               href="/auth/forgot-password"
-              className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+              className="text-meta text-muted-foreground transition-colors hover:text-foreground"
             >
               Forgot password?
             </Link>
           </div>
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <p className="text-body text-destructive">{error}</p>}
 
         <div className="mt-2 flex flex-col gap-3">
           <Button type="submit" className="w-full" disabled={isLoading}>
@@ -131,6 +128,9 @@ export function LoginForm({
               </>
             )}
           </Button>
+          <p className="text-center text-meta font-medium text-balance text-muted-foreground">
+            No account needed. The demo workspace is yours for 24 hours.
+          </p>
         </div>
       </form>
     </div>

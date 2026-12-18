@@ -1,13 +1,12 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { Project } from "@/types";
-import { KanbanCardContent } from "./projects-kanban-card";
+import { KanbanCardContent, kanbanCardClass } from "./projects-kanban-card";
 
-export function KanbanCardOverlay({ project, clientName }: { project: Project; clientName?: string }) {
+export function KanbanCardOverlay({ project, clientName, locale }: { project: Project; clientName?: string; locale: string }) {
   return (
-    <Card size="sm" className="ring-2 ring-primary/20">
-      <KanbanCardContent project={project} clientName={clientName} />
-    </Card>
+    <div className={`${kanbanCardClass} ring-2 ring-primary/25`}>
+      <KanbanCardContent project={project} clientName={clientName} locale={locale} />
+    </div>
   );
 }

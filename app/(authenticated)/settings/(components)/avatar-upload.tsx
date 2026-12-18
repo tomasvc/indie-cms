@@ -72,8 +72,8 @@ export function AvatarUpload({ value, name, onChange }: { value: string; name: s
                     }}
                 />
             </div>
-            <p className="text-[13px] text-muted-foreground">PNG, JPG, WebP or GIF, up to 2 MB. Save the form to keep it.</p>
-            {error && <p className="text-[13px] text-destructive" role="alert">{error}</p>}
+            <p className="text-meta text-muted-foreground">PNG, JPG, WebP or GIF, up to 2 MB. Save the form to keep it.</p>
+            {error && <p className="text-meta text-destructive" role="alert">{error}</p>}
         </div>
     );
 }

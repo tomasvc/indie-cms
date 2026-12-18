@@ -47,6 +47,8 @@ function mockProject(clientId: string) {
     status: faker.helpers.arrayElement(PROJECT_STATUSES),
     priority: faker.helpers.arrayElement(["low", "medium", "high"] as const),
     billing_type: "fixed" as const,
+    completed_date: null,
+    written_off: 0,
     hourly_rate: null,
     progress: faker.number.int({ min: 0, max: 100 }),
     value: faker.number.float({ min: 2000, max: 25000, fractionDigits: 2 }),
@@ -63,6 +65,7 @@ function mockInvoice(userId: string, projectId: string, clientId: string) {
   const dueDate = faker.date.soon({ days: 30 });
   const status = faker.helpers.arrayElement(INVOICE_STATUSES);
   const total = faker.number.float({ min: 500, max: 15000, fractionDigits: 2 });
+  const paidDate = status === "paid" ? faker.date.recent({ days: 14 }).toISOString().split("T")[0] : null;
   return {
     id: faker.string.uuid(),
     user_id: userId,
@@ -75,7 +78,13 @@ function mockInvoice(userId: string, projectId: string, clientId: string) {
     status,
     due_date: dueDate.toISOString().split("T")[0],
     issue_date: issueDate.toISOString().split("T")[0],
-    paid_date: status === "paid" ? faker.date.recent({ days: 14 }).toISOString().split("T")[0] : null,
+    paid_date: paidDate,
+    amount_paid: status === "paid" ? total : 0,
+    tax_amount: 0,
+    payments: paidDate ? [{ amount: total, paid_on: paidDate }] : [],
+    reminder_count: 0,
+    milestone_id: null,
+    last_reminded_at: null,
     sent_at: status === "draft" ? null : faker.date.recent({ days: 30 }).toISOString(),
     pdf_url: faker.image.url({ width: 400, height: 300 }),
     created_at: faker.date.recent({ days: 45 }).toISOString(),
@@ -109,27 +118,6 @@ function mockTask(projectId: string, userId: string) {
   };
 }
 
-function mockPortfolioItem() {
-  const title = faker.helpers.arrayElement([
-    "E-commerce platform",
-    "SaaS dashboard",
-    "Portfolio site",
-    "Mobile app",
-    "Brand campaign",
-  ]);
-  return {
-    id: faker.string.uuid(),
-    title,
-    slug: faker.helpers.slugify(title).toLowerCase(),
-    description: faker.lorem.paragraph(),
-    thumbnail_url: faker.image.url({ width: 400, height: 300 }),
-    live_url: faker.internet.url(),
-    view_count: faker.number.int({ min: 0, max: 5000 }),
-    created_at: faker.date.recent({ days: 45 }).toISOString(),
-    updated_at: faker.date.recent({ days: 45 }).toISOString(),
-  };
-}
-
 /**
  * Generates mock dashboard data matching the shape returned by getDashboardCoreData.
  * Uses optional seed for reproducible data (e.g. seed(42) before calling).
@@ -143,7 +131,7 @@ export function getMockDashboardCoreData(userId: string): DashboardCoreData {
   const projectCount = faker.number.int({ min: 4, max: 12 });
   const projects = Array.from({ length: projectCount }, () => {
     const client = faker.helpers.arrayElement(clients);
-    return mockProject(client.id);
+    return { ...mockProject(client.id), color: null };
   });
 
   const invoices = Array.from({ length: faker.number.int({ min: 5, max: 15 }) }, () => {
@@ -159,16 +147,16 @@ export function getMockDashboardCoreData(userId: string): DashboardCoreData {
     })
   );
 
-  const portfolio = Array.from({ length: faker.number.int({ min: 2, max: 6 }) }, () =>
-    mockPortfolioItem()
-  );
 
   return {
     projects,
     invoices,
     clients,
     unbilledTime: [],
+    rebilledExpenses: [],
+    events: [],
+    milestones: [],
+    unbilledExpenses: [],
     tasks,
-    portfolio,
   };
 }

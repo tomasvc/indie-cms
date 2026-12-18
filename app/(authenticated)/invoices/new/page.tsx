@@ -12,6 +12,6 @@ export default function NewInvoicePage({ searchParams }: { searchParams: Promise
 }
 
 export const metadata: Metadata = {
-    title: "New Invoice",
+    title: "New invoice",
     description: "Create a new invoice",
 };

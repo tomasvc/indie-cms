@@ -1,4 +1,4 @@
-import { addDaysISO, todayISO } from "@/lib/money";
+import { todayISO } from "@/lib/money";
 
 type TaskTiming = { status: string; due_date?: string | null };
 
@@ -6,13 +6,7 @@ export function isTaskDone(task: { status: string }) {
     return task.status === "done";
 }
 
-export function isTaskOverdue(task: TaskTiming, today = todayISO()) {
+/** A dated task past its day. Narrows the type, since only a task with a due date can be overdue. */
+export function isTaskOverdue<T extends TaskTiming>(task: T, today = todayISO()): task is T & { due_date: string } {
     return !isTaskDone(task) && !!task.due_date && task.due_date.slice(0, 10) < today;
-}
-
-export function isTaskUpcoming(task: TaskTiming, today = todayISO(), daysAhead = 14) {
-    if (isTaskDone(task) || !task.due_date) return false;
-    const due = task.due_date.slice(0, 10);
-    const horizon = addDaysISO(today, daysAhead);
-    return due >= today && due <= horizon;
 }

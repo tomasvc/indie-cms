@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { CircleAlertIcon } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Typography } from "@/components/ui/typography";
+import { headerActionClass, pageTitleClass } from "@/components/workroom";
 
+/** Plain and left-aligned like a not-found page: what happened, then a retry and a way out. */
 export default function Error({
     error,
     reset,
@@ -17,21 +18,20 @@ export default function Error({
     }, [error]);
 
     return (
-        <div className="flex min-h-[50vh] w-full items-center justify-center">
-            <div className="flex w-full max-w-sm flex-col items-center gap-3 text-center">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10">
-                    <CircleAlertIcon className="size-4 text-destructive" />
-                </div>
-                <Typography variant="pageTitle" as="h1" className="text-[22px]">
-                    Something went wrong
-                </Typography>
-                <Typography variant="body" color="muted" as="p">
-                    This page couldn&apos;t be loaded. Try again, and if it keeps happening, come back to it in a moment.
-                </Typography>
-                <Button type="button" className="mt-1" onClick={() => reset()}>
+        <section className="animate-enter flex max-w-xl flex-col items-start gap-3 py-10 @4xl/page:py-16" aria-labelledby="error-title">
+            <p className="text-meta font-semibold text-muted-foreground">Error</p>
+            <h1 id="error-title" className={pageTitleClass}>This page didn&apos;t load</h1>
+            <p className="text-title leading-relaxed font-medium text-muted-foreground">
+                Nothing you saved is lost. Try again, or go back to the dashboard and come back to it in a moment.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+                <Button type="button" className={headerActionClass} onClick={() => reset()}>
                     Try again
                 </Button>
+                <Button asChild variant="outline" className={headerActionClass}>
+                    <Link href="/dashboard">Go to the dashboard</Link>
+                </Button>
             </div>
-        </div>
+        </section>
     );
 }

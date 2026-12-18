@@ -1,71 +1,50 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+import { pageTitleClass } from "@/components/workroom";
 
 export function InvoicesPageFallback() {
     return (
-        <div className="flex min-w-0 flex-col gap-4 animate-fadein">
-            <div className="flex justify-between items-center">
-                <div>
-                    <Skeleton className="h-8 w-28 mb-2" />
-                    <Skeleton className="h-4 w-56" />
-                </div>
-                <Skeleton className="h-10 w-36 rounded-lg" />
+        <div className="flex min-w-0 flex-col gap-5 @4xl/page:gap-6" aria-busy="true">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className={pageTitleClass}>Invoices</h1>
+                <Skeleton className="h-11 w-full rounded-control @xl/page:w-36" />
             </div>
-            <Card className="flex flex-row gap-10 px-5 py-4">
-                {[0, 1].map((i) => (
-                    <div key={i}>
-                        <Skeleton className="h-3 w-20 mb-2" />
-                        <Skeleton className="h-6 w-28 mb-1" />
-                        <Skeleton className="h-3 w-32" />
-                    </div>
-                ))}
-            </Card>
-            <Card className="p-0">
-                <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
-                    <Skeleton className="h-8 w-full sm:w-56" />
-                    <Skeleton className="h-8 w-36" />
-                    <Skeleton className="h-8 w-44" />
-                    <Skeleton className="h-8 w-44" />
+            <div className="grid gap-4 rounded-panel bg-card px-[18px] py-5 @2xl/page:px-[26px] @2xl/page:py-6">
+                <div className="grid gap-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-9 w-40" /></div>
+                <Skeleton className="h-3.5 w-full rounded-mark" />
+                <div className="grid grid-cols-2 gap-x-7 gap-y-5 @2xl/page:flex">
+                    {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-32" />)}
                 </div>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="pl-4">Invoice</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Client</TableHead>
-                            <TableHead>Project</TableHead>
-                            <TableHead>Amount</TableHead>
-                            <TableHead>Due date</TableHead>
-                            <TableHead>Issue date</TableHead>
-                            <TableHead>Paid date</TableHead>
-                            <TableHead className="pr-4"></TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {[...Array(5)].map((_, i) => (
-                            <TableRow key={i}>
-                                <TableCell className="pl-4"><Skeleton className="h-4 w-24" /></TableCell>
-                                <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                <TableCell className="pr-4 text-right"><Skeleton className="h-8 w-8 rounded" /></TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </Card>
+            </div>
+            <div className="grid items-start gap-4 @5xl/page:grid-cols-[minmax(19rem,23.75rem)_minmax(0,1fr)] @5xl/page:gap-6">
+                <div className="flex flex-col gap-2">
+                    <div className="flex gap-1">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-20 rounded-control" />)}</div>
+                    <Skeleton className="h-11 w-full rounded-control" />
+                    {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[74px] w-full rounded-card" />)}
+                </div>
+                <div className="hidden gap-3.5 @5xl/page:grid">
+                    <Skeleton className="h-11 w-full rounded-control" />
+                    <InvoiceDocumentSkeleton />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** The invoice document while its line items load. */
+export function InvoiceDocumentSkeleton() {
+    return (
+        <div className="grid gap-7 rounded-panel bg-card px-5 py-6 @lg/page:px-10 @lg/page:py-9" aria-busy="true">
+            <div className="flex justify-between gap-4">
+                <div className="grid gap-2"><Skeleton className="h-8 w-32" /><Skeleton className="h-4 w-20" /></div>
+                <Skeleton className="h-8 w-20 rounded-badge" />
+            </div>
+            <div className="grid grid-cols-2 gap-5 @3xl/page:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => <div key={i} className="grid gap-2"><Skeleton className="h-3.5 w-16" /><Skeleton className="h-4 w-28" /></div>)}
+            </div>
+            <div className="grid gap-3">
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-5 w-full" />)}
+            </div>
+            <Skeleton className="ml-auto h-7 w-56" />
         </div>
     );
 }

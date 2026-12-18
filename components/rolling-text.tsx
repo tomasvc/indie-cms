@@ -26,14 +26,18 @@ export function RollingText({ value, className }: { value: string; className?: s
     );
 }
 
+// One digit row: the line height rounded down to a whole pixel. With a fractional line height (22.5px)
+// odd digits would shift by half pixels and render a hair lower than a 0, which doesn't shift at all.
+const ROW = "h-[round(down,1lh,1px)]";
+
 function Digit({ digit }: { digit: number }) {
     return (
-        <span className="inline-block h-[1lh] overflow-hidden">
+        <span className={cn("inline-block overflow-hidden", ROW)}>
             <span
                 className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{ transform: `translateY(${-digit * 10}%)` }}
             >
-                {DIGITS.map((d) => <span key={d}>{d}</span>)}
+                {DIGITS.map((d) => <span key={d} className={cn("shrink-0", ROW)}>{d}</span>)}
             </span>
         </span>
     );

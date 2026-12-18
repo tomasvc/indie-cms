@@ -1,68 +1,77 @@
 import Link from "next/link";
-import { PlusIcon, ReceiptIcon } from "lucide-react";
+import { FileUpIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Typography } from "@/components/ui/typography";
-import { formatLocalDate, formatMoney } from "@/lib/helpers/format";
-import { displayStatus, invoiceTotal, isBilled, isOutstanding } from "@/lib/helpers/invoices";
-import { currencyOf, formatMoneyByCurrency, sumByCurrency } from "@/lib/money";
-import type { Invoice } from "@/types";
-import { InvoiceStatusBadge } from "../../../invoices/(components)/invoice-status-badge";
+import { headerActionClass, money, moneyTotals, panelClass, SectionTitle, shortDate, MetaLine } from "@/components/workroom";
+import { invoiceBalance, invoiceTotal, isBilled, isOutstanding } from "@/lib/helpers/invoices";
+import { currencyOf, sumByCurrency, todayISO } from "@/lib/money";
+import type { Expense, Invoice } from "@/types";
+import { rebilledByInvoice } from "@/lib/helpers/expenses";
+import { InvoiceRow } from "../../../invoices/(components)/invoice-row";
+import { EmptyState } from "@/components/empty-state";
+import { nextInvoiceLabel, NextInvoiceText, type NextInvoice } from "./next-invoice";
 
 /** What has been billed on this project, and what's still owed. */
-export function ProjectInvoices({ projectId, invoices, locale }: { projectId: string; invoices: Invoice[]; locale: string }) {
-    const billed = sumByCurrency(invoices.filter(isBilled), invoiceTotal, currencyOf);
-    const owed = sumByCurrency(invoices.filter(isOutstanding), invoiceTotal, currencyOf);
+export function ProjectInvoices({ projectId, invoices, expenses, currency, locale, next }: {
+    projectId: string;
+    invoices: Invoice[];
+    /** For the expenses rebilled on these invoices, which the Money column leaves out of "Invoiced". */
+    expenses: Expense[];
+    currency: string;
+    locale: string;
+    /** The invoice the work is waiting on, the same one the Overview points at. */
+    next: NextInvoice | null;
+}) {
+    const billed = sumByCurrency(invoices.filter(isBilled), invoiceTotal, (invoice) => currencyOf(invoice, currency));
+    const owed = sumByCurrency(invoices.filter(isOutstanding), invoiceBalance, (invoice) => currencyOf(invoice, currency));
+    const today = todayISO();
+    const taxed = invoices.some((invoice) => isBilled(invoice) && Number(invoice.tax_amount) > 0);
+    const m = (amount: number) => money(amount, currency, locale);
+    // Rebilled expenses on billed invoices in the project's currency: here they're in the total, so say so
+    const passThrough = rebilledByInvoice(expenses);
+    const rebilled = invoices.filter((invoice) => isBilled(invoice) && currencyOf(invoice, currency) === currency)
+        .reduce((sum, invoice) => sum + (passThrough[invoice.id] ?? 0), 0);
+    const date = (iso: string) => shortDate(iso, locale, today);
+    const total = (value: typeof owed) => moneyTotals(value, locale, currency) || moneyTotals({ [currency]: 0 }, locale, currency);
 
     return (
-        <Card>
-            <CardHeader className="border-b">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <CardTitle><Typography variant="cardTitle" as="span">Invoices</Typography></CardTitle>
-                        {invoices.length > 0 && (
-                            <Typography variant="body" color="muted" as="p">
-                                Billed {formatMoneyByCurrency(billed, locale)} · Owed {formatMoneyByCurrency(owed, locale)}
-                            </Typography>
-                        )}
-                    </div>
-                    <Button asChild>
-                        <Link href={`/invoices/new?project=${projectId}`}>
-                            <PlusIcon className="size-3.5" />
-                            New invoice
-                        </Link>
+        <section aria-labelledby="project-invoices" className={panelClass}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <SectionTitle id="project-invoices">Invoices</SectionTitle>
+                    {invoices.length > 0 && (
+                        <MetaLine className="mt-0.5 flex-wrap text-body font-medium text-muted-foreground tabular-nums">
+                            {/* "Invoiced", as in the Money column there, which counts before tax; here it's what the client was sent */}
+                            <span>Invoiced {total(billed)}{taxed || rebilled > 0 ? ` incl. ${[taxed && "tax", rebilled > 0 && `${m(rebilled)} of expenses`].filter(Boolean).join(" and ")}` : ""}</span>
+                            <span>Owed <span className={Object.values(owed).some((v) => v > 0) ? "font-bold text-foreground" : ""}>{total(owed)}</span></span>
+                        </MetaLine>
+                    )}
+                </div>
+                <div className="flex w-full gap-2 *:flex-1 @md:w-auto @md:*:flex-none">
+                    {/* With an invoice already waiting, that one leads and a blank one steps back */}
+                    <Button asChild variant={next ? "outline" : "default"} className={headerActionClass}>
+                        <Link href={`/invoices/new?project=${projectId}`}><PlusIcon aria-hidden />New invoice</Link>
                     </Button>
                 </div>
-            </CardHeader>
-            <CardContent className="p-0">
-                {invoices.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center min-h-[200px] text-center p-6">
-                        <ReceiptIcon className="size-10 text-muted-foreground/70 mb-3" aria-hidden />
-                        <Typography variant="subtitle" className="mb-1">Nothing billed on this project yet</Typography>
-                    </div>
-                ) : (
-                    <ul className="divide-y">
-                        {invoices.map((invoice) => (
-                            <li key={invoice.id}>
-                                <Link href={`/invoices/${invoice.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
-                                    <span className="min-w-0">
-                                        <span className="block font-mono text-[14px] text-foreground">INV-{invoice.code}</span>
-                                        <span className="block text-[13px] text-muted-foreground">
-                                            {invoice.status === "paid" && invoice.paid_date
-                                                ? `Paid ${formatLocalDate(invoice.paid_date, locale)}`
-                                                : `Due ${formatLocalDate(invoice.due_date, locale)}`}
-                                        </span>
-                                    </span>
-                                    <span className="flex shrink-0 items-center gap-3">
-                                        <span className="text-[14px] tabular-nums text-foreground">{formatMoney(invoice.total, invoice.currency, locale)}</span>
-                                        <InvoiceStatusBadge status={displayStatus(invoice)} />
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </CardContent>
-        </Card>
+            </div>
+            {next && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-row bg-wr-soft py-2.5 pr-2.5 pl-3.5">
+                    <p className="min-w-0 flex-1 basis-56 text-body font-medium"><NextInvoiceText next={next} m={m} date={date} /></p>
+                    <Button asChild className="h-11 rounded-control @4xl/page:h-10">
+                        <Link href={next.href}><FileUpIcon aria-hidden />{nextInvoiceLabel(next, m)}</Link>
+                    </Button>
+                </div>
+            )}
+            {invoices.length === 0 ? (
+                <EmptyState size="compact" art="invoices" title="Nothing billed yet">Invoice the fee, or the time you&apos;ve logged, with New invoice.</EmptyState>
+            ) : (
+                <ul className="mt-2">
+                    {invoices.map((invoice) => (
+                        <li key={invoice.id} className="border-t first:border-t-0">
+                            <InvoiceRow invoice={invoice} locale={locale} today={today} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
     );
 }

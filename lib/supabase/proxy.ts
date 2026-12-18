@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
+import { DEMO_SESSION_COOKIE } from "@/lib/demo-banner";
 
 /** Set after a profile read confirms onboarding, so later navigations skip that query. */
 export const ONBOARDING_DONE_COOKIE = "onboarding_done";
@@ -97,6 +98,14 @@ export async function updateSession(request: NextRequest) {
   //    return myNewResponse
   // If this is not done, you may be causing the browser and server to go out
   // of sync and terminate the user's session prematurely!
+
+  // Keeps the demo notice's cookie in step with the session, so the browser can decide before paint
+  // whether to show the notice (lib/demo-banner.ts). Covers new sandboxes and demos turned into accounts.
+  const isAnonymous = data?.claims?.is_anonymous === true;
+  const hasDemoCookie = request.cookies.get(DEMO_SESSION_COOKIE)?.value === "1";
+  if (userId && isAnonymous !== hasDemoCookie) {
+    supabaseResponse.cookies.set(DEMO_SESSION_COOKIE, isAnonymous ? "1" : "", { path: "/", sameSite: "lax", maxAge: isAnonymous ? 60 * 60 * 24 : 0 });
+  }
 
   // Onboarding is checked from the claim's user id. A matching cookie means we
   // already confirmed completion, so signed-in navigation does not query profiles.

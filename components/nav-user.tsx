@@ -38,6 +38,7 @@ function initials(name: string) {
 /**
  * The account menu, opened from the avatar. Sits at the foot of the navigation rail
  * (menu opens to the right) and at the end of the phone bar (menu opens below).
+ * It also holds the theme, as a labelled choice rather than an icon in the rail.
  */
 export function NavUser({ side = "right", className }: { side?: "right" | "bottom"; className?: string }) {
     const { data: authUser } = useQuery(userQuery);
@@ -63,7 +64,7 @@ function UserAvatar({ user, className }: { user: User; className?: string }) {
     return (
         <Avatar className={cn("size-9 after:hidden", className)}>
             {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
-            <AvatarFallback className="bg-wr-mist text-[12px] font-bold text-[#112e28] [font-family:inherit]">
+            <AvatarFallback className="bg-wr-mist text-caption font-bold text-wr-on-lime [font-family:inherit]">
                 {initials(user.full_name || user.email)}
             </AvatarFallback>
         </Avatar>
@@ -95,12 +96,12 @@ function NavUserMenu({ user, demo, side, className }: {
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-56 rounded-lg" side={side} align="end" sideOffset={side === "right" ? 12 : 6}>
                 <DropdownMenuLabel className="p-0 font-normal">
-                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-body">
                         <UserAvatar user={user} className="size-8" />
-                        <div className="grid flex-1 text-left text-sm leading-tight">
+                        <div className="grid flex-1 text-left text-body leading-tight">
                             <span className="truncate font-medium text-foreground">{user.full_name}</span>
                             {!demo &&
-                                <span className="truncate text-[13px] text-muted-foreground">{user.email}</span>
+                                <span className="truncate text-meta text-muted-foreground">{user.email}</span>
                             }
                         </div>
                     </div>

@@ -1,4 +1,4 @@
-import { format, isValid, parseISO, differenceInDays } from "date-fns";
+import { format, isValid, parseISO, differenceInCalendarDays } from "date-fns";
 import { formatMoney as formatMoneyAmount } from "@/lib/money";
 
 export function formatMoney(value: number, currency: string, locale?: string) {
@@ -30,7 +30,8 @@ export function relativeDays(dateStr: string | undefined | null): string {
     try {
         const d = parseISO(dateStr);
         if (!isValid(d)) return "—";
-        const days = differenceInDays(new Date(), d);
+        // Calendar days, not 24-hour spans: midday yesterday is "1d ago" this morning
+        const days = differenceInCalendarDays(new Date(), d);
         if (days === 0) return "Today";
         if (days === 1) return "1d ago";
         return `${days}d ago`;

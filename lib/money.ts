@@ -74,8 +74,9 @@ export function formatMoney(amount: number, currency: string, locale = "en", { w
         style: "currency",
         currency: currency || "USD",
         ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
-        // "$48K": for labels too small for the full figure, such as a chart's centre
-        ...(compact ? { notation: "compact", maximumFractionDigits: 1 } : {}),
+        // "$48K": for labels too small for the full figure, such as a chart's centre. The narrow
+        // symbol ("$", not "US$") keeps it short; the label's heading names the currency.
+        ...(compact ? { notation: "compact", maximumFractionDigits: 1, currencyDisplay: "narrowSymbol" } : {}),
     }).format(Number.isFinite(amount) ? amount : 0);
 }
 
@@ -92,14 +93,28 @@ export function formatMoneyByCurrency(totals: MoneyByCurrency, locale = "en", fa
     const entries = Object.entries(totals).filter(([, amount]) => amount !== 0);
     if (entries.length === 0) return formatMoney(0, fallbackCurrency, locale);
     entries.sort((a, b) => a[0].localeCompare(b[0]));
-    return entries.map(([currency, amount]) => formatMoney(amount, currency, locale)).join(" · ");
+    return entries.map(([currency, amount]) => formatMoney(amount, currency, locale)).join(" & ");
 }
 
-/** One entry per currency with a non-zero amount, largest first. An empty total is zero in `fallbackCurrency`. */
-export function moneyEntries(totals: MoneyByCurrency, fallbackCurrency = "USD"): Array<[currency: string, amount: number]> {
+/**
+ * One entry per currency with a non-zero amount. `homeCurrency` (the user's own) leads when it is
+ * there, since amounts in different currencies can't be compared; the rest follow largest first.
+ * An empty total is zero in `homeCurrency`.
+ */
+export function moneyEntries(totals: MoneyByCurrency, homeCurrency = "USD"): Array<[currency: string, amount: number]> {
     const entries = Object.entries(totals).filter(([, amount]) => amount !== 0);
-    if (entries.length === 0) return [[fallbackCurrency, 0]];
-    return entries.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (entries.length === 0) return [[homeCurrency, 0]];
+    return entries.sort((a, b) => Number(b[0] === homeCurrency) - Number(a[0] === homeCurrency) || b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/**
+ * Splits a list for display in at most `max` lines: everything when it fits, otherwise the first
+ * `max - 1` and the rest, which the last line summarises ("+ 7 more"), so the line count never grows.
+ */
+export function capList<T>(items: readonly T[], max: number): { shown: T[]; hidden: T[] } {
+    if (items.length <= max) return { shown: [...items], hidden: [] };
+    const keep = Math.max(1, max - 1);
+    return { shown: items.slice(0, keep), hidden: items.slice(keep) };
 }
 
 export function percentChange(current: number, previous: number) {

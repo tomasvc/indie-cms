@@ -9,8 +9,9 @@ export const invoicesQuery = queryOptions({
     queryFn: async () => {
         const { data, error } = await createClient()
             .from("invoices")
-            .select("*")
-            .order("issue_date", { ascending: false, nullsFirst: false });
+            .select("*, payments(*)")
+            .order("issue_date", { ascending: false, nullsFirst: false })
+            .order("paid_on", { referencedTable: "payments" });
         if (error) throw error;
         return (data ?? []) as Invoice[];
     },
@@ -22,9 +23,10 @@ export const invoiceQuery = (id: string) =>
         queryFn: async () => {
             const { data, error } = await createClient()
                 .from("invoices")
-                .select("*, items:line_items(*)")
+                .select("*, items:line_items(*), payments(*)")
                 .eq("id", id)
                 .order("position", { referencedTable: "items" })
+                .order("paid_on", { referencedTable: "payments" })
                 .maybeSingle();
             if (error) throw error;
             return data as InvoiceWithLineItems | null;

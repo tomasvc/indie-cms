@@ -4,7 +4,7 @@ import { getProject } from "@/lib/data/projects";
 import { ProjectDetail } from "./(components)/project-detail";
 import { ProjectDetailFallback } from "./(components)/project-detail-fallback";
 
-export default function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; closing?: string }> }) {
     return (
         <Suspense fallback={<ProjectDetailFallback />}>
             <ProjectDetail params={params} searchParams={searchParams} />

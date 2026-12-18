@@ -1,11 +1,10 @@
 import type { Client, Invoice } from "@/types";
-import { invoiceTotal, isOutstanding, isRevenue } from "@/lib/helpers/invoices";
+import { amountReceived, invoiceBalance, invoiceTotal, isOutstanding, isRevenue, receivedBetween } from "@/lib/helpers/invoices";
 import {
     currencyOf,
     daysBetween,
     dominantCurrency,
     exceptCurrency,
-    isOnOrBetween,
     monthRange,
     sumByCurrency,
     todayISO,
@@ -27,17 +26,20 @@ export type FinancialSummary = {
     avgDaysToPay: number | null;
 };
 
-const amountOf = (invoice: Invoice) => invoiceTotal(invoice);
+/** Owed figures use what's left to pay; revenue uses money received, dated by each payment. */
+const owedOf = (invoice: Invoice) => invoiceBalance(invoice);
+const receivedOf = (invoice: Invoice) => amountReceived(invoice);
+const hasReceived = (invoice: Invoice) => invoice.status !== "void" && amountReceived(invoice) > 0;
+const sumPayments = (payments: Array<{ amount: number; invoice: Invoice }>) =>
+    sumByCurrency(payments, (payment) => payment.amount, (payment) => currencyOf(payment.invoice));
 
 export function getFinancialSummary(invoices: Array<Invoice> | null, today = todayISO()): FinancialSummary {
     const list = invoices ?? [];
     const { start, end, previousStart, previousEnd } = monthRange(today);
     const paid = list.filter(isRevenue);
 
-    const previousMonthInvoices = paid.filter((invoice) =>
-        isOnOrBetween(invoice.paid_date, previousStart, previousEnd)
-    );
-    const thisMonthInvoices = paid.filter((invoice) => isOnOrBetween(invoice.paid_date, start, end));
+    const previousMonthPayments = receivedBetween(list, previousStart, previousEnd);
+    const thisMonthPayments = receivedBetween(list, start, end);
     const outstandingInvoices = list.filter(isOutstanding);
     const paidWithIssueDate = paid.filter((invoice) => invoice.paid_date && invoice.issue_date);
 
@@ -47,9 +49,9 @@ export function getFinancialSummary(invoices: Array<Invoice> | null, today = tod
     );
 
     return {
-        monthlyEarnings: sumByCurrency(thisMonthInvoices, amountOf, currencyOf),
-        previousMonthEarnings: sumByCurrency(previousMonthInvoices, amountOf, currencyOf),
-        outstanding: sumByCurrency(outstandingInvoices, amountOf, currencyOf),
+        monthlyEarnings: sumPayments(thisMonthPayments),
+        previousMonthEarnings: sumPayments(previousMonthPayments),
+        outstanding: sumByCurrency(outstandingInvoices, owedOf, currencyOf),
         unpaidCount: outstandingInvoices.length,
         avgDaysToPay: paidWithIssueDate.length > 0 ? totalDays / paidWithIssueDate.length : null,
     };
@@ -65,14 +67,12 @@ export function getClientFinancialBreakdown(
     today = todayISO()
 ): Array<{ id: string; name: string; totals: MoneyByCurrency; count?: number }> {
     const { start, end } = monthRange(today);
-    const thisMonthInvoices = (invoices ?? []).filter(
-        (inv) => isRevenue(inv) && isOnOrBetween(inv.paid_date, start, end)
-    );
-    const thisMonthEarningsByClientId = thisMonthInvoices.reduce<Record<string, MoneyByCurrency>>((acc, inv) => {
-        const id = inv.client_id;
-        const currency = currencyOf(inv);
+    const thisMonthPayments = receivedBetween(invoices ?? [], start, end);
+    const thisMonthEarningsByClientId = thisMonthPayments.reduce<Record<string, MoneyByCurrency>>((acc, { invoice, amount }) => {
+        const id = invoice.client_id;
+        const currency = currencyOf(invoice);
         const bucket = acc[id] ?? {};
-        bucket[currency] = (bucket[currency] ?? 0) + invoiceTotal(inv);
+        bucket[currency] = (bucket[currency] ?? 0) + amount;
         acc[id] = bucket;
         return acc;
     }, {});
@@ -99,8 +99,8 @@ export function getRepeatBusinessData(
     clients: Array<Client> | null,
     invoices: Array<Invoice> | null
 ): { overallPercent: number; chartData: RepeatBusinessChartItem[]; currency: string | null; otherCurrencies: MoneyByCurrency } {
-    const paid = (invoices ?? []).filter(isRevenue);
-    const paidTotals = sumByCurrency(paid, amountOf, currencyOf);
+    const paid = (invoices ?? []).filter(hasReceived);
+    const paidTotals = sumByCurrency(paid, receivedOf, currencyOf);
     const currency = dominantCurrency(paidTotals);
     const otherCurrencies = exceptCurrency(paidTotals, currency);
     const invList = currency ? paid.filter((invoice) => currencyOf(invoice) === currency) : [];
@@ -112,7 +112,7 @@ export function getRepeatBusinessData(
         otherCurrencies,
     });
 
-    const totalRevenue = invList.reduce((acc, inv) => acc + invoiceTotal(inv), 0);
+    const totalRevenue = invList.reduce((acc, inv) => acc + receivedOf(inv), 0);
     if (totalRevenue <= 0) {
         return pack(0, [{ name: "Overall", value: 0, isOverall: true }]);
     }
@@ -128,7 +128,7 @@ export function getRepeatBusinessData(
     for (const inv of invList) {
         const cid = inv.client_id;
         if (!cid) continue;
-        revenueByClientId[cid] = (revenueByClientId[cid] ?? 0) + invoiceTotal(inv);
+        revenueByClientId[cid] = (revenueByClientId[cid] ?? 0) + receivedOf(inv);
         invoiceCountByClientId[cid] = (invoiceCountByClientId[cid] ?? 0) + 1;
     }
 
@@ -249,19 +249,19 @@ export function getClientRevenueBreakdown(
     warnings: RevenueWarning[];
 } {
     const all = invoices ?? [];
-    const paid = all.filter(isRevenue);
-    const paidTotals = sumByCurrency(paid, amountOf, currencyOf);
+    const paid = all.filter(hasReceived);
+    const paidTotals = sumByCurrency(paid, receivedOf, currencyOf);
     const currency = dominantCurrency(paidTotals);
     const otherCurrencies = exceptCurrency(paidTotals, currency);
     const invList = currency ? paid.filter((invoice) => currencyOf(invoice) === currency) : [];
     const clientList = clients ?? [];
 
-    const totalRevenue = invList.reduce((acc, inv) => acc + invoiceTotal(inv), 0);
+    const totalRevenue = invList.reduce((acc, inv) => acc + receivedOf(inv), 0);
     const revenueByClientId: Record<string, number> = {};
     for (const inv of invList) {
         const cid = inv.client_id;
         if (!cid) continue;
-        revenueByClientId[cid] = (revenueByClientId[cid] ?? 0) + invoiceTotal(inv);
+        revenueByClientId[cid] = (revenueByClientId[cid] ?? 0) + receivedOf(inv);
     }
 
     const clientIdToName: Record<string, string> = {};
@@ -323,16 +323,16 @@ export function getClientRevenueBreakdown(
     }
 
     // Outstanding concentration, in the same currency as the revenue chart.
-    const outstandingCurrency = currency ?? dominantCurrency(sumByCurrency(all.filter(isOutstanding), amountOf, currencyOf));
+    const outstandingCurrency = currency ?? dominantCurrency(sumByCurrency(all.filter(isOutstanding), owedOf, currencyOf));
     const unpaidInvoices = outstandingCurrency
         ? all.filter((invoice) => isOutstanding(invoice) && currencyOf(invoice) === outstandingCurrency)
         : [];
-    const totalOutstanding = unpaidInvoices.reduce((acc, inv) => acc + invoiceTotal(inv), 0);
+    const totalOutstanding = unpaidInvoices.reduce((acc, inv) => acc + owedOf(inv), 0);
     if (totalOutstanding > 0) {
         const outstandingByClient: Record<string, number> = {};
         for (const inv of unpaidInvoices) {
             if (!inv.client_id) continue;
-            outstandingByClient[inv.client_id] = (outstandingByClient[inv.client_id] ?? 0) + invoiceTotal(inv);
+            outstandingByClient[inv.client_id] = (outstandingByClient[inv.client_id] ?? 0) + owedOf(inv);
         }
         const [topClientId, topAmount] = Object.entries(outstandingByClient).sort((a, b) => b[1] - a[1])[0] ?? [];
         if (topClientId) {

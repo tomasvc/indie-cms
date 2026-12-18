@@ -64,7 +64,7 @@ export function SignUpForm({
     <div className={cn("flex flex-col gap-8", className)} {...props}>
       <AuthHeading
         title="Create your account"
-        description="Start running your freelance business with clarity"
+        description="Projects, clients, time and invoices in one place."
       />
 
       <form onSubmit={handleSignUp} noValidate className="flex flex-col gap-5">
@@ -144,7 +144,7 @@ export function SignUpForm({
           <FieldError errors={errorsFor(fieldErrors, "confirmPassword")} />
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <p className="text-body text-destructive">{error}</p>}
 
         <div className="mt-2 flex flex-col gap-3">
           <Button type="submit" className="w-full" disabled={isLoading}>

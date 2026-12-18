@@ -1,0 +1,82 @@
+/* Small shared patterns that utilities can't express */
+
+@layer base {
+  /*
+   * A project's mark keeps its hue but is brought to the palette's depth: one lightness, capped
+   * chroma, so any stored colour (old, custom or seeded) sits with the sage paper. Browsers without
+   * relative colour fall back to darkening it.
+   */
+  .project-mark {
+    background-color: color-mix(in oklab, var(--mark) 82%, black);
+  }
+  @supports (color: oklch(from red l c h)) {
+    .project-mark {
+      background-color: oklch(from var(--mark) 0.47 min(c, 0.085) h);
+    }
+  }
+
+  /*
+   * A line of small facts (a contact and a date, a code and a project). Every fact after the first
+   * starts with a short hairline instead of a dot; screen readers hear a comma there. Children
+   * truncate on their own (give names `truncate`, figures `shrink-0`).
+   */
+  .meta-line {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+
+  .meta-line > * {
+    min-width: 0;
+  }
+
+  /*
+   * The hairline is an inline box at the start of each fact after the first, sitting on the
+   * fact's own baseline like a letter: its foot on the baseline, its top at the font's cap height.
+   * Placed by the text's own line, it rounds to the same pixel as the words beside it, whatever the
+   * line height. (A background or absolute rule positioned by arithmetic rounds on its own and
+   * lands up to a pixel off in some rows.) Screen readers hear it as a comma.
+   * So facts stay plain text runs, not flex rows: an icon or dot inside a fact is an inline-block
+   * with its own vertical-align (StatusLabel, the notes kind, the Milestone flag).
+   */
+  .meta-line > * + *::before {
+    content: "";
+    content: "" / ", ";
+    display: inline-block;
+    width: 1px;
+    height: 0.72em;
+    height: 1cap;
+    margin-inline-end: 0.5rem;
+    vertical-align: baseline;
+    background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+}
+
+@layer utilities {
+  /* The demo notice shows only when the pre-paint script marks <html> (lib/demo-banner.ts) */
+  .demo-banner {
+    display: none;
+  }
+
+  html[data-demo-banner] .demo-banner {
+    display: flex;
+  }
+
+  /* Force font-weight utilities to apply (Tailwind v4 + overrides from Typography etc.) */
+  .font-normal {
+    font-weight: 400 !important;
+  }
+
+  .font-medium {
+    font-weight: 500 !important;
+  }
+
+  .font-semibold {
+    font-weight: 600 !important;
+  }
+
+  .font-bold {
+    font-weight: 700 !important;
+  }
+}

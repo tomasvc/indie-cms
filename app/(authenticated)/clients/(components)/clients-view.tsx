@@ -35,14 +35,20 @@ export function ClientsView({ clients, totals, currency, locale }: ClientsViewPr
 
     return (
         <Tabs value={state} onValueChange={handleTabChange} className="flex flex-col gap-4">
-            <TabsList>
+            {/* Phones get the list only: the table needs more width than a phone has */}
+            <TabsList className="hidden @xl/page:inline-flex">
                 <TabsTrigger value="list">List</TabsTrigger>
                 <TabsTrigger value="table">Table</TabsTrigger>
             </TabsList>
             <TabsContent value="list">
                 <ClientsList clients={clients} totals={totals} currency={currency} locale={locale} />
             </TabsContent>
-            <TabsContent value="table">
+            {state === "table" && (
+                <div className="@xl/page:hidden">
+                    <ClientsList clients={clients} totals={totals} currency={currency} locale={locale} />
+                </div>
+            )}
+            <TabsContent value="table" className="hidden @xl/page:block">
                 <ClientsTable clients={clients} totals={totals} currency={currency} locale={locale} />
             </TabsContent>
         </Tabs>

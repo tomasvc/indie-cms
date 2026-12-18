@@ -1,13 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { useRetained } from "@/hooks/use-retained";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -24,40 +18,42 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import { Typography } from "@/components/ui/typography";
+import { headerActionClass, money, panelClass, SectionTitle, shortDate, MetaLine } from "@/components/workroom";
 import type { TimeEntry, Task } from "@/types";
 import { deleteTimeEntry } from "@/lib/actions/time-entries";
-import { ClockIcon, PencilIcon, TrashIcon, PlusIcon, ReceiptIcon } from "lucide-react";
+import { ClockIcon, ReceiptIcon } from "lucide-react";
+import { RowActions } from "@/components/row-actions";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { unbilledAmount } from "@/lib/helpers/time-entries";
-import { formatMoney, formatDate } from "@/lib/helpers/format";
+import { todayISO } from "@/lib/money";
 import { useServerAction } from "@/hooks/use-server-action";
 import { useEntityDialog } from "@/hooks/use-entity-dialog";
 import { TimeEntryForm } from "./time-entry-form";
+import { EmptyState } from "@/components/empty-state";
 
 export function ProjectTime({
     projectId,
     timeEntries,
     tasks = [],
     currency,
-    defaultHourlyRate = 0,
+    billingType,
+    locale,
+    defaultHourlyRate,
     invoiceCodes = {},
+    showLogTime = true,
 }: {
     projectId: string;
     timeEntries: TimeEntry[];
     tasks?: Task[];
     currency: string;
-    defaultHourlyRate?: number;
+    billingType: "fixed" | "hourly";
+    locale: string;
+    defaultHourlyRate: number | null;
     /** Invoice code per invoice id, to show which invoice billed an entry. */
     invoiceCodes?: Record<string, string>;
+    /** Off when the page header already offers Log time, so a phone doesn't stack two of them. */
+    showLogTime?: boolean;
 }) {
     const {
         isAddOpen,
@@ -70,152 +66,122 @@ export function ProjectTime({
         openDelete,
         closeDelete
     } = useEntityDialog<TimeEntry>();
+    // What the edit dialog shows, kept while it animates closed
+    const shownEntry = useRetained(editingEntry);
 
     const [runDeleteTimeEntry, isSubmitting] = useServerAction(deleteTimeEntry);
 
-    const formProps = { projectId, tasks, currency, defaultHourlyRate };
+    const formProps = { projectId, tasks, currency, billingType, defaultHourlyRate, locale };
+    const hourly = billingType === "hourly";
 
     const totalHours = timeEntries.reduce((sum, e) => sum + e.hours, 0);
-    const unbilled = unbilledAmount(timeEntries);
+    // Only hourly work waits to be invoiced; a fixed fee already covers the time logged against it
+    const unbilled = hourly ? unbilledAmount(timeEntries) : 0;
+
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     async function handleDelete(id: string) {
+        setDeleteError(null);
         const formData = new FormData();
         formData.set("id", id);
         formData.set("project_id", projectId);
-        await runDeleteTimeEntry(formData);
-        closeDelete();
+        const result = await runDeleteTimeEntry(formData);
+        if (result.error) setDeleteError(result.error);
+        else closeDelete();
     }
 
+    const today = todayISO();
+    const sorted = [...timeEntries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+    const m = (amount: number) => money(amount, currency, locale);
+    const h = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(/0$/, "")} h`;
+    const entryName = (entry: TimeEntry) => `the ${h(Number(entry.hours))} on ${shortDate(entry.entry_date, locale, today)}`;
+    const deleting = deleteId ? timeEntries.find((entry) => entry.id === deleteId) : undefined;
+
     return (
-        <Card>
-            <CardHeader className="border-b">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <CardTitle>
-                            <Typography variant="cardTitle" as="span">
-                                Time entries
-                            </Typography>
-                        </CardTitle>
-                        <CardDescription>
-                            <Typography variant="body" color="muted" as="span">
-                                Log and manage time for this project. Total: {totalHours.toFixed(1)}h
-                                {unbilled > 0 && (
-                                    <> · Unbilled: {formatMoney(unbilled, currency)}</>
-                                )}
-                            </Typography>
-                        </CardDescription>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+        <section aria-labelledby="project-time" className={panelClass}>
+            {/* Top-aligned: the title sits where it does in a panel without a button (Schedule), and the 40px button keeps its place */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <SectionTitle id="project-time">Time</SectionTitle>
+                    {timeEntries.length > 0 && (
+                        <MetaLine className="mt-0.5 flex-wrap text-body font-medium text-muted-foreground tabular-nums">
+                            <span>{h(totalHours)} logged</span>
+                            {unbilled > 0 && <span className="font-bold text-primary">{m(unbilled)} not invoiced</span>}
+                            {!hourly && <span>Covered by the fixed fee</span>}
+                        </MetaLine>
+                    )}
+                </div>
+                {(unbilled > 0 || showLogTime) && (
+                <div className="flex w-full flex-wrap gap-2 *:flex-1 @xl:w-auto @xl:*:flex-none">
                     {unbilled > 0 && (
-                        <Button variant="outline" asChild>
-                            <Link href={`/invoices/new?project=${projectId}&time=unbilled`}>
-                                <ReceiptIcon className="size-3.5" />
-                                Invoice unbilled time
-                            </Link>
+                        <Button variant="outline" asChild className={headerActionClass}>
+                            <Link href={`/invoices/new?project=${projectId}&time=unbilled`}><ReceiptIcon aria-hidden />Invoice {m(unbilled)} of time</Link>
                         </Button>
                     )}
-                    <Dialog open={isAddOpen} onOpenChange={(open) => (open ? openAdd() : closeAdd())}>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <ClockIcon className="size-3.5" />
-                                Log time
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <TimeEntryForm {...formProps} onDone={closeAdd} />
-                        </DialogContent>
-                    </Dialog>
-                    </div>
+                    {showLogTime && (
+                        <Dialog open={isAddOpen} onOpenChange={(open) => (open ? openAdd() : closeAdd())}>
+                            <DialogTrigger asChild>
+                                <Button className={headerActionClass}><ClockIcon aria-hidden />Log time</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <TimeEntryForm {...formProps} onDone={closeAdd} />
+                            </DialogContent>
+                        </Dialog>
+                    )}
                 </div>
-            </CardHeader>
-            <CardContent className="p-0">
+                )}
+            </div>
                 {timeEntries.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center min-h-[200px] border border-dashed border-muted rounded-lg bg-muted/40 text-center p-6">
-                        <ClockIcon className="size-10 text-muted-foreground/70 mb-3" />
-                        <Typography variant="subtitle" className="mb-1">
-                            No time entries yet
-                        </Typography>
-                        <Typography variant="bodySmall" color="muted">
-                            Log time to track hours and billable work for this project.
-                        </Typography>
-                        <Button className="mt-3" onClick={openAdd}>
-                            <PlusIcon className="size-3.5" />
-                            Log time
-                        </Button>
-                    </div>
+                    <EmptyState size="compact" art="time" title={showLogTime ? "No time logged" : "No time logged yet"}>
+                        {/* showLogTime marks a completed or archived project: the work is behind it */}
+                        {showLogTime
+                            ? <>Nothing was logged while the work ran. Log time here if you want the record complete.</>
+                            : hourly
+                            ? <>Log hours as you work; billable time waits here until it&apos;s invoiced.</>
+                            : <>Log hours as you work to see the effort against your estimate. The fixed fee covers them, so they&apos;re never billed on their own.</>}
+                    </EmptyState>
                 ) : (
                     <>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="pl-4.5">Date</TableHead>
-                                    <TableHead>Description</TableHead>
-                                    <TableHead className="text-right">Hours</TableHead>
-                                    <TableHead className="text-right">Rate</TableHead>
-                                    <TableHead className="text-right">Amount</TableHead>
-                                    <TableHead>Billing</TableHead>
-                                    <TableHead className="w-[80px] pr-4.5" />
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {timeEntries.map((entry) => (
-                                    <TableRow key={entry.id}>
-                                        <TableCell className="pl-4.5">{formatDate(entry.entry_date, "MMM d, yyyy")}</TableCell>
-                                        <TableCell className="max-w-[200px] truncate">
-                                            {entry.description || "—"}
-                                        </TableCell>
-                                        <TableCell className="text-right tabular-nums">
-                                            {entry.hours.toFixed(2)}
-                                        </TableCell>
-                                        <TableCell className="text-right tabular-nums">
-                                            {formatMoney(entry.rate, currency)}
-                                        </TableCell>
-                                        <TableCell className="text-right tabular-nums">
-                                            {formatMoney(entry.hours * entry.rate, currency)}
-                                        </TableCell>
-                                        <TableCell>
+                        <ul className="mt-2">
+                            {sorted.map((entry) => (
+                                <li key={entry.id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto_auto] items-center gap-x-3.5 border-t py-3.5 first:border-t-0 @xl:grid-cols-[4.5rem_minmax(0,1fr)_auto_auto]">
+                                    <span className="text-body font-semibold text-muted-foreground">{shortDate(entry.entry_date, locale, today)}</span>
+                                    <span className="min-w-0">
+                                        <span className="block truncate text-title font-bold">{entry.description || "Untitled work"}</span>
+                                        <MetaLine className="text-meta font-medium text-muted-foreground tabular-nums">
+                                            <span className="shrink-0 whitespace-nowrap">{h(Number(entry.hours))} × {m(Number(entry.rate))}</span>
                                             {entry.invoice_id ? (
-                                                <Link href={`/invoices/${entry.invoice_id}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                                                    <Badge variant="success">
-                                                        {invoiceCodes[entry.invoice_id] ? `INV-${invoiceCodes[entry.invoice_id]}` : "Invoiced"}
-                                                    </Badge>
+                                                <Link href={`/invoices/${entry.invoice_id}`} className="truncate font-semibold text-foreground underline-offset-4 hover:underline">
+                                                    {invoiceCodes[entry.invoice_id] ? `On INV-${invoiceCodes[entry.invoice_id]}` : "Invoiced"}
                                                 </Link>
+                                            ) : !hourly ? (
+                                                // Covered by the fee: the amount is what the hours cost at your rate, not a charge
+                                                <span className="shrink-0 whitespace-nowrap">Your cost</span>
                                             ) : entry.billable ? (
-                                                <Badge variant="outline">Unbilled</Badge>
+                                                <span className="truncate font-semibold text-primary">Not invoiced</span>
                                             ) : (
-                                                <Badge variant="secondary">Not billable</Badge>
+                                                <span className="truncate">Not billable</span>
                                             )}
-                                        </TableCell>
-                                        <TableCell className="pr-4.5">
-                                            <div className="flex items-center gap-1">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() => openEdit(entry)}
-                                                    aria-label="Edit entry"
-                                                >
-                                                    <PencilIcon className="size-3.5" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() => openDelete(entry.id)}
-                                                    aria-label="Delete entry"
-                                                >
-                                                    <TrashIcon className="size-3.5 text-destructive" />
-                                                </Button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                        </MetaLine>
+                                    </span>
+                                    {/* Not billable: the amount is only what the hours are worth, so it steps back */}
+                                    <span className={cn("text-right text-title font-bold whitespace-nowrap tabular-nums", hourly && entry.billable === false && "font-semibold text-muted-foreground")}>{m(Number(entry.hours) * Number(entry.rate))}</span>
+                                    {/* Billed time belongs to its invoice; it's released by voiding or deleting that */}
+                                    <RowActions
+                                        name={entryName(entry)}
+                                        onEdit={() => openEdit(entry)}
+                                        onDelete={entry.invoice_id ? undefined : () => openDelete(entry.id)}
+                                        desktopClassName="@xl:w-[7.25rem]"
+                                    />
+                                </li>
+                            ))}
+                        </ul>
 
                         {/* Edit entry dialog */}
                         <Dialog open={!!editingEntry} onOpenChange={(open) => !open && closeEdit()}>
                             <DialogContent>
-                                {editingEntry && (
-                                    <TimeEntryForm {...formProps} entry={editingEntry} onDone={closeEdit} />
+                                {shownEntry && (
+                                    <TimeEntryForm key={shownEntry.id} {...formProps} entry={shownEntry} invoiceCode={shownEntry.invoice_id ? invoiceCodes[shownEntry.invoice_id] : undefined} onDone={closeEdit} />
                                 )}
                             </DialogContent>
                         </Dialog>
@@ -223,20 +189,25 @@ export function ProjectTime({
                         {/* Delete confirmation */}
                         <AlertDialog
                             open={!!deleteId}
-                            onOpenChange={(open) => !open && closeDelete()}
+                            onOpenChange={(open) => {
+                                if (!open) {
+                                    setDeleteError(null);
+                                    closeDelete();
+                                }
+                            }}
                         >
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete time entry</AlertDialogTitle>
+                                    <AlertDialogTitle>Delete this time entry?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        This action cannot be undone. The time entry will be permanently removed
-                                        and project actual hours will be updated.
+                                        {deleting
+                                            ? <>{h(Number(deleting.hours))} on {shortDate(deleting.entry_date, locale, today)}{deleting.description ? <> (&ldquo;{deleting.description}&rdquo;)</> : null} is removed for good, and the hours logged go down with it.</>
+                                            : "It's removed for good."}
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
+                                {deleteError && <p className="text-body text-destructive" role="alert">{deleteError}</p>}
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel onClick={closeDelete}>
-                                        Cancel
-                                    </AlertDialogCancel>
+                                    <AlertDialogCancel onClick={closeDelete}>Keep it</AlertDialogCancel>
                                     <AlertDialogAction
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -245,14 +216,13 @@ export function ProjectTime({
                                         disabled={isSubmitting}
                                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                     >
-                                        {isSubmitting ? "Deleting…" : "Delete"}
+                                        {isSubmitting ? "Deleting…" : "Delete entry"}
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>
                     </>
                 )}
-            </CardContent>
-        </Card>
+        </section>
     );
 }

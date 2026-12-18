@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon, XIcon } from "lucide-react";
+import { PlusIcon, UserPlusIcon } from "lucide-react";
 import { Client } from "@/types";
 import { handleCreateProject } from "@/lib/actions/projects";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -15,6 +14,8 @@ import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { projectFormSchema } from "@/lib/schemas/project";
 import { clientLabel, sortClients } from "@/lib/helpers/clients";
 import { Button } from "@/components/ui/button";
+import { ChoiceChips } from "@/components/choice-chips";
+import { InlineClientCreator, NEW_CLIENT_VALUE } from "@/components/inline-client-creator";
 import {
     Dialog,
     DialogClose,
@@ -25,21 +26,21 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CURRENCIES, type ProjectFormValues } from "./form";
+import { CURRENCIES, DEFAULT_PROJECT_COLOR, type ProjectFormValues } from "./form";
 
 const DEFAULT_VALUES: ProjectFormValues = {
     title: "",
     description: "",
+    outOfScope: "",
     category: "",
-    color: "#22c55e",
+    color: DEFAULT_PROJECT_COLOR,
     tags: "",
     status: "active",
     priority: "medium",
-    progress: 0,
     currency: "USD",
     billingType: "fixed",
     hourlyRate: 0,
@@ -56,13 +57,18 @@ const DEFAULT_VALUES: ProjectFormValues = {
  * Starting a project asks only what you know on day one. Description, budget, estimates, tags
  * and colour can be added from the project's Edit page later.
  */
-export function CreateProjectDialog({ trigger, clientId }: {
+export function CreateProjectDialog({ trigger, clientId, open: openProp, onOpenChange }: {
     /** The button that opens the dialog. */
     trigger: ReactNode;
     /** Pre-selects this client, e.g. when opened from a client page. */
     clientId?: string;
+    /** Controlled, for opening the dialog from elsewhere too, such as a phone menu. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }) {
-    const [open, setOpen] = useState(false);
+    const [openState, setOpenState] = useState(false);
+    const open = openProp ?? openState;
+    const setOpen = onOpenChange ?? setOpenState;
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -120,12 +126,23 @@ function CreateProjectForm({ clients, currency, hourlyRate = 0, clientId = "" }:
         resolver: zodResolver(projectFormSchema),
         defaultValues: { ...DEFAULT_VALUES, currency, clientId, hourlyRate, startDate: new Date().toISOString().slice(0, 10) },
     });
-    const { register, control, formState: { errors } } = form;
+    const { register, control, setValue, getFieldState, formState: { errors } } = form;
     const [billingType, selectedCurrency] = useWatch({ control, name: ["billingType", "currency"] });
+    // With no clients yet, adding one is the first step; otherwise it opens from the picker
+    const [addingClient, setAddingClient] = useState(clients.length === 0);
+
+    // Your default rate only carries over in its own currency: in another one the rate starts empty
+    // and has to be set, so a USD rate never turns up as £85 or €85
+    useEffect(() => {
+        if (getFieldState("hourlyRate").isDirty) return;
+        setValue("hourlyRate", selectedCurrency === currency ? hourlyRate : 0);
+    }, [selectedCurrency, currency, hourlyRate, getFieldState, setValue]);
 
     const submit = form.handleSubmit((values) =>
         startTransition(async () => {
-            const result = await createProject(values);
+            // A fixed-fee project has no rate of its own yet; time on it is valued at your default
+            // rate until one is set on its Edit page
+            const result = await createProject(values.billingType === "fixed" ? { ...values, hourlyRate: 0 } : values);
             applyServerErrors(form.setError, result);
         })
     );
@@ -145,19 +162,33 @@ function CreateProjectForm({ clients, currency, hourlyRate = 0, clientId = "" }:
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
                             <FieldLabel htmlFor="quick-client">Client</FieldLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger id="quick-client" className="w-full" aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="Who is this for?" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {sortClients(clients).map((client) => (
-                                        <SelectItem key={client.id} value={client.id}>{clientLabel(client)}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FieldDescription>
-                                Not listed? <Link href="/clients" className="underline underline-offset-4">Add the client</Link> first.
-                            </FieldDescription>
+                            {addingClient ? (
+                                <InlineClientCreator
+                                    onCreated={(id) => {
+                                        field.onChange(id);
+                                        setAddingClient(false);
+                                    }}
+                                    onCancel={clients.length > 0 ? () => setAddingClient(false) : undefined}
+                                />
+                            ) : (
+                                <Select
+                                    value={field.value}
+                                    onValueChange={(value) => (value === NEW_CLIENT_VALUE ? setAddingClient(true) : field.onChange(value))}
+                                >
+                                    <SelectTrigger id="quick-client" className="w-full" aria-invalid={fieldState.invalid}>
+                                        <SelectValue placeholder="Who is this for?" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {sortClients(clients).map((client) => (
+                                            <SelectItem key={client.id} value={client.id}>{clientLabel(client)}</SelectItem>
+                                        ))}
+                                        <SelectItem value={NEW_CLIENT_VALUE} className="font-semibold text-primary">
+                                            <UserPlusIcon aria-hidden />
+                                            New client…
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            )}
                             <FieldError errors={[fieldState.error]} />
                         </Field>
                     )}
@@ -168,22 +199,13 @@ function CreateProjectForm({ clients, currency, hourlyRate = 0, clientId = "" }:
                     name="billingType"
                     render={({ field }) => (
                         <Field>
-                            <FieldLabel>How you&apos;ll bill it</FieldLabel>
-                            <div className="flex gap-2" role="radiogroup" aria-label="Billing type">
-                                {([["fixed", "Fixed fee"], ["hourly", "Hourly"]] as const).map(([value, label]) => (
-                                    <Button
-                                        key={value}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={field.value === value}
-                                        variant={field.value === value ? "default" : "outline"}
-                                        size="sm"
-                                        onClick={() => field.onChange(value)}
-                                    >
-                                        {label}
-                                    </Button>
-                                ))}
-                            </div>
+                            <FieldLabel id="new-project-billing-label">How you&apos;ll bill it</FieldLabel>
+                            <ChoiceChips
+                                labelledBy="new-project-billing-label"
+                                value={field.value}
+                                onChange={field.onChange}
+                                options={[{ value: "fixed", label: "Fixed fee" }, { value: "hourly", label: "Hourly" }]}
+                            />
                         </Field>
                     )}
                 />
@@ -231,11 +253,10 @@ function CreateProjectForm({ clients, currency, hourlyRate = 0, clientId = "" }:
             <DialogFooter className="mt-4">
                 <DialogClose asChild>
                     <Button type="button" variant="outline">
-                        <XIcon aria-hidden />
                         Cancel
                     </Button>
                 </DialogClose>
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} pending={isPending}>
                     <PlusIcon aria-hidden />
                     {isPending ? "Creating…" : "Create project"}
                 </Button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Typography } from "@/components/ui/typography";
+import { PageHeader } from "@/components/workroom";
 import { getClientTotals, sortClients } from "@/lib/helpers/clients";
 import { clientsQuery } from "@/lib/queries/clients";
 import { invoicesQuery } from "@/lib/queries/invoices";
@@ -18,18 +18,11 @@ export function ClientsPageContent() {
     if (!clients || !invoices || profile === undefined) return <ClientsPageFallback />;
 
     return (
-        <div className="flex flex-col gap-4 animate-fadein">
-            <div className="flex justify-between items-center">
-                <div>
-                    <Typography variant="pageTitle" as="h1">Clients</Typography>
-                    <p className="mt-1 text-[15px] text-muted-foreground">
-                        Who you work with, what they&apos;ve been billed and what they owe.
-                    </p>
-                </div>
-                <div>
-                    <CreateClientDialog />
-                </div>
-            </div>
+        <div className="flex flex-col gap-5 animate-fadein @4xl/page:gap-6">
+            <PageHeader
+                title="Clients"
+                actions={<CreateClientDialog />}
+            />
             <ClientsView
                 clients={sortClients(clients)}
                 totals={getClientTotals(invoices)}

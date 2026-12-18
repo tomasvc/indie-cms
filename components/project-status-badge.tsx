@@ -1,18 +1,18 @@
-import { Badge } from "@/components/ui/badge";
+import { StatusLabel } from "@/components/status-label";
 import { PROJECT_STATUS_LABEL } from "@/lib/helpers/projects";
 import type { ProjectStatus } from "@/types";
 
-// Same hue, same meaning everywhere: green = going, blue = waiting on someone, amber = needs a look
-const VARIANT: Record<ProjectStatus, React.ComponentProps<typeof Badge>["variant"]> = {
-    active: "success",
-    review: "warning",
-    on_hold: "secondary",
-    proposal: "info",
-    draft: "outline",
-    completed: "secondary",
-    archived: "ghost",
+/** Active work is forest; finished and shelved work steps back; the rest is neutral. */
+export const PROJECT_STATUS_TONE: Record<ProjectStatus, React.ComponentProps<typeof StatusLabel>["tone"]> = {
+    active: "going",
+    review: "neutral",
+    on_hold: "neutral",
+    proposal: "neutral",
+    draft: "neutral",
+    completed: "quiet",
+    archived: "quiet",
 };
 
 export function ProjectStatusBadge({ status, className }: { status: ProjectStatus; className?: string }) {
-    return <Badge variant={VARIANT[status] ?? "outline"} className={className}>{PROJECT_STATUS_LABEL[status] ?? status}</Badge>;
+    return <StatusLabel label={PROJECT_STATUS_LABEL[status] ?? status} tone={PROJECT_STATUS_TONE[status] ?? "neutral"} className={className} />;
 }

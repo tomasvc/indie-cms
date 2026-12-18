@@ -1,5 +1,5 @@
 import type { Client, Invoice } from "@/types";
-import { invoiceTotal, isBilled, isOutstanding, isRevenue } from "@/lib/helpers/invoices";
+import { amountReceived, invoiceBalance, invoiceTotal, isBilled, isOutstanding } from "@/lib/helpers/invoices";
 import type { MoneyByCurrency } from "@/lib/money";
 
 /** One way to name a client everywhere: the business first, then the contact person. */
@@ -12,8 +12,9 @@ export function clientLabel(client: Pick<Client, "name" | "company"> | null | un
 export type ClientTotals = {
     /** Sent and paid invoices. */
     billed: MoneyByCurrency;
+    /** Money received, including part payments. */
     paid: MoneyByCurrency;
-    /** Sent and not yet paid. */
+    /** Still to pay on sent invoices. */
     owed: MoneyByCurrency;
     invoiceCount: number;
 };
@@ -25,7 +26,7 @@ function add(totals: MoneyByCurrency, currency: string, amount: number) {
 }
 
 /** Per-client money, worked out from invoices so it always matches the invoices list. */
-export function getClientTotals(invoices: Array<Pick<Invoice, "client_id" | "status" | "total" | "currency">>) {
+export function getClientTotals(invoices: Array<Pick<Invoice, "client_id" | "status" | "total" | "currency" | "amount_paid">>) {
     const byClient: Record<string, ClientTotals> = {};
     for (const invoice of invoices) {
         if (!isBilled(invoice)) continue;
@@ -33,8 +34,9 @@ export function getClientTotals(invoices: Array<Pick<Invoice, "client_id" | "sta
         const currency = invoice.currency || "USD";
         const amount = invoiceTotal(invoice);
         add(totals.billed, currency, amount);
-        if (isRevenue(invoice)) add(totals.paid, currency, amount);
-        if (isOutstanding(invoice)) add(totals.owed, currency, amount);
+        const received = amountReceived(invoice);
+        if (received > 0) add(totals.paid, currency, received);
+        if (isOutstanding(invoice)) add(totals.owed, currency, invoiceBalance(invoice));
         totals.invoiceCount += 1;
     }
     return byClient;

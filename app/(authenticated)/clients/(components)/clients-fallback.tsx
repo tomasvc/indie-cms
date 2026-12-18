@@ -1,7 +1,8 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { panelClass } from "@/components/workroom";
+import { cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -17,27 +18,24 @@ const CLIENTS_VIEW_KEY = "clients-view";
 
 function ClientsListFallback() {
   return (
-    <ul className="flex flex-col gap-3">
-      {[...Array(4)].map((_, i) => (
-        <li key={i}>
-          <Card className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5">
-              <Skeleton className="h-4 w-44" />
-              <Skeleton className="h-3 w-56" />
-            </div>
-            <div className="flex gap-6">
-              <Skeleton className="h-8 w-20" />
-              <Skeleton className="h-8 w-20" />
-            </div>
-          </Card>
-        </li>
+    <div className={cn(panelClass, "py-2 @2xl/page:py-2")}>
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="flex items-center gap-3.5 border-t py-3.5 first:border-t-0">
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-4 w-44 max-w-full" />
+            <Skeleton className="h-3 w-56 max-w-full" />
+          </div>
+          <Skeleton className="hidden h-8 w-24 @xl/page:block" />
+          <Skeleton className="h-8 w-20" />
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
 function ClientsTableFallback() {
   return (
+    <div className={cn(panelClass, "overflow-hidden px-0 pt-1 pb-1 @2xl/page:px-0 @2xl/page:pt-1")}>
     <Table>
       <TableHeader>
         <TableRow>
@@ -64,6 +62,7 @@ function ClientsTableFallback() {
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }
 
@@ -84,21 +83,20 @@ export function ClientsPageFallback() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4 animate-fadein">
-      <div className="flex justify-between items-center">
-        <div>
-          <Skeleton className="h-8 w-24 mb-2" />
-          <Skeleton className="h-4 w-64" />
+    <div className="flex flex-col gap-5 @4xl/page:gap-6" aria-busy="true" aria-label="Loading">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-9 w-36 @4xl/page:h-10" />
         </div>
-        <Skeleton className="h-10 w-36 rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-control @xl/page:w-36" />
       </div>
       <Tabs value={view} className="flex flex-col gap-4">
-        <TabsList>
+        <TabsList className="hidden @xl/page:inline-flex">
           <TabsTrigger value="list">List</TabsTrigger>
           <TabsTrigger value="table">Table</TabsTrigger>
         </TabsList>
-        {view === "list" && <ClientsListFallback />}
-        {view === "table" && <ClientsTableFallback />}
+        <div className={view === "list" ? undefined : "@xl/page:hidden"}><ClientsListFallback /></div>
+        {view === "table" && <div className="hidden @xl/page:block"><ClientsTableFallback /></div>}
       </Tabs>
     </div>
   );

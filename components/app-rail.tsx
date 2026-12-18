@@ -1,10 +1,11 @@
 "use client";
 
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LogoMark } from "@/components/workroom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Folder, Home, Menu, Receipt, Users } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import { NavUser } from "@/components/nav-user";
 import { cn } from "@/lib/utils";
 
@@ -13,22 +14,12 @@ const mainNav = [
     { label: "Projects", href: "/projects", icon: Folder },
     { label: "Clients", href: "/clients", icon: Users },
     { label: "Invoices", href: "/invoices", icon: Receipt },
-    // { label: "Time & Earnings", href: "/earnings", icon: Clock },
-    // { label: "Portfolio", href: "/portfolio", icon: BriefcaseBusiness },
 ];
 
 // A section stays highlighted on its detail pages too (e.g. /invoices/123)
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
-
-function LogoTile() {
-    return (
-        <span className="grid size-10 place-items-center rounded-[12px] bg-wr-mist text-[15px] font-extrabold text-[#112e28]" aria-hidden>
-            OS
-        </span>
-    );
-}
 
 /**
  * The Workroom navigation rail: dark, narrow and always labelled (no icon-only state).
@@ -43,9 +34,9 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
         const close = () => setOpenMobile(false);
         return (
             <div className={cn(fontClassName, "flex h-full flex-col gap-6 px-4 pt-5 pb-6")}>
-                <Link href="/dashboard" onClick={close} className={cn("flex items-center gap-3 self-start rounded-[12px] pr-2", focusRing)}>
-                    <LogoTile />
-                    <span className="text-[17px] font-bold tracking-[-0.01em] text-sidebar-accent-foreground">Freelance OS</span>
+                <Link href="/dashboard" onClick={close} className={cn("flex items-center gap-3 self-start rounded-control pr-2", focusRing)}>
+                    <LogoMark />
+                    <span className="text-lead font-bold tracking-[-0.01em] text-sidebar-accent-foreground">Freelance OS</span>
                 </Link>
                 <nav aria-label="Primary">
                     <ul className="flex flex-col gap-1">
@@ -58,7 +49,7 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
                                         onClick={close}
                                         aria-current={active ? "page" : undefined}
                                         className={cn(
-                                            "flex h-12 items-center gap-3 rounded-[14px] px-3.5 text-[15px] font-semibold transition-colors [&_svg]:size-5",
+                                            "flex h-12 items-center gap-3 rounded-row px-3.5 text-title font-semibold transition-colors [&_svg]:size-5",
                                             focusRing,
                                             active
                                                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
@@ -79,48 +70,96 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
 
     return (
         <div className={cn(fontClassName, "flex h-full flex-col items-center px-2.5 pt-6 pb-5")}>
-            <Link href="/dashboard" className={cn("mb-[18px] rounded-[12px]", focusRing)}>
-                <LogoTile />
-                <span className="sr-only">Freelance OS dashboard</span>
-            </Link>
-            <nav aria-label="Primary" className="w-full">
-                <ul className="flex flex-col items-center gap-2">
-                    {mainNav.map((item) => {
-                        const active = isActive(pathname, item.href);
-                        return (
-                            <li key={item.href}>
-                                <Link
-                                    href={item.href}
-                                    aria-current={active ? "page" : undefined}
-                                    className={cn(
-                                        "flex w-[74px] flex-col items-center gap-2 rounded-[14px] px-1 pt-3.5 pb-2.5 text-[12px] leading-none font-semibold transition-colors [&_svg]:size-5",
-                                        focusRing,
-                                        active
-                                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                                            : "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-                                    )}
-                                >
-                                    <item.icon aria-hidden />
-                                    <span>{item.label}</span>
-                                </Link>
-                            </li>
-                        );
-                    })}
-                </ul>
+            <nav aria-label="Primary" className="flex w-full flex-col items-center">
+                <Link href="/dashboard" className={cn("mb-[18px] rounded-control", focusRing)}>
+                    <LogoMark />
+                    <span className="sr-only">Freelance OS dashboard</span>
+                </Link>
+                <RailNav pathname={pathname} />
             </nav>
             <div className="mt-auto flex flex-col items-center gap-2">
-                <ThemeSwitcher
-                    side="right"
-                    align="end"
-                    className="size-11 rounded-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground [&_svg]:size-[18px]"
-                />
                 <NavUser side="right" />
             </div>
         </div>
     );
 }
 
-/** The phone top bar: menu (opens the rail as a sheet), name, theme and account. Hidden from 768px. */
+/**
+ * The rail's destinations. One Rail Moss pill slides to the current page, and it moves as soon as
+ * a destination is pressed, so the rail answers within a frame even while the page is loading.
+ */
+function RailNav({ pathname }: { pathname: string }) {
+    const listRef = useRef<HTMLUListElement>(null);
+    const [target, setTarget] = useState<string | null>(null);
+    const [pill, setPill] = useState<{ y: number; h: number } | null>(null);
+    const [animate, setAnimate] = useState(false);
+
+    // The route has caught up with the press (or never will: a cancelled navigation lets go after a while)
+    useEffect(() => setTarget(null), [pathname]);
+    useEffect(() => {
+        if (!target) return;
+        const timer = window.setTimeout(() => setTarget(null), 6000);
+        return () => window.clearTimeout(timer);
+    }, [target]);
+
+    const current = target ?? mainNav.find((item) => isActive(pathname, item.href))?.href ?? null;
+
+    useLayoutEffect(() => {
+        const item = current ? listRef.current?.querySelector<HTMLElement>(`[data-href="${current}"]`) : null;
+        setPill(item ? { y: item.offsetTop, h: item.offsetHeight } : null);
+    }, [current]);
+
+    useEffect(() => {
+        if (!pill || animate) return;
+        const frame = requestAnimationFrame(() => setAnimate(true));
+        return () => cancelAnimationFrame(frame);
+    }, [pill, animate]);
+
+    return (
+        <div className="w-full">
+            <ul ref={listRef} className="relative flex flex-col items-center gap-2">
+                {pill && (
+                    <span
+                        aria-hidden
+                        className={cn(
+                            "pointer-events-none absolute top-0 left-1/2 w-[74px] rounded-row bg-sidebar-accent",
+                            animate && "transition-[translate,height] duration-300 ease-arrive motion-reduce:transition-none"
+                        )}
+                        style={{ translate: `-50% ${pill.y}px`, height: pill.h }}
+                    />
+                )}
+                {mainNav.map((item) => {
+                    const active = isActive(pathname, item.href);
+                    const shown = current === item.href;
+                    return (
+                        <li key={item.href} data-href={item.href} className="relative">
+                            <Link
+                                href={item.href}
+                                onClick={(event) => {
+                                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                                    if (!isActive(pathname, item.href) || pathname !== item.href) setTarget(item.href);
+                                }}
+                                aria-current={active ? "page" : undefined}
+                                className={cn(
+                                    "flex w-[74px] flex-col items-center gap-2 rounded-row px-1 pt-3.5 pb-2.5 text-caption leading-none font-semibold transition-[color,background-color,scale] duration-200 active:scale-[0.94] active:duration-75 motion-reduce:active:scale-100 [&_svg]:size-5",
+                                    focusRing,
+                                    shown
+                                        ? cn("text-sidebar-accent-foreground", !pill && "bg-sidebar-accent")
+                                        : "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                                )}
+                            >
+                                <item.icon aria-hidden />
+                                <span>{item.label}</span>
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+}
+
+/** The phone top bar: menu (opens the rail as a sheet), name and account. Hidden from 768px. */
 export function PhoneBar({ fontClassName }: { fontClassName: string }) {
     const { toggleSidebar, openMobile } = useSidebar();
     return (
@@ -130,15 +169,14 @@ export function PhoneBar({ fontClassName }: { fontClassName: string }) {
                 onClick={toggleSidebar}
                 aria-label="Open navigation"
                 aria-expanded={openMobile}
-                className="grid size-11 place-items-center rounded-[12px] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[22px]"
+                className="grid size-11 place-items-center rounded-control outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[22px]"
             >
                 <Menu aria-hidden />
             </button>
-            <Link href="/dashboard" className="rounded-md px-1 text-[17px] font-bold tracking-[-0.01em] outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href="/dashboard" className="flex min-h-11 items-center rounded-md px-1 text-lead font-bold tracking-[-0.01em] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Freelance OS
             </Link>
             <div className="ml-auto flex items-center">
-                <ThemeSwitcher side="bottom" align="end" className="size-11 rounded-full [&_svg]:size-[18px]" />
                 <NavUser side="bottom" />
             </div>
         </div>

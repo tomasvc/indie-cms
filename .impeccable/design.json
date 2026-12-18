@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T14:40:00Z",
+  "generatedAt": "2026-12-17T12:00:00Z",
   "title": "Design System: Freelance OS (Workroom)",
   "extensions": {
     "colorMeta": {
@@ -565,19 +565,64 @@
     ],
     "motion": [
       {
+        "name": "ease-arrive",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default curve: arrivals, settles, layout moves."
+      },
+      {
+        "name": "ease-leave",
+        "value": "cubic-bezier(0.55, 0, 0.75, 0.1)",
+        "purpose": "Exits, which run shorter than arrivals."
+      },
+      {
+        "name": "press",
+        "value": "scale 0.97, 75ms",
+        "purpose": "Button press acknowledgement. Rail items 0.94."
+      },
+      {
+        "name": "enter",
+        "value": "opacity + translateY(6px), 240ms ease-arrive",
+        "purpose": "Empty states, the insights band, an opened invoice."
+      },
+      {
+        "name": "stagger",
+        "value": "enter 260ms, +30ms per row, capped at 240ms",
+        "purpose": "Index lists and Needs attention as they first appear."
+      },
+      {
+        "name": "flip",
+        "value": "transform 340ms ease-arrive",
+        "purpose": "Rows travel to their new place on reorder or filter (useFlip). Interruptible."
+      },
+      {
+        "name": "tick",
+        "value": "scale 1 → 0.84 → 1.08 → 1, 280ms; check draws in 300ms",
+        "purpose": "Optimistic task tick."
+      },
+      {
+        "name": "settle",
+        "value": "scale 0.9 → 1.04 → 1, 380ms",
+        "purpose": "Paid chip and label: the peak of the payment flow."
+      },
+      {
         "name": "roll-digits",
-        "value": "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Amounts roll digit by digit when they change. Off under reduced motion."
+        "value": "transform 500ms ease-arrive",
+        "purpose": "Money figures and counts roll when they change."
       },
       {
         "name": "row-collapse",
         "value": "grid-template-rows 250ms ease-out",
-        "purpose": "A paid row collapses so rows below slide up. Off under reduced motion."
+        "purpose": "A paid row collapses so rows below close up."
       },
       {
-        "name": "page-fade",
-        "value": "opacity 150ms ease-out",
-        "purpose": "Page entrance. Opacity only."
+        "name": "view-transition",
+        "value": "340ms ease-arrive",
+        "purpose": "Dashboard panels morph when Client insights opens or closes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "fades only",
+        "purpose": "State stays, travel goes: no slides, overshoots, FLIP or view transitions."
       }
     ],
     "breakpoints": [
@@ -640,9 +685,9 @@
       "name": "Attention Row",
       "kind": "custom",
       "refersTo": "panel",
-      "description": "Icon tile, money-first title, status and a fixed-width row action.",
-      "html": "<div class=\"ds-panel\"><div class=\"ds-row\"><span class=\"ds-tile ds-tile-late\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/></svg></span><div><p class=\"ds-row-title\">$3,105 from Fieldnote</p><p class=\"ds-row-meta\"><code>INV-2403</code> · Fieldnote mobile MVP</p></div><span class=\"ds-late\">11 days overdue</span><button class=\"ds-row-action\">Record payment</button></div><div class=\"ds-row\"><span class=\"ds-tile ds-tile-ok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg></span><div><p class=\"ds-row-title\">$540 in unbilled time</p><p class=\"ds-row-meta\">Lumen marketing site · Lumen Health</p></div><span class=\"ds-ok\">6 h logged</span><button class=\"ds-row-action\">Invoice time</button></div></div>",
-      "css": ".ds-panel { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #fff; color: #162e2a; border-radius: 21px; padding: 8px 26px; } .ds-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 152px; align-items: center; gap: 14px; padding: 14px 0; } .ds-row + .ds-row { border-top: 1px solid #d4e1da; } .ds-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; } .ds-tile-late { background: #ffece3; color: #ad3b27; } .ds-tile-ok { background: #e2f4ec; color: #125f4b; } .ds-row-title { margin: 0; font-size: 15px; font-weight: 600; } .ds-row-meta { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #506761; } .ds-row-meta code { font-family: 'Geist Mono', ui-monospace, monospace; } .ds-late { font-size: 14px; font-weight: 500; color: #ad3b27; } .ds-ok { font-size: 14px; font-weight: 500; color: #125f4b; } .ds-row-action { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; height: 40px; width: 152px; border: 1px solid #d4e1da; border-radius: 12px; background: #fff; color: #162e2a; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-row-action:hover { background: #f0f3f1; box-shadow: 0 1px 3px oklch(0 0 0 / 7%), 0 1px 2px oklch(0 0 0 / 4%); } .ds-row-action:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; }"
+      "description": "Icon tile, money-first title over a hairline-separated meta line, status, and a quiet row action for the next step. Kinds: overdue invoice (Chase again / Send reminder when not chased for 7 days, else Record payment), overdue task, unbilled hourly time, completed project with fee left, milestone reached but not invoiced, expenses to rebill.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-row\"><span class=\"ds-tile ds-tile-late\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/></svg></span><div><p class=\"ds-row-title\">$6,250 from Fieldnote</p><p class=\"ds-row-meta\"><span>INV-2396</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Fieldnote mobile MVP</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Chased Dec 8</span></p></div><span class=\"ds-late\">11 days overdue</span><button class=\"ds-row-action\">Chase again</button></div><div class=\"ds-row\"><span class=\"ds-tile ds-tile-ok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 22V2l10 5-10 5\"/></svg></span><div><p class=\"ds-row-title\">$3,400 for “Identity design” to invoice</p><p class=\"ds-row-meta\"><span>Helio brand refresh</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Helio Coffee</span></p></div><span class=\"ds-ok\">Reached Dec 13</span><button class=\"ds-row-action\">Invoice it</button></div><div class=\"ds-row\"><span class=\"ds-tile ds-tile-ok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/></svg></span><div><p class=\"ds-row-title\">$203 of expenses to rebill</p><p class=\"ds-row-meta\"><span>Helio brand refresh</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Helio Coffee</span></p></div><span class=\"ds-ok\">2 expenses</span><button class=\"ds-row-action\">Invoice them</button></div></div>",
+      "css": ".ds-panel { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #fff; color: #162e2a; border-radius: 21px; padding: 8px 26px; } .ds-row-title { margin: 0; font-size: 15px; font-weight: 700; } .ds-row-meta { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #506761; font-variant-numeric: tabular-nums; } .ds-sep { width: 1px; height: 12px; background: rgb(80 103 97 / 0.45); } .ds-late { font-size: 14px; font-weight: 500; color: #ad3b27; } .ds-ok { font-size: 14px; font-weight: 500; color: #125f4b; } .ds-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 9.5rem; align-items: center; gap: 14px; padding: 14px 0; } .ds-row + .ds-row { border-top: 1px solid #d4e1da; } .ds-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; } .ds-tile-late { background: #ffece3; color: #ad3b27; } .ds-tile-ok { background: #e2f4ec; color: #125f4b; } .ds-row-action { justify-self: end; font-family: inherit; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: #125f4b; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-row-action:hover { background: #e2f4ec; } .ds-row-action:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; }"
     },
     {
       "name": "Statement",
@@ -659,34 +704,66 @@
       "description": "Whole-row link with initials tile, status, progress bar and percent.",
       "html": "<a class=\"ds-proj\" href=\"#\"><span class=\"ds-proj-tile\">HC</span><span><span class=\"ds-proj-name\">Helio brand refresh</span><span class=\"ds-proj-client\">Helio Coffee</span></span><span class=\"ds-proj-status\">Active</span><span class=\"ds-bar\" role=\"progressbar\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span style=\"width:50%\"></span></span><span class=\"ds-proj-pct\">50%</span></a>",
       "css": ".ds-proj { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; display: grid; grid-template-columns: 40px minmax(0,1.2fr) 6.5rem minmax(6rem,1fr) 3rem; align-items: center; gap: 14px; padding: 14px 0; color: #162e2a; text-decoration: none; } .ds-proj:hover .ds-proj-name { text-decoration: underline; text-underline-offset: 3px; } .ds-proj:focus-visible { outline: 2px solid #125f4b; outline-offset: 2px; border-radius: 12px; } .ds-proj-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #f0f3f1; font-size: 13px; font-weight: 700; } .ds-proj-name { display: block; font-size: 15px; font-weight: 600; } .ds-proj-client { display: block; font-size: 13px; font-weight: 500; color: #506761; } .ds-proj-status { font-size: 14px; font-weight: 500; color: #506761; } .ds-bar { display: block; height: 8px; border-radius: 999px; background: #d4e1da; overflow: hidden; } .ds-bar span { display: block; height: 100%; background: #125f4b; border-radius: inherit; } .ds-proj-pct { text-align: right; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Page Header",
+      "kind": "header",
+      "refersTo": "page-header",
+      "description": "Opens every signed-in page: title, a line under it, and the page's actions (one primary at most).",
+      "html": "<header class=\"ds-page-header\"><div><h1>Invoices</h1><p>Live work first, soonest deadline at the top.</p></div><button class=\"ds-btn-primary\">New invoice</button></header>",
+      "css": ".ds-page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; font-family: Manrope, ui-sans-serif, system-ui, sans-serif; color: #162e2a; } .ds-page-header h1 { margin: 0; font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; } .ds-page-header p { margin: 6px 0 0; font-size: 15px; font-weight: 500; color: #506761; }"
+    },
+    {
+      "name": "Project Mark",
+      "kind": "tile",
+      "refersTo": "project-mark",
+      "description": "The project's own colour, darkened 18% toward black, with white initials. 56px on the project page, 40px in lists.",
+      "html": "<span class=\"ds-project-mark\" style=\"--c:#0f766e\">HB</span>",
+      "css": ".ds-project-mark { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: color-mix(in oklab, var(--c) 82%, black); color: #fff; font-family: Manrope, ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }"
+    },
+    {
+      "name": "Notes Log",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A client's or project's log of calls, emails, meetings, decisions and notes, newest first: the date in a 4.5rem column, the kind with its icon (Decision in Ink) and the project on a meta line, then the words. Calls, emails, meetings and decisions set Last contact; a plain note doesn't.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-title\">Notes</h2><ol class=\"ds-notes\"><li><time>Dec 13</time><div><p class=\"ds-row-meta\"><span class=\"ds-strong\">Meeting</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Helio brand refresh</span></p><p class=\"ds-body\">Presented the three identity routes. Maya chose route B, the hand-drawn mark.</p></div></li><li><time>Nov 23</time><div><p class=\"ds-row-meta\"><span>Email</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Helio storefront</span></p><p class=\"ds-body\">Sent the storefront quote with a 30% deposit up front.</p></div></li></ol></section>",
+      "css": ".ds-panel { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #fff; color: #162e2a; border-radius: 21px; padding: 8px 26px; } .ds-row-title { margin: 0; font-size: 15px; font-weight: 700; } .ds-row-meta { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #506761; font-variant-numeric: tabular-nums; } .ds-sep { width: 1px; height: 12px; background: rgb(80 103 97 / 0.45); } .ds-late { font-size: 14px; font-weight: 500; color: #ad3b27; } .ds-ok { font-size: 14px; font-weight: 500; color: #125f4b; } .ds-title { margin: 10px 0 4px; font-size: 18px; font-weight: 700; } .ds-notes { list-style: none; margin: 0; padding: 0; } .ds-notes li { display: grid; grid-template-columns: 4.5rem minmax(0,1fr); gap: 12px; padding: 14px 0; } .ds-notes li + li { border-top: 1px solid #d4e1da; } .ds-notes time { font-size: 15px; font-weight: 500; color: #506761; } .ds-strong { color: #162e2a; font-weight: 600; } .ds-body { margin: 2px 0 0; font-size: 15px; font-weight: 500; }"
+    },
+    {
+      "name": "Expense Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A project's expense: date, description over its category and state (On INV-x, Not invoiced in Workroom Green, Your cost), then the amount, with a fixed-width actions column so amounts line up. Rebillable expenses are billed like time and never counted as fee.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-exp\"><time>Dec 12</time><div><p class=\"ds-row-title\">Packaging print proofs</p><p class=\"ds-row-meta\"><span>Printing</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span class=\"ds-ok\">Not invoiced</span></p></div><span class=\"ds-amt\">$165.00</span></div><div class=\"ds-exp\"><time>Nov 29</time><div><p class=\"ds-row-title\">Display typeface licence, 3 desktop seats</p><p class=\"ds-row-meta\"><span>Software</span><span class=\"ds-sep\" aria-hidden=\"true\"></span><span>Your cost</span></p></div><span class=\"ds-amt\">$240.00</span></div></div>",
+      "css": ".ds-panel { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; background: #fff; color: #162e2a; border-radius: 21px; padding: 8px 26px; } .ds-row-title { margin: 0; font-size: 15px; font-weight: 700; } .ds-row-meta { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #506761; font-variant-numeric: tabular-nums; } .ds-sep { width: 1px; height: 12px; background: rgb(80 103 97 / 0.45); } .ds-late { font-size: 14px; font-weight: 500; color: #ad3b27; } .ds-ok { font-size: 14px; font-weight: 500; color: #125f4b; } .ds-exp { display: grid; grid-template-columns: 4.5rem minmax(0,1fr) auto 7.25rem; align-items: center; gap: 12px; padding: 14px 0; } .ds-exp + .ds-exp { border-top: 1px solid #d4e1da; } .ds-exp time { font-size: 15px; font-weight: 500; color: #506761; } .ds-amt { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-ok { font-size: 13px; }"
     }
   ],
   "narrative": {
     "northStar": "The Workroom",
-    "overview": "A workroom, not a report. The things to act on and the balance owed sit side by side at the top of the page, and every row carries its own action, so the visitor reads and acts in the same place. Analytics wait behind one disclosure instead of filling the screen with charts. The mood is calm, practical and a little warm: sage paper, clean white panels, and one deep-green slab that holds the money.\n\nDensity is moderate. Rows are about 72px tall on wide layouts with generous gaps, and type stays at 13–15px for working text, so a full morning queue fits without feeling cramped. Colour carries status only. Green means the account and its progress, rust means late, amber flags revenue risk, and lime marks the one number that says how much needs doing.\n\n**Scope.** Workroom governs two things:\n- the dashboard (`app/(authenticated)/dashboard/`), whose tokens are scoped under `.workroom` in `app/globals.css`;\n- the app's navigation: the rail on desktop, and the top bar and sheet on phones. It is shared chrome, so it is Workroom on every page; its tokens sit on the sidebar element itself.\n\nEvery other page's content, and portaled dialogs and toasts, still use the incumbent shadcn tokens with Geist. Extending Workroom to another page is a deliberate decision, not a default.",
+    "overview": "A workroom, not a report. The things to act on and the balance owed sit side by side at the top of the dashboard, and every row carries its own action, so the visitor reads and acts in the same place. Analytics wait behind one disclosure instead of filling the screen with charts. The mood is calm, practical and a little warm: sage paper, clean white panels, a dark green rail, and green figures that carry the money.\n\nDensity is moderate. Rows are about 72px tall on wide layouts with generous gaps, and type stays at 13–15px for working text, so a full morning queue fits without feeling cramped. Colour carries status only. Green means the account and its progress, rust means late, and lime marks the one number that says how much needs doing.\n\n**Scope.** Workroom governs:\n- every signed-in page under `app/(authenticated)/`: Dashboard, Projects, project pages and their tabs, Clients, client pages, Invoices, invoice pages and forms, Settings, Onboarding, and the placeholder pages;\n- the navigation shell: the rail on desktop, and the top bar and sheet on phones;\n- the public invoice page at `/share/invoice/[token]`, so a client sees the same document the freelancer sees.\n\nThe sign-in and sign-up pages are outside Workroom. They keep the incumbent shadcn tokens and Geist, and they must not change.\n\n**How the scope is wired.** The `workroom` class sits on the authenticated layout's `SidebarProvider`, and on the share page's `main`. The token block in `app/styles/workroom.css` matches `:where(body:has(.workroom)), .workroom`, so dialogs, menus and toasts that portal to `body` get Workroom tokens too.\n\nThe shared UI primitives (Card, Button, Input, Select, Typography) read a small set of primitive tokens. Their `:root` values are the incumbent look, which keeps auth unchanged; `.workroom` re-points them:\n\n| Token | Workroom value | Used by |\n|---|---|---|\n| `--control-h` | 2.75rem (44px) | Button, Input, Select height |\n| `--control-weight` | 600 | Button label weight |\n| `--panel-radius` | 21px | Card radius |\n| `--panel-edge` | transparent | Card border, and the rule under a card header |\n| `--panel-shadow` | none | Card shadow |\n| `--page-title-size` | 32px, 36px from 40rem | Typography `pageTitle` |\n| `--page-title-weight` / `-track` / `-leading` | 700 / −0.03em / 1.1 | Typography `pageTitle` |\n| `--card-title-size` / `-weight` / `-track` | 18px / 700 / −0.01em | Card title, Typography `cardTitle` |\n\nA new page needs no opt-in: it sits inside the layout, so it is Workroom. A new primitive that has a size, radius or weight should read one of these tokens rather than hard-code the incumbent value.",
     "keyCharacteristics": [
       "Sage paper ground with white panels at a soft 21px radius.",
-      "One dark statement slab per screen, holding the money figure.",
-      "Rows led by 40px rounded icon tiles in three tones (late, muted, ok).",
-      "Row actions share one fixed box, so the action column reads as a column.",
+      "One signature per page, so each page is recognisable at a glance: the dark statement slab on the dashboard, the money strip and the invoice document on Invoices, the colour tile and schedule on a project.",
+      "Every page opens with the same header: a 32–36px bold title, a line under it, and the page's actions at the right.",
+      "Rows led by 40px rounded tiles: icon tiles in three tones, initials for clients, a colour mark for projects.",
       "Flat: depth comes from tone, never shadow.",
-      "Manrope throughout, Geist Mono only for invoice codes.",
+      "Manrope throughout, with tabular figures for codes, money and dates; no monospace face.",
       "A narrow dark rail with stacked icon-over-label items; never icon-only."
     ],
     "rules": [
       {
-        "name": "The Scope Rule",
-        "body": "Workroom tokens apply inside `.workroom` and on the navigation shell, and nowhere else until the user decides to extend the world. New dashboard sections use them; other pages do not borrow them piecemeal.",
+        "name": "The One Signature Rule",
+        "body": "Each page has one element that is its own and appears nowhere else. The pages share the header, panels, rows and tokens, so they read as one product; the signature is how the visitor knows where they are. Do not copy one page's signature onto another, and do not give a page two.",
         "section": "overview"
       },
       {
         "name": "The Lime Rule",
-        "body": "Lime appears once per screen, on the open-action count. It never decorates, never marks success, and never becomes a button.",
+        "body": "Lime appears at most once per screen, on the count of the list that asks for action: Needs attention on the dashboard, To chase on Invoices, open tasks on a project. It never decorates, never marks success, and never becomes a button.",
         "section": "colors"
       },
       {
         "name": "The One Slab Rule",
-        "body": "Inside the page content, only the statement is dark. A second dark surface there would split the page's single point of gravity. The rail shares the statement's green, but it is chrome at the window edge, and it never holds figures.",
+        "body": "Inside the page content, only the dashboard's statement is dark, and no other page has a dark slab. A second dark surface would split the page's single point of gravity and blur which page is which. The rail shares the statement's green, but it is chrome at the window edge, and it never holds figures.",
         "section": "colors"
       },
       {
@@ -696,7 +773,7 @@
       },
       {
         "name": "The Whole Amount Rule",
-        "body": "Money prints without \".00\" when an amount has no cents. Real cents stay. Every amount goes through the currency-aware formatters. Different currencies are listed side by side, joined with \" · \", and never summed.",
+        "body": "Money prints without \".00\" when an amount has no cents. Real cents stay. Every amount goes through the currency-aware formatters (`money`, `moneyTotals`). Different currencies are listed side by side, joined with \" · \", and never summed; a chart or bar that would need a single total is not drawn when currencies are mixed.",
         "section": "typography"
       },
       {
@@ -705,8 +782,18 @@
         "section": "typography"
       },
       {
+        "name": "The Sentence Case Rule",
+        "body": "Titles, buttons, tabs and labels use sentence case: \"New invoice\", \"Edit project\", \"Personal info\".",
+        "section": "typography"
+      },
+      {
         "name": "The Names Truncate, Figures Don't Rule",
         "body": "Only names (clients, projects, tasks) may truncate. Money, dates and codes never truncate: their columns size to the widest value (subgrid `auto` tracks) and use `nowrap`.",
+        "section": "layout"
+      },
+      {
+        "name": "The Container Rule",
+        "body": "Responsive classes in page content use the `page` container (`@xl/page:`, `@4xl/page:` and so on) or a panel's own container, because the rail changes the width the page actually has. Viewport breakpoints (`sm:`, `md:`) belong only to the shell (the rail switches at 768px) and to dialogs, which portal outside the page container.",
         "section": "layout"
       },
       {

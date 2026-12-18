@@ -1,6 +1,7 @@
 import { ONBOARDING_DONE_COOKIE } from "@/lib/supabase/proxy";
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
+import { DEMO_BANNER_COOKIE, DEMO_SESSION_COOKIE } from "@/lib/demo-banner";
 
 export async function GET(request: NextRequest) {
     const supabase = await createClient();
@@ -8,5 +9,7 @@ export async function GET(request: NextRequest) {
     const res = NextResponse.redirect(new URL('/auth/login', request.url));
     res.cookies.set("demo", "", { path: "/", maxAge: 0 });
     res.cookies.set(ONBOARDING_DONE_COOKIE, "", { path: "/", maxAge: 0 });
+    res.cookies.set(DEMO_SESSION_COOKIE, "", { path: "/", maxAge: 0 });
+    res.cookies.set(DEMO_BANNER_COOKIE, "", { path: "/", maxAge: 0 });
     return res;
 }

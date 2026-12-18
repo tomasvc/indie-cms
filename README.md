@@ -162,7 +162,8 @@ app/
 │   ├── settings/        # Profile, notifications, security
 │   └── onboarding/      # First-run setup flow
 ├── auth/                # Login, sign-up, password reset, demo
-└── globals.css          # Design tokens and global styles
+├── styles/              # Design system: theme, tokens, base, motion, workroom, components
+└── globals.css          # Imports Tailwind and the styles above
 
 components/
 ├── ui/                  # shadcn/ui primitives

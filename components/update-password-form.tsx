@@ -50,14 +50,14 @@ export function UpdatePasswordForm({
     <div className={cn("flex flex-col gap-8", className)} {...props}>
       <AuthHeading
         title="Set a new password"
-        description="Choose a strong password for your account"
+        description="At least 8 characters."
       />
 
       <form onSubmit={handleUpdatePassword} noValidate className="flex flex-col gap-5">
         <div className="grid gap-1.5">
           <Label
             htmlFor="password"
-            className="text-sm font-medium"
+            className="text-body font-medium"
             
           >
             New password
@@ -86,7 +86,7 @@ export function UpdatePasswordForm({
         </div>
 
         {error && (
-          <p className="text-sm text-destructive" >
+          <p className="text-body text-destructive" >
             {error}
           </p>
         )}

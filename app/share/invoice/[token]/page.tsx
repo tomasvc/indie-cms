@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { InvoiceDocument, type InvoiceDocumentData } from "@/components/invoice-document";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatMoney } from "@/lib/helpers/format";
 import { id } from "@/lib/schemas/common";
 import { PrintButton } from "@/app/(authenticated)/invoices/(components)/print-button";
 
@@ -28,17 +29,24 @@ async function SharedInvoiceContent({ params }: { params: Promise<{ token: strin
     const shared = data as SharedInvoice;
     const locale = shared.from.language || "en";
     const isPaid = shared.invoice.status === "paid";
+    const received = Number(shared.invoice.amount_paid ?? 0);
+    const sender = shared.from.company_name || shared.from.full_name;
+    const lead = isPaid
+        ? "This invoice has been paid. Thank you."
+        : received > 0
+          ? `Invoice from ${sender}. Thank you for your payment of ${formatMoney(received, shared.invoice.currency, locale)}.`
+          : `Invoice from ${sender}`;
 
     return (
-        <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        <main className="workroom @container/page min-h-screen bg-background px-4 py-8 sm:py-12">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-                    <p className="text-[14px] text-muted-foreground">
-                        {isPaid ? "This invoice has been paid. Thank you." : `Invoice from ${shared.from.company_name || shared.from.full_name}`}
+                    <p className="text-title font-semibold text-muted-foreground">
+                        {lead}
                     </p>
                     <PrintButton />
                 </div>
-                <InvoiceDocument
+                <InvoiceDocument heading="h1"
                     locale={locale}
                     invoice={{ ...shared.invoice, items: shared.items, from: shared.from, to: shared.to, project: shared.project }}
                 />
@@ -51,8 +59,8 @@ export default function SharedInvoicePage({ params }: { params: Promise<{ token:
     return (
         <Suspense
             fallback={
-                <main className="mx-auto max-w-3xl px-4 py-12" aria-busy="true">
-                    <Skeleton className="h-[480px] w-full rounded-xl" />
+                <main className="workroom min-h-screen bg-background px-4 py-12" aria-busy="true">
+                    <Skeleton className="mx-auto h-[480px] w-full max-w-4xl rounded-panel" />
                 </main>
             }
         >

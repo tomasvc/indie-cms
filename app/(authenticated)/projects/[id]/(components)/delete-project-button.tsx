@@ -1,9 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArchiveIcon, TrashIcon } from "lucide-react";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ArchiveIcon, CircleCheckIcon, EllipsisIcon, PencilIcon, TrashIcon } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { headerActionClass } from "@/components/workroom";
+import { cn } from "@/lib/utils";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { ActionState as ProjectActionState } from "@/lib/forms/action-state";
 import { useServerAction } from "@/hooks/use-server-action";
 
@@ -11,25 +15,32 @@ type ProjectAction = (state: ProjectActionState, formData: FormData) => Promise<
 
 export function DeleteProjectButton({
     id,
+    title,
     canDelete,
     isArchived,
     deleteProject,
     archiveProject,
-    iconOnly,
+    complete,
+    editHref,
 }: {
     id: string;
+    title: string;
     canDelete: boolean;
     isArchived: boolean;
     deleteProject: ProjectAction;
     archiveProject: ProjectAction;
-    iconOnly?: boolean;
+    /** The closing checklist: completing the project, or going back over one already completed. */
+    complete?: { label: string; onSelect: () => void };
+    /** On phones, Edit folds into this menu so the header stays one row. */
+    editHref?: string;
 }) {
+    const [open, setOpen] = useState(false);
     const [runDelete] = useServerAction(deleteProject);
     const [runArchive] = useServerAction(archiveProject);
     const [deleteState, deleteAction, isDeleting] = useActionState(runDelete, {});
     const [archiveState, archiveAction, isArchiving] = useActionState(runArchive, {});
 
-    if (!canDelete && isArchived) return null;
+    if (!canDelete && isArchived && !complete && !editHref) return null;
 
     const mode = canDelete ? "delete" : "archive";
     const error = archiveState.error ?? deleteState.error;
@@ -38,31 +49,55 @@ export function DeleteProjectButton({
     const label = mode === "delete" ? "Delete" : "Archive";
 
     return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
-                <Button
-                    size={iconOnly ? "icon-lg" : "lg"}
-                    variant={mode === "delete" ? "destructive" : "secondary"}
-                    aria-label={`${label} project`}
-                >
-                    <Icon className="size-4" aria-hidden />
-                    {!iconOnly && label}
+        <>
+        {/* Consequential, so it sits in a labelled menu rather than as a bare icon beside the primary action */}
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" className={cn(headerActionClass, "min-w-11 px-3")} aria-label="More actions">
+                    <EllipsisIcon aria-hidden />
                 </Button>
-            </AlertDialogTrigger>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {editHref && (
+                    <DropdownMenuItem asChild className="@xl/page:hidden">
+                        <Link href={editHref}>
+                            <PencilIcon aria-hidden />
+                            Edit project
+                        </Link>
+                    </DropdownMenuItem>
+                )}
+                {complete && (
+                    <DropdownMenuItem onSelect={complete.onSelect}>
+                        <CircleCheckIcon aria-hidden />
+                        {complete.label}
+                    </DropdownMenuItem>
+                )}
+                {!(isArchived && !canDelete) && (
+                    <>
+                        {(complete || editHref) && <DropdownMenuSeparator className={cn(!complete && "@xl/page:hidden")} />}
+                        <DropdownMenuItem variant={mode === "delete" ? "destructive" : "default"} onSelect={() => setOpen(true)}>
+                            <Icon aria-hidden />
+                            {label} project
+                        </DropdownMenuItem>
+                    </>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
+        <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>
-                        {mode === "delete" ? "Are you sure you want to delete this project?" : "Archive this project?"}
+                        {mode === "delete" ? `Delete ${title}?` : `Archive ${title}?`}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
                         {mode === "delete"
-                            ? "This action cannot be undone."
-                            : "This project has invoices or time entries, so it can't be deleted. Archiving keeps its history and moves it to the Archived column."}
+                            ? "It's removed for good."
+                            : "This project has invoices, time or expenses on it, so it can't be deleted. Archiving keeps its history and moves it to the Archived column."}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && <p className="text-body text-destructive">{error}</p>}
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel disabled={isPending}>Keep it</AlertDialogCancel>
                     {mode === "delete" && deleteState.error && (
                         <form action={archiveAction}>
                             <input type="hidden" name="id" value={id} />
@@ -79,12 +114,13 @@ export function DeleteProjectButton({
                             disabled={isPending || (mode === "delete" && Boolean(deleteState.error))}
                         >
                             {mode === "delete"
-                                ? isDeleting ? "Deleting…" : "Delete"
-                                : isArchiving ? "Archiving…" : "Archive"}
+                                ? isDeleting ? "Deleting…" : "Delete project"
+                                : isArchiving ? "Archiving…" : "Archive project"}
                         </Button>
                     </form>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
+        </>
     );
 }

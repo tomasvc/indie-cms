@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { panelClass } from "@/components/workroom";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -17,70 +18,41 @@ const PROJECTS_VIEW_KEY = "projects-view";
 
 function ProjectsListFallback() {
   return (
-    <ul className="flex flex-col gap-3">
+    <div className={cn(panelClass, "pb-3")}>
+      <Skeleton className="h-5 w-20" />
       {[...Array(4)].map((_, i) => (
-        <li key={i}>
-          <Card>
-            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-1">
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-3 w-full max-w-[320px]" />
-              </div>
-              <Skeleton className="h-5 w-16 rounded-full shrink-0" />
-            </CardHeader>
-            <CardContent className="space-y-3 pt-4">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-2 flex-1 rounded-full" />
-                <Skeleton className="h-3 w-8 shrink-0" />
-              </div>
-            </CardContent>
-          </Card>
-        </li>
+        <div key={i} className="flex items-center gap-3.5 border-t py-3.5 first:mt-2 first:border-t-0">
+          <Skeleton className="size-10 rounded-control" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-4 w-48 max-w-full" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+          <Skeleton className="hidden h-2 w-40 rounded-full @xl/page:block" />
+          <Skeleton className="h-4 w-10" />
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
 function ProjectsKanbanFallback() {
-  const columns = [
-    "Proposal",
-    "Active",
-    "Review",
-    "Completed",
-    "Archived",
-  ];
   return (
     <div className="flex gap-4 overflow-x-auto pb-2">
-      {columns.map((_, colIndex) => (
-        <div
-          key={colIndex}
-          className="flex min-w-[280px] shrink-0 flex-col rounded-lg border bg-muted/30"
-        >
-          <div className="flex items-center justify-between border-b px-3 py-2">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-3 w-4" />
+      {[...Array(5)].map((_, colIndex) => (
+        <div key={colIndex} className="flex min-w-[280px] shrink-0 flex-col rounded-panel bg-wr-tile/60 dark:bg-transparent dark:ring-1 dark:ring-border dark:ring-inset">
+          <div className="px-4 pt-4 pb-2.5">
+            <Skeleton className="h-4 w-20" />
           </div>
-          <div className="flex min-h-[120px] flex-col gap-2 p-2">
+          <div className="flex min-h-[120px] flex-col gap-2 p-2 pt-0">
             {[...Array(2)].map((_, i) => (
-              <Card key={i} size="sm">
-                <CardHeader className="pb-1">
-                  <Skeleton className="h-3 w-32" />
-                </CardHeader>
-                <CardContent className="space-y-1.5 pt-0">
-                  <div className="flex items-center justify-between">
-                    <Skeleton className="h-3 w-14" />
-                    <Skeleton className="h-3 w-16" />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-1.5 flex-1 rounded-full" />
-                    <Skeleton className="h-3 w-6 shrink-0" />
-                  </div>
-                </CardContent>
-              </Card>
+              <div key={i} className="flex flex-col gap-3 rounded-card bg-card p-3.5">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-9 rounded-control" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
             ))}
           </div>
         </div>
@@ -91,32 +63,36 @@ function ProjectsKanbanFallback() {
 
 function ProjectsTableFallback() {
   return (
+    <div className={cn(panelClass, "overflow-hidden px-0 pt-1 pb-1 @2xl/page:px-0 @2xl/page:pt-1")}>
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Title</TableHead>
+          <TableHead className="pl-4">Project</TableHead>
+          <TableHead>Client</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead>Progress</TableHead>
-          <TableHead>Value</TableHead>
-          <TableHead>Start Date</TableHead>
-          <TableHead>Due Date</TableHead>
-          <TableHead>Completed Date</TableHead>
+          <TableHead className="text-right">Progress</TableHead>
+          <TableHead className="text-right">Value</TableHead>
+          <TableHead>Start date</TableHead>
+          <TableHead>Due date</TableHead>
+          <TableHead className="pr-4">Completed</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {[...Array(6)].map((_, i) => (
           <TableRow key={i}>
-            <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-            <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
-            <TableCell><Skeleton className="h-4 w-8" /></TableCell>
-            <TableCell><Skeleton className="h-4 w-14" /></TableCell>
+            <TableCell className="pl-4"><Skeleton className="h-4 w-32" /></TableCell>
             <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+            <TableCell><Skeleton className="ml-auto h-4 w-8" /></TableCell>
+            <TableCell><Skeleton className="ml-auto h-4 w-14" /></TableCell>
+            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+            <TableCell className="pr-4"><Skeleton className="h-4 w-20" /></TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }
 
@@ -138,23 +114,22 @@ export function ProjectsPageFallback() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4 animate-fadein">
-      <div className="flex justify-between items-center">
-        <div>
-          <Skeleton className="h-8 w-28 mb-2" />
-          <Skeleton className="h-4 w-64" />
+    <div className="flex flex-col gap-5 @4xl/page:gap-6" aria-busy="true" aria-label="Loading">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-9 w-40 @4xl/page:h-10" />
         </div>
-        <Skeleton className="h-10 w-32 rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-control @xl/page:w-36" />
       </div>
       <Tabs value={view} className="flex flex-col gap-4">
-        <TabsList>
+        <TabsList className="hidden @xl/page:inline-flex">
           <TabsTrigger value="list">List</TabsTrigger>
           <TabsTrigger value="kanban">Kanban</TabsTrigger>
           <TabsTrigger value="table">Table</TabsTrigger>
         </TabsList>
-        {view === "list" && <ProjectsListFallback />}
-        {view === "kanban" && <ProjectsKanbanFallback />}
-        {view === "table" && <ProjectsTableFallback />}
+        <div className={view === "list" ? undefined : "@xl/page:hidden"}><ProjectsListFallback /></div>
+        {view === "kanban" && <div className="hidden @xl/page:block"><ProjectsKanbanFallback /></div>}
+        {view === "table" && <div className="hidden @xl/page:block"><ProjectsTableFallback /></div>}
       </Tabs>
     </div>
   );

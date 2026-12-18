@@ -37,12 +37,11 @@ export async function completeOnboarding(input: OnboardingValues | null): Promis
             {
                 id: user.id,
                 full_name:
-                    (user.user_metadata?.full_name as string | undefined) ??
-                    user.email ??
-                    "",
+                    details?.full_name ||
+                    ((user.user_metadata?.full_name as string | undefined) ?? user.email ?? ""),
                 ...(details?.company_name && { company_name: details.company_name }),
-                ...(details?.timezone && { timezone: details.timezone }),
-                ...(details?.currency && { currency: details.currency }),
+                ...(details && { currency: details.currency }),
+                ...(details?.hourly_rate && { hourly_rate: details.hourly_rate }),
                 onboarding_completed_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
             },

@@ -55,7 +55,7 @@ export function ForgotPasswordForm({
         />
         <Link
           href="/auth/login"
-          className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="text-center text-body font-medium text-primary underline-offset-4 hover:underline"
         >
           ← Back to sign in
         </Link>
@@ -67,14 +67,14 @@ export function ForgotPasswordForm({
     <div className={cn("flex flex-col gap-8", className)} {...props}>
       <AuthHeading
         title="Reset your password"
-        description="Enter your email and we’ll send you a reset link"
+        description="We’ll email you a link to set a new one."
       />
 
       <form onSubmit={handleForgotPassword} noValidate className="flex flex-col gap-5">
         <div className="grid gap-1.5">
           <Label
             htmlFor="email"
-            className="text-sm font-medium"
+            className="text-body font-medium"
             
           >
             Email address
@@ -92,7 +92,7 @@ export function ForgotPasswordForm({
         </div>
 
         {error && (
-          <p className="text-sm text-destructive" >
+          <p className="text-body text-destructive" >
             {error}
           </p>
         )}

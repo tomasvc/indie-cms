@@ -2,9 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
-import { Typography } from "@/components/ui/typography";
+import { clientName, headerActionClass, PageHeader } from "@/components/workroom";
 import { Button } from "@/components/ui/button";
-import { clientLabel } from "@/lib/helpers/clients";
 import { projectsQuery } from "@/lib/queries/projects";
 import { clientsQuery } from "@/lib/queries/clients";
 import { profileQuery } from "@/lib/queries/account";
@@ -16,30 +15,27 @@ export function ProjectsPageContent() {
     const { data: projects } = useQuery(projectsQuery);
     const { data: clientNames } = useQuery({
         ...clientsQuery,
-        select: (clients) => Object.fromEntries(clients.map((client) => [client.id, clientLabel(client)])),
+        select: (clients) => Object.fromEntries(clients.map((client) => [client.id, clientName(client)])),
     });
     const { data: profile } = useQuery(profileQuery);
 
     if (!projects || !clientNames || profile === undefined) return <ProjectsPageFallback />;
 
     return (
-        <div className="flex min-w-0 flex-col gap-4 animate-fadein">
-            <div className="flex justify-between items-center">
-                <div>
-                    <Typography variant="pageTitle" as="h1">Projects</Typography>
-                    <p className="mt-1 text-[15px] text-muted-foreground">
-                        Live work first, soonest deadline at the top.
-                    </p>
-                </div>
-                <CreateProjectDialog
-                    trigger={
-                        <Button variant="default">
-                            <PlusIcon aria-hidden />
-                            New Project
-                        </Button>
-                    }
-                />
-            </div>
+        <div className="flex min-w-0 flex-col gap-5 animate-fadein @4xl/page:gap-6">
+            <PageHeader
+                title="Projects"
+                actions={
+                    <CreateProjectDialog
+                        trigger={
+                            <Button className={headerActionClass}>
+                                <PlusIcon aria-hidden />
+                                New project
+                            </Button>
+                        }
+                    />
+                }
+            />
             <ProjectsView projects={projects} clientNames={clientNames} locale={profile?.language || "en"} />
         </div>
     );

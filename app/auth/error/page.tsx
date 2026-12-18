@@ -11,7 +11,7 @@ async function ErrorContent({
   const params = await searchParams;
 
   return (
-    <p className="text-center text-sm leading-relaxed text-muted-foreground">
+    <p className="text-center text-body leading-relaxed text-muted-foreground">
       {params?.error
         ? `Error: ${params.error}`
         : "An unspecified error occurred. Please try again or contact support."}
@@ -32,13 +32,13 @@ export default function Page({
           description="We couldn’t complete that action"
         />
         <Suspense
-          fallback={<p className="text-center text-sm text-muted-foreground">Loading…</p>}
+          fallback={<p className="text-center text-body text-muted-foreground">Loading…</p>}
         >
           <ErrorContent searchParams={searchParams} />
         </Suspense>
         <Link
           href="/auth/login"
-          className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="text-center text-body font-medium text-primary underline-offset-4 hover:underline"
         >
           ← Back to sign in
         </Link>

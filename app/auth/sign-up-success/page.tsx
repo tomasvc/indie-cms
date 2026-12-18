@@ -12,7 +12,7 @@ export default function Page() {
         />
         <Link
           href="/auth/login"
-          className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="text-center text-body font-medium text-primary underline-offset-4 hover:underline"
         >
           ← Back to sign in
         </Link>

@@ -1,17 +1,13 @@
 import { z } from "zod";
 import { CURRENCY_CODES } from "@/lib/constants/profile";
-import { amount, id, isOnOrAfter, optionalText, requiredDate, requiredId } from "./common";
+import { amount, formNumber, id, isOnOrAfter, optionalText, requiredDate, requiredId } from "./common";
 
 /** Stored statuses. "Overdue" is derived from a sent invoice's due date; see lib/helpers/invoices.ts. */
 export const INVOICE_STATUSES = ["draft", "sent", "paid", "void"] as const;
-/** Statuses the invoice form can set. "paid" is only set by the payment actions. */
-export const EDITABLE_INVOICE_STATUSES = ["draft", "sent", "void"] as const;
 export const INVOICE_CURRENCIES = CURRENCY_CODES;
 export const LINE_ITEM_UNITS = ["hrs", "days", "flat", "items", "words", "pages"] as const;
 export const DISCOUNT_TYPES = ["percent", "flat"] as const;
 export const PAYMENT_METHODS = ["bank_transfer", "stripe", "paypal", "cash", "other"] as const;
-
-const invoiceStatus = z.enum(EDITABLE_INVOICE_STATUSES, { error: "Choose a status" });
 
 const invoiceCode = z
     .string({ error: "Reference number is required" })
@@ -35,7 +31,6 @@ export const invoiceCreateSchema = z
     .object({
         projectId: requiredId("project"),
         clientId: requiredId("client"),
-        status: invoiceStatus,
         code: invoiceCode,
         issueDate: requiredDate("Issue date"),
         dueDate: requiredDate("Due date"),
@@ -43,9 +38,17 @@ export const invoiceCreateSchema = z
         notes: optionalText("Notes", 2000),
         discountValue: amount("Discount"),
         discountType: z.enum(DISCOUNT_TYPES),
+        /** One tax line after the discount. A rate of 0 prints no tax row, but keeps any note. */
+        taxLabel: optionalText("Tax name", 40),
+        taxRate: z.number({ error: "Tax rate must be a number" }).min(0, "Tax rate can't be negative").max(100, "Tax rate can't exceed 100%"),
+        taxNote: optionalText("Tax note", 500),
         lineItems: z.array(lineItemSchema).min(1, "Add at least one line item"),
         /** Time entries this new invoice bills; ignored when editing. */
         timeEntryIds: z.array(id("Time entry")).optional(),
+        /** Rebillable expenses this new invoice bills; ignored when editing. */
+        expenseIds: z.array(id("Expense")).optional(),
+        /** The milestone this new invoice bills; ignored when editing. */
+        milestoneId: id("Milestone").optional(),
     })
     .refine((v) => isOnOrAfter(v.dueDate, v.issueDate), {
         error: "Due date must be on or after the issue date",
@@ -59,11 +62,15 @@ export const invoiceCreateSchema = z
 export type InvoiceFormValues = z.infer<typeof invoiceCreateSchema>;
 export type LineItemValues = z.infer<typeof lineItemSchema>;
 
-export const markInvoicePaidSchema = z.object({
-    id: id("Invoice"),
-    paid_date: requiredDate("Paid date"),
-    payment_method: z.enum(PAYMENT_METHODS, { error: "Choose a payment method" }),
+export const recordPaymentSchema = z.object({
+    invoice_id: id("Invoice"),
+    amount: formNumber(z.number({ error: "Enter the amount received" }).positive("Enter the amount received")),
+    paid_on: requiredDate("Date received"),
+    method: z.enum(PAYMENT_METHODS, { error: "Choose how it was paid" }),
+    note: optionalText("Note", 500).optional(),
 });
+
+export const paymentIdSchema = z.object({ id: id("Payment") });
 
 export const invoiceIdSchema = z.object({ id: id("Invoice") });
 
@@ -73,7 +80,8 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
 export function calculateInvoiceTotals(
     lineItems: Pick<LineItemValues, "quantity" | "unitPrice">[],
     discountValue: number,
-    discountType: (typeof DISCOUNT_TYPES)[number]
+    discountType: (typeof DISCOUNT_TYPES)[number],
+    taxRate = 0
 ) {
     const finite = (n: number) => (Number.isFinite(n) ? n : 0);
     const lineTotals = lineItems.map((item) =>
@@ -84,5 +92,6 @@ export function calculateInvoiceTotals(
     const discountAmount = roundMoney(
         Math.min(subtotal, discountType === "percent" ? subtotal * (discount / 100) : discount)
     );
-    return { lineTotals, subtotal, discountAmount, total: roundMoney(subtotal - discountAmount) };
+    const taxAmount = roundMoney(((subtotal - discountAmount) * finite(taxRate)) / 100);
+    return { lineTotals, subtotal, discountAmount, taxAmount, total: roundMoney(subtotal - discountAmount + taxAmount) };
 }

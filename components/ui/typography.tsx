@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils"
 
 /**
  * Design system typography variants.
- * Freelance OS type scale: Geist (sans) for everything, Geist Mono for reference numbers only.
+ * Freelance OS type scale. The sans is Manrope everywhere; Geist Mono appears only on the invoice
+ * document's reference number. Page and card titles read their size and
+ * weight from tokens, so each world sets its own.
  * Body text is 14px; nothing a user needs to read is smaller than 12px.
  */
 const typographyVariants = cva("", {
@@ -15,67 +17,67 @@ const typographyVariants = cva("", {
     variant: {
       // ── Headings ──
       pageTitle:
-        "font-sans text-[26px] font-semibold leading-[1.2] tracking-[-0.4px] text-foreground",
+        "font-sans text-(length:--page-title-size) [font-weight:var(--page-title-weight)] leading-(--page-title-leading) tracking-(--page-title-track) text-foreground",
       subtitle:
-        "font-sans text-[15px] font-normal text-muted-foreground mt-1",
+        "font-sans text-title font-medium text-muted-foreground mt-1",
 
       // ── Numbers ──
       kpiValue:
-        "font-sans text-[26px] font-semibold leading-[1.15] tracking-[-0.3px] text-foreground tabular-nums",
+        "font-sans text-page font-semibold leading-[1.1] tracking-[-0.03em] text-foreground tabular-nums",
       metricValue:
-        "font-sans text-[20px] font-semibold text-foreground tabular-nums",
+        "font-sans text-heading font-semibold text-foreground tabular-nums",
 
       // ── Card / section (sentence case: uppercase micro-labels are slow to read) ──
       cardTitle:
-        "font-sans text-[15px] font-semibold text-card-foreground",
+        "font-sans text-(length:--card-title-size) [font-weight:var(--card-title-weight)] tracking-(--card-title-track) text-card-foreground",
       cardSectionTitle:
-        "font-sans text-[14px] font-semibold text-card-foreground",
+        "font-sans text-body font-semibold text-card-foreground",
       clientName:
-        "font-sans text-[15px] font-semibold text-foreground",
+        "font-sans text-title font-semibold text-foreground",
 
       // ── Body ──
       body:
-        "font-sans text-[14px] font-normal leading-relaxed text-foreground",
+        "font-sans text-body font-normal leading-relaxed text-foreground",
       bodyLarge:
-        "font-sans text-[15px] font-normal leading-relaxed text-foreground",
+        "font-sans text-title font-normal leading-relaxed text-foreground",
       bodySmall:
-        "font-sans text-[13px] font-normal leading-relaxed text-foreground",
+        "font-sans text-meta font-normal leading-relaxed text-foreground",
 
       // ── UI labels ──
       button:
-        "font-sans text-[14px] font-medium text-foreground",
+        "font-sans text-body font-medium text-foreground",
       label:
-        "font-sans text-[13px] font-medium text-foreground",
+        "font-sans text-meta font-medium text-foreground",
       labelSmall:
-        "font-sans text-[12px] font-medium text-foreground",
+        "font-sans text-caption font-medium text-foreground",
       labelUppercase:
-        "font-sans text-[13px] font-medium text-muted-foreground",
+        "font-sans text-meta font-medium text-muted-foreground",
       badge:
-        "font-sans text-[12px] font-medium",
+        "font-sans text-caption font-medium",
       badgeSmall:
-        "font-sans text-[12px] font-medium text-muted-foreground",
+        "font-sans text-caption font-medium text-muted-foreground",
 
       // ── Metadata / dates (sans: mono digits read slowly in running text) ──
       metadata:
-        "font-sans text-[13px] font-normal text-muted-foreground tabular-nums",
+        "font-sans text-meta font-normal text-muted-foreground tabular-nums",
       metadataMedium:
-        "font-sans text-[13px] font-medium text-muted-foreground tabular-nums",
+        "font-sans text-meta font-medium text-muted-foreground tabular-nums",
       metadataStrong:
-        "font-sans text-[13px] font-medium text-foreground tabular-nums",
+        "font-sans text-meta font-medium text-foreground tabular-nums",
 
       // ── Reference numbers (invoice codes) ──
       code:
-        "font-mono text-[13px] font-normal text-foreground",
+        "font-mono text-meta font-normal text-foreground",
       codeMuted:
-        "font-mono text-[12px] font-normal text-muted-foreground",
+        "font-mono text-caption font-normal text-muted-foreground",
 
       // ── KPI label ──
       overline:
-        "font-sans text-[13px] font-medium text-muted-foreground",
+        "font-sans text-meta font-medium text-muted-foreground",
       kpiLabel:
-        "font-sans text-[13px] font-medium text-muted-foreground",
+        "font-sans text-meta font-medium text-muted-foreground",
       kpiSub:
-        "font-sans text-[13px] font-normal text-muted-foreground mt-0.5",
+        "font-sans text-meta font-normal text-muted-foreground mt-0.5",
 
       // ── Muted text (no size lock, for composition) ──
       muted:

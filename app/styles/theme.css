@@ -1,0 +1,99 @@
+/*
+ * Tailwind theme: the names utilities are generated from (text-meta, rounded-panel, bg-wr-tile,
+ * ease-arrive). `inline` makes each utility read the live token, so the values that change by
+ * scope (.dark, .workroom, the rail) are defined once, in tokens.css and workroom.css.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Type ramp: one name per role. Hand-typed pixel sizes are not used: reach for these. */
+  --text-caption: 12px;   /* eyebrows, axis labels, the smallest notes */
+  --text-caption--line-height: 1.4;
+  --text-meta: 13px;      /* secondary row text, dates, field help */
+  --text-meta--line-height: 1.4;
+  --text-body: 14px;      /* inputs, buttons, paragraphs */
+  --text-body--line-height: 1.45;
+  --text-field: 16px;     /* form fields on phones and touch screens: iOS zooms into any field under 16px */
+  --text-field--line-height: 1.4;
+  --text-title: 15px;     /* row and card titles */
+  --text-title--line-height: 1.4;
+  --text-lead: 18px;      /* section titles, dialog titles, the wordmark */
+  --text-lead--line-height: 1.3;
+  --text-heading: 22px;   /* figures inside panels, the invoice title */
+  --text-heading--line-height: 1.2;
+  --text-page: 32px;      /* page titles */
+  --text-page--line-height: 1.1;
+  --text-hero: 36px;      /* page titles on wide screens, the money strip figure */
+  --text-hero--line-height: 1.05;
+  --text-display: 52px;   /* the statement figure; once per page at most */
+  --text-display--line-height: 1;
+
+  /* Radius ramp: inner shapes stay smaller than what holds them */
+  --radius-mark: 3px;     /* swatches, bar segments */
+  --radius-chip: 8px;     /* tags, the task check */
+  --radius-badge: 10px;   /* counts, status stamps, compact rows */
+  --radius-control: 12px; /* inputs, buttons, icon buttons, logo tile */
+  --radius-row: 14px;     /* hoverable rows, rail items */
+  --radius-card: 16px;    /* kanban cards, project marks, banners */
+  --radius-panel: 21px;   /* panels, the rail, the auth slab */
+  /* shadcn's scale, from --radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Motion curves (see motion.css). Arrivals settle; exits are softer and run shorter */
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-leave: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Colour roles (values in tokens.css, re-pointed by workroom.css) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Workroom palette (values in workroom.css) */
+  --color-wr-statement: var(--wr-statement);
+  --color-wr-on-statement: var(--wr-on-statement);
+  --color-wr-frost: var(--wr-frost);
+  --color-wr-mint: var(--wr-mint);
+  --color-wr-seam: var(--wr-seam);
+  --color-wr-lime: var(--wr-lime);
+  --color-wr-on-lime: var(--wr-on-lime);
+  --color-wr-late: var(--wr-late);
+  --color-wr-warn: var(--wr-warn);
+  --color-wr-soft: var(--wr-soft);
+  --color-wr-tile: var(--wr-tile);
+  --color-wr-mist: var(--wr-mist);
+
+  /* Fonts */
+  --font-sans: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}

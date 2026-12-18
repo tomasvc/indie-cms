@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { headerActionClass } from "@/components/workroom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { FieldGroup, Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { DialogDescription } from "@/components/ui/dialog";
@@ -8,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { handleCreateClient } from "@/lib/actions/clients";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { XIcon } from "lucide-react";
 import { useState } from "react";
 import { useFormAction } from "@/hooks/use-form-action";
 
@@ -17,9 +17,9 @@ export function CreateClientDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="default" >
+                <Button className={headerActionClass}>
                     <PlusIcon aria-hidden />
-                    New Client
+                    New client
                 </Button>
             </DialogTrigger>
             <DialogContent>
@@ -35,7 +35,7 @@ function CreateClientForm({ onCreated }: { onCreated: () => void }) {
     return (
         <form onSubmit={onSubmit} noValidate>
             <DialogHeader>
-                <DialogTitle>New Client</DialogTitle>
+                <DialogTitle>New client</DialogTitle>
                 <DialogDescription>Add who you work with. You can link projects and invoices to them afterwards.</DialogDescription>
             </DialogHeader>
             <FieldGroup className="my-4">
@@ -73,13 +73,12 @@ function CreateClientForm({ onCreated }: { onCreated: () => void }) {
             <DialogFooter>
                 <DialogClose asChild>
                     <Button type="button" variant="outline" >
-                        <XIcon aria-hidden />
                         Cancel
                     </Button>
                 </DialogClose>
-                <Button type="submit" variant="default" disabled={isPending}>
+                <Button type="submit" variant="default" disabled={isPending} pending={isPending}>
                     <PlusIcon aria-hidden />
-                    {isPending ? "Creating…" : "Create Client"}
+                    {isPending ? "Creating…" : "Create client"}
                 </Button>
             </DialogFooter>
         </form>
