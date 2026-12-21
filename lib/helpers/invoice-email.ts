@@ -45,7 +45,8 @@ export function composeInvoiceEmail({ mode, invoice, client, sender, project, li
     const from = sender?.company_name?.trim() || sender?.full_name?.trim() || "";
     const signOff = sender?.full_name?.trim() || from;
     const howToPay = sender?.payment_details?.trim() ? `How to pay:\n${sender.payment_details.trim()}` : null;
-    const ref = `INV-${invoice.code}`;
+    // invoiceRef's rule (lib/helpers/invoices), inline: this module stays import-free so its tests run under plain Node
+    const ref = /^inv-/i.test(invoice.code) ? invoice.code : `INV-${invoice.code}`;
 
     if (mode === "send") {
         const subject = from ? `Invoice ${ref} from ${from}` : `Invoice ${ref}`;

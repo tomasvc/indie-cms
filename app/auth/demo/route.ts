@@ -10,7 +10,7 @@ export async function GET() {
     // A signed-in visitor keeps their own session. Everyone else gets a fresh sandbox.
     if (!user) {
         const { error } = await supabase.auth.signInAnonymously({
-            options: { data: { full_name: "Alex Rivera" } },
+            options: { data: { full_name: "Claire Bannister" } },
         });
         if (error) redirect("/auth/login?demo_error=unavailable");
 

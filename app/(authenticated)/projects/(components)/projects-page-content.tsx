@@ -22,7 +22,7 @@ export function ProjectsPageContent() {
     if (!projects || !clientNames || profile === undefined) return <ProjectsPageFallback />;
 
     return (
-        <div className="flex min-w-0 flex-col gap-5 animate-fadein @4xl/page:gap-6">
+        <div className="flex min-w-0 flex-col gap-5 @4xl/page:gap-6">
             <PageHeader
                 title="Projects"
                 actions={

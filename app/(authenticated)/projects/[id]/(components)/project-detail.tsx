@@ -108,7 +108,7 @@ export function ProjectDetail({ params, searchParams }: { params: Promise<{ id: 
     }
 
     return (
-        <div className="flex flex-col gap-5 animate-fadein @4xl/page:gap-6">
+        <div className="flex flex-col gap-5 @4xl/page:gap-6">
             <PageHeader
                 leading={<ProjectMark title={project.title} color={project.color} className="size-11 rounded-control text-title @xl/page:size-14 @xl/page:rounded-card @xl/page:text-lead" />}
                 title={project.title}

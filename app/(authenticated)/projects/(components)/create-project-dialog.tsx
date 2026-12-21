@@ -122,14 +122,22 @@ function CreateProjectForm({ clients, currency, hourlyRate = 0, clientId = "" }:
 }) {
     const [isPending, startTransition] = useTransition();
     const [createProject] = useServerAction(handleCreateProject);
+    // A client billed in its own currency gets projects in it; your business currency fills the gap
+    const currencyFor = (id: string) => clients.find((c) => c.id === id)?.currency || currency;
     const form = useForm<ProjectFormValues>({
         resolver: zodResolver(projectFormSchema),
-        defaultValues: { ...DEFAULT_VALUES, currency, clientId, hourlyRate, startDate: new Date().toISOString().slice(0, 10) },
+        defaultValues: { ...DEFAULT_VALUES, currency: currencyFor(clientId), clientId, hourlyRate, startDate: new Date().toISOString().slice(0, 10) },
     });
     const { register, control, setValue, getFieldState, formState: { errors } } = form;
-    const [billingType, selectedCurrency] = useWatch({ control, name: ["billingType", "currency"] });
+    const [billingType, selectedCurrency, selectedClientId] = useWatch({ control, name: ["billingType", "currency", "clientId"] });
     // With no clients yet, adding one is the first step; otherwise it opens from the picker
     const [addingClient, setAddingClient] = useState(clients.length === 0);
+
+    // Picking a client brings its currency, unless you've already chosen one yourself
+    useEffect(() => {
+        if (!selectedClientId || getFieldState("currency").isDirty) return;
+        setValue("currency", clients.find((c) => c.id === selectedClientId)?.currency || currency);
+    }, [selectedClientId, clients, currency, getFieldState, setValue]);
 
     // Your default rate only carries over in its own currency: in another one the rate starts empty
     // and has to be set, so a USD rate never turns up as £85 or €85

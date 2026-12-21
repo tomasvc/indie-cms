@@ -51,6 +51,12 @@
     vertical-align: baseline;
     background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
   }
+
+  /* On a link or button the pseudo-element is part of its accessible name (", Helio Coffee"):
+     there the rule stays silent, and the item's own name is the pause */
+  .meta-line > * + :is(a, button)::before {
+    content: "";
+  }
 }
 
 @layer utilities {

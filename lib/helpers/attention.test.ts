@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chaseState, expensesToRebill, milestonesToInvoice, upcomingDeadlines } from "./attention.ts";
+import { chaseState, expensesToRebill, milestonesToInvoice, timeToInvoice, upcomingDeadlines } from "./attention.ts";
 
 const today = "2026-12-17";
 
@@ -54,4 +54,24 @@ test("deadlines mix open tasks and unreached milestones in the next 14 days, mil
         today,
     );
     assert.deepEqual(list.map((d) => d.id), ["m1", "t1"]);
+});
+
+test("time to invoice counts only hourly projects, in the project's currency, most first", () => {
+    const projects = [
+        { id: "h1", currency: "EUR", billing_type: "hourly" },
+        { id: "h2", currency: "GBP", billing_type: "hourly" },
+        { id: "f1", currency: "USD", billing_type: "fixed" },
+    ];
+    const entries = [
+        { project_id: "h1", hours: 2, rate: 110 },
+        { project_id: "h1", hours: "2", rate: "110" },
+        { project_id: "h2", hours: 9.5, rate: 80 },
+        { project_id: "f1", hours: 10, rate: 85 },
+        { project_id: null, hours: 1, rate: 50 },
+        { project_id: "h2", hours: 1, rate: null },
+    ];
+    assert.deepEqual(timeToInvoice(entries, projects), [
+        ["h2", { hours: 10.5, amount: 760, currency: "GBP" }],
+        ["h1", { hours: 4, amount: 440, currency: "EUR" }],
+    ]);
 });

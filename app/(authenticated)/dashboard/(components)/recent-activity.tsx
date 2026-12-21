@@ -65,11 +65,12 @@ export function RecentActivity({ coreData, locale, className }: { coreData: Dash
                             <li key={item.id}>
                                 <Link
                                     href={item.href}
-                                    className="-mx-2 grid min-h-11 grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-badge px-2 py-2.5 text-body font-medium transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+                                    className="-mx-2 grid min-h-11 grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-2.5 rounded-badge px-2 py-2.5 text-body font-medium transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
                                 >
-                                    <Icon className="size-[18px] text-muted-foreground" aria-hidden />
-                                    <span className="truncate">{item.text}</span>
-                                    <time dateTime={day} className="text-meta text-muted-foreground tabular-nums">{shortDate(day, locale, today)}</time>
+                                    <Icon className="mt-px size-[18px] text-muted-foreground" aria-hidden />
+                                    {/* Two lines: the part that matters (the amount, who it went to) comes last */}
+                                    <span className="line-clamp-2">{item.text}</span>
+                                    <time dateTime={day} className="mt-px text-meta text-muted-foreground tabular-nums">{shortDate(day, locale, today)}</time>
                                 </Link>
                             </li>
                         );

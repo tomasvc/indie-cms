@@ -7,13 +7,14 @@ import { cn } from "@/lib/utils"
 import { XIcon } from "lucide-react"
 import { RadioGroup } from "radix-ui"
 import { PROJECT_COLORS } from "./constants"
+import { ColourPicker } from "./colour-picker"
 import type { ProjectFormValues } from "./types"
 
 const splitTags = (tags: string) => tags.split(",").map((t) => t.trim()).filter((t) => t !== "");
 
 export const FormBasics = () => {
     const { register, setValue, control, formState: { errors } } = useFormContext<ProjectFormValues>();
-    const [color, tags] = useWatch({ control, name: ["color", "tags"] });
+    const [color, tags, title] = useWatch({ control, name: ["color", "tags", "title"] });
     const isCustom = !!color && !PROJECT_COLORS.some((swatch) => swatch.value === color.toLowerCase());
     const [customOpen, setCustomOpen] = useState(false);
     const showCustom = customOpen || isCustom;
@@ -105,13 +106,11 @@ export const FormBasics = () => {
                         </button>
                     </div>
                     {showCustom && (
-                        <Input
+                        <ColourPicker
                             id="project-color"
-                            {...register("color")}
-                            aria-label="Custom colour, as a hex value"
-                            aria-invalid={!!errors.color}
-                            placeholder="#2f6b55"
-                            className="w-32 tabular-nums"
+                            value={color ?? ""}
+                            title={title ?? ""}
+                            onChange={(value) => setValue("color", value, { shouldDirty: true, shouldValidate: true })}
                         />
                     )}
                     <FieldError errors={[errors.color]} />

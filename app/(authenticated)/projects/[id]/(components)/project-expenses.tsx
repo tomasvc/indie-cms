@@ -27,6 +27,7 @@ import { todayISO } from "@/lib/money";
 import { openReceipt } from "@/lib/receipts";
 import type { Expense } from "@/types";
 import { ExpenseForm } from "./expense-form";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 /**
  * What the freelancer paid for on a project. Totals stay in the project's currency; an expense in
@@ -114,7 +115,7 @@ export function ProjectExpenses({ projectId, expenses, currency, locale, invoice
                                             {expense.category && <span className="min-w-12 truncate">{expense.category}</span>}
                                             {expense.invoice_id ? (
                                                 <Link href={`/invoices/${expense.invoice_id}`} className="shrink-0 font-semibold whitespace-nowrap text-foreground underline-offset-4 hover:underline">
-                                                    {invoiceCodes[expense.invoice_id] ? `On INV-${invoiceCodes[expense.invoice_id]}` : "Rebilled"}
+                                                    {invoiceCodes[expense.invoice_id] ? `On ${invoiceRef(invoiceCodes[expense.invoice_id])}` : "Rebilled"}
                                                 </Link>
                                             ) : expense.rebillable ? (
                                                 <span className="shrink-0 font-semibold whitespace-nowrap text-primary">{elsewhere ? "Rebill by hand" : "Not invoiced"}</span>

@@ -20,7 +20,7 @@ import { IconTile, money, moneyTotals } from "@/components/workroom";
 import { useFormAction } from "@/hooks/use-form-action";
 import { closeProject } from "@/lib/actions/projects";
 import { expenseTally, rebilledByInvoice } from "@/lib/helpers/expenses";
-import { feeTally, invoiceBalance, invoiceFeeNet, isOutstanding } from "@/lib/helpers/invoices";
+import { feeTally, invoiceBalance, invoiceFeeNet, isOutstanding, invoiceRef } from "@/lib/helpers/invoices";
 import { unbilledAmount } from "@/lib/helpers/time-entries";
 import { currencyOf, sumByCurrency, todayISO } from "@/lib/money";
 import type { Expense, Invoice, Milestone, Project, Task, TimeEntry } from "@/types";
@@ -128,12 +128,12 @@ export function CloseProjectDialog({ project, tasks, milestones, timeEntries, ex
                         {open.feeLeft > 0 && (
                             <Item icon={<ReceiptTextIcon />} title={`${m(open.feeLeft)} of the fee isn't invoiced`}>
                                 {open.feeDraft && (
-                                    <p className="mb-1 text-body font-medium text-muted-foreground">{m(open.feeInDraft)} of it is in draft INV-{open.feeDraft.code}, not sent yet.</p>
+                                    <p className="mb-1 text-body font-medium text-muted-foreground">{m(open.feeInDraft)} of it is in draft {invoiceRef(open.feeDraft.code)}, not sent yet.</p>
                                 )}
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                     {open.feeDraft && (
                                         <Link href={`/invoices/${open.feeDraft.id}`} className="text-body font-semibold text-primary underline-offset-4 hover:underline">
-                                            Open INV-{open.feeDraft.code}
+                                            Open {invoiceRef(open.feeDraft.code)}
                                         </Link>
                                     )}
                                     {open.feeLeft - open.feeInDraft > 0 && (

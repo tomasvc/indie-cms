@@ -6,11 +6,13 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { DEFAULT_PAYMENT_TERMS_DAYS, DEFAULT_REVERSE_CHARGE_NOTE } from "@/lib/helpers/invoices";
+import { withViewTransition } from "@/lib/motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DemoResetButton } from "@/components/demo-reset-button";
 import { Segmented } from "@/components/segmented";
@@ -371,7 +373,7 @@ function AppearanceSection() {
                     label="Theme"
                     surface="panel"
                     value={mode}
-                    onChange={setTheme}
+                    onChange={(value) => withViewTransition(() => setTheme(value))}
                     className="flex-wrap"
                     options={[
                         { value: "light", label: <><Sun className="size-4" aria-hidden />Light</> },
@@ -399,11 +401,11 @@ function AppearanceSection() {
                                 )}
                             >
                                 <span className="inline-flex shrink-0 items-center -space-x-1" aria-hidden>
-                                    {option.swatches.map((hex) => (
+                                    {option.swatches.map((swatch) => (
                                         <span
-                                            key={hex}
+                                            key={swatch}
                                             className="size-4 rounded-full ring-2 ring-card"
-                                            style={{ backgroundColor: hex }}
+                                            style={{ backgroundColor: swatch }}
                                         />
                                     ))}
                                 </span>
@@ -424,8 +426,11 @@ export function SettingsForm({ profile, isDemo = false }: SettingsFormProps) {
             <ProfileForm profile={profile} />
             <AppearanceSection />
             {isDemo ? (
-                <FormSection id="settings-demo" title="Demo workspace" note="This demo has no password and is deleted after 24 hours. Create an account to keep your work.">
-                    <div>
+                <FormSection id="settings-demo" title="Demo workspace" note="This demo has no password and is deleted after 24 hours. Add your email to keep it as your account, with everything in it.">
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild size="sm">
+                            <Link href="/auth/sign-up">Keep this workspace</Link>
+                        </Button>
                         <DemoResetButton />
                     </div>
                 </FormSection>

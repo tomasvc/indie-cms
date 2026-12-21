@@ -5,7 +5,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { ChoiceChips } from "@/components/choice-chips"
 import { formatMoney } from "@/lib/helpers/format"
 import { cn } from "@/lib/utils"
-import { CURRENCIES } from "./constants"
+import { CURRENCIES, emptyAsZero } from "./constants"
 import type { ProjectFormValues } from "./types"
 
 const finite = (n: number) => (Number.isFinite(n) ? n : 0);
@@ -76,7 +76,7 @@ export const FormFinancials = ({ businessCurrency, businessRate = 0 }: { busines
                         currency={currency}
                         invalid={!!errors.hourlyRate}
                         placeholder={billingType === "hourly" ? undefined : currency === businessCurrency && businessRate > 0 ? String(businessRate) : undefined}
-                        {...register("hourlyRate", { setValueAs: (v) => (v === "" || v === null ? 0 : Number(v)) })}
+                        {...register("hourlyRate", { setValueAs: emptyAsZero })}
                     />
                     <FieldDescription>
                         {billingType === "hourly"
@@ -91,7 +91,7 @@ export const FormFinancials = ({ businessCurrency, businessRate = 0 }: { busines
             <div className="grid gap-4 @md/page:grid-cols-2">
                 <Field data-invalid={!!errors.value}>
                     <FieldLabel htmlFor="project-value">{billingType === "hourly" ? "Estimated total" : "Fee"}</FieldLabel>
-                    <MoneyInput id="project-value" currency={currency} invalid={!!errors.value} {...register("value", { valueAsNumber: true })} />
+                    <MoneyInput id="project-value" currency={currency} invalid={!!errors.value} {...register("value", { setValueAs: emptyAsZero })} />
                     <FieldDescription>
                         {billingType === "hourly" ? "Optional. What you expect to bill in total." : "What you'll charge the client in total."}
                     </FieldDescription>
@@ -99,7 +99,7 @@ export const FormFinancials = ({ businessCurrency, businessRate = 0 }: { busines
                 </Field>
                 <Field data-invalid={!!errors.budget}>
                     <FieldLabel htmlFor="project-budget">Time budget</FieldLabel>
-                    <MoneyInput id="project-budget" currency={currency} invalid={!!errors.budget} {...register("budget", { valueAsNumber: true })} />
+                    <MoneyInput id="project-budget" currency={currency} invalid={!!errors.budget} {...register("budget", { setValueAs: emptyAsZero })} />
                     <FieldDescription>Optional. The most your logged time (hours × rate) should cost.</FieldDescription>
                     <FieldError errors={[errors.budget]} />
                 </Field>

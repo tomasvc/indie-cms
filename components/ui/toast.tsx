@@ -2,6 +2,7 @@
 
 import { useRef, useSyncExternalStore } from "react";
 import { CircleCheckIcon, XIcon } from "lucide-react";
+import { currentTranslateX, exitDuration, FLICK_VELOCITY, releaseVelocity, track, type Sample } from "@/lib/gesture";
 
 /**
  * A small success toast for confirming an action whose result lands somewhere else on the page.
@@ -102,7 +103,7 @@ export function Toaster() {
 
 function ToastCard({ item }: { item: ToastItem }) {
     const ref = useRef<HTMLDivElement>(null);
-    const drag = useRef<{ x0: number; lastX: number; lastT: number; velocity: number; dx: number } | null>(null);
+    const drag = useRef<{ x0: number; base: number; samples: Sample[]; dx: number } | null>(null);
 
     const place = (px: number, transition?: string) => {
         if (!ref.current) return;
@@ -116,27 +117,31 @@ function ToastCard({ item }: { item: ToastItem }) {
             ref={ref}
             data-state={item.leaving ? "closed" : "open"}
             onPointerDown={(event) => {
-                if ((event.target as HTMLElement).closest("button")) return;
-                drag.current = { x0: event.clientX, lastX: event.clientX, lastT: event.timeStamp, velocity: 0, dx: 0 };
+                if ((event.target as HTMLElement).closest("button") || item.leaving) return;
+                // Caught mid-flight (springing back): hold it where it is and drag on from there
+                const base = currentTranslateX(ref.current);
+                place(base);
+                drag.current = { x0: event.clientX, base, samples: [{ x: event.clientX, t: event.timeStamp }], dx: base };
                 event.currentTarget.setPointerCapture(event.pointerId);
             }}
             onPointerMove={(event) => {
                 const state = drag.current;
                 if (!state) return;
-                const dx = event.clientX - state.x0;
-                state.velocity = (event.clientX - state.lastX) / Math.max(1, event.timeStamp - state.lastT);
-                state.lastX = event.clientX;
-                state.lastT = event.timeStamp;
+                const dx = state.base + event.clientX - state.x0;
+                track(state.samples, event.clientX, event.timeStamp);
                 // Right follows the finger; left meets a rubber band
                 state.dx = dx >= 0 ? dx : -16 * (1 - Math.exp(dx / 50));
                 place(state.dx);
             }}
-            onPointerUp={() => {
+            onPointerUp={(event) => {
                 const state = drag.current;
                 drag.current = null;
                 if (!state) return;
-                if (state.dx > 90 || (state.dx > 10 && state.velocity > 0.45)) {
-                    place(360, `translate ${EXIT_MS}ms var(--ease-leave), opacity ${EXIT_MS}ms`);
+                const velocity = releaseVelocity(state.samples, event.timeStamp);
+                if (state.dx > 90 || (state.dx > 10 && velocity > FLICK_VELOCITY)) {
+                    // Leaves at the finger's speed; within EXIT_MS, when the toast is removed
+                    const ms = exitDuration(360 - state.dx, velocity, 100, EXIT_MS);
+                    place(360, `translate ${ms}ms var(--ease-leave), opacity ${ms}ms`);
                     dismiss(item.id);
                 } else {
                     place(0, "translate 320ms var(--ease-arrive), opacity 200ms");

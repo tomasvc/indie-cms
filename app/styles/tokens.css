@@ -12,9 +12,9 @@
     --card-foreground: oklch(0.18 0.01 285.823);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.141 0.005 285.823);
-    /* Darker than the chart green so white button labels pass WCAG AA (4.8:1) */
-    --primary: oklch(0.52 0.13 163);
-    --primary-foreground: oklch(0.98 0.02 166);
+    /* Mulberry: white button labels pass WCAG AA (7.2:1) */
+    --primary: oklch(0.47 0.09 350);
+    --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
     --muted: oklch(0.967 0.001 286.375);
@@ -58,11 +58,11 @@
 
     /*
      * Auth panel: the Workroom statement slab with the contour shader drawn into it.
-     * bg is the slab, accent the contour lines (mint), accent-solid the hillshade (seam).
+     * bg is the damson slab, accent the contour lines (pale rose), accent-solid the hillshade (seam).
      */
-    --auth-panel-bg: #112e28;
-    --auth-accent: #97e5be;
-    --auth-accent-solid: #36564d;
+    --auth-panel-bg: oklch(0.29 0.055 350);
+    --auth-accent: oklch(0.82 0.065 345);
+    --auth-accent-solid: oklch(0.4 0.05 350);
   }
 
   .dark {
@@ -72,8 +72,8 @@
     --card-foreground: oklch(1 0 0);
     --popover: oklch(0.21 0.006 285.885);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.70 0.15 162);
-    --primary-foreground: oklch(0.26 0.05 173);
+    --primary: oklch(0.8 0.07 345);
+    --primary-foreground: oklch(0.22 0.04 350);
     --secondary: oklch(0.274 0.006 286.033);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.274 0.006 286.033);
@@ -93,10 +93,10 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.552 0.016 285.938);
 
-    /* Auth panel in dark mode: the dark statement slab, mint lines, a quieter seam */
-    --auth-panel-bg: #04140f;
-    --auth-accent: #7fcfa8;
-    --auth-accent-solid: #23423a;
+    /* Auth panel in dark mode: the rail's deep plum, pale rose lines, a quieter seam */
+    --auth-panel-bg: oklch(0.17 0.02 350);
+    --auth-accent: oklch(0.76 0.07 345);
+    --auth-accent-solid: oklch(0.32 0.04 350);
   }
 
   /* Printing (e.g. an invoice saved as PDF): light colours on white paper */

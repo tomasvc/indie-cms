@@ -1,5 +1,6 @@
 import { formatLocalDate, formatMoney } from "@/lib/helpers/format";
 import { cn } from "@/lib/utils";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 export type InvoiceDocumentData = {
     code: string;
@@ -16,6 +17,8 @@ export type InvoiceDocumentData = {
     tax_amount?: number | null;
     tax_note?: string | null;
     total: number;
+    /** A void invoice keeps its figures but no longer asks to be paid. */
+    status?: string | null;
     /** Received so far; a part-paid invoice shows what's left. */
     amount_paid?: number | null;
     /** Set when the invoice was changed after it was sent. */
@@ -63,12 +66,13 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
     const received = Number(invoice.amount_paid ?? 0);
     const paidInFull = !!invoice.paid_date;
     const partPaid = !paidInFull && received > 0;
+    const isVoid = invoice.status === "void";
     const balance = Math.max(0, Number(invoice.total) - received);
     const { from, to } = invoice;
 
     return (
         <article
-            aria-label={`Invoice INV-${invoice.code}`}
+            aria-label={`Invoice ${invoiceRef(invoice.code)}`}
             className={cn(
                 "@container/doc grid gap-7 rounded-panel bg-card px-5 py-6 text-card-foreground @lg/page:px-10 @lg/page:py-9",
                 "print:rounded-none print:p-0",
@@ -78,7 +82,7 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
             <header className="flex items-start justify-between gap-4">
                 <div>
                     <Heading className="text-heading leading-tight font-bold tracking-[-0.02em]">Invoice</Heading>
-                    <p className="mt-1 text-body font-semibold text-muted-foreground tabular-nums">INV-{invoice.code}</p>
+                    <p className="mt-1 text-body font-semibold text-muted-foreground tabular-nums">{invoiceRef(invoice.code)}</p>
                 </div>
                 {stamp && (
                     <span className={cn("rounded-badge border-[1.5px] border-current px-2.5 py-1.5 text-meta font-extrabold tracking-[0.02em] whitespace-nowrap uppercase print:hidden", STAMP_TONE[stamp.tone])}>
@@ -98,7 +102,7 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
                             {to.vat_number && <Line>VAT: {to.vat_number}</Line>}
                         </>
                     ) : (
-                        <Line>—</Line>
+                        <Line>No client</Line>
                     )}
                 </Party>
                 <Party label="From">
@@ -151,7 +155,7 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
                 </tbody>
             </table>
 
-            <dl className="ml-auto grid w-full max-w-72 grid-cols-[1fr_auto] gap-y-2 *:[dd]:pl-4 text-body font-medium tabular-nums">
+            <dl className="ml-auto grid w-auto max-w-full min-w-[min(18rem,100%)] grid-cols-[1fr_auto] gap-y-2 *:[dd]:pl-4 text-body font-medium tabular-nums">
                 {(discount > 0 || taxRate > 0) && (
                     <>
                         <dt className="text-muted-foreground">Subtotal</dt>
@@ -183,7 +187,7 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
                     </>
                 ) : (
                     <>
-                        <dt className="mt-1 border-t pt-3 text-heading font-bold">{paidInFull ? "Total paid" : "Total due"}</dt>
+                        <dt className="mt-1 border-t pt-3 text-heading font-bold">{isVoid ? "Total" : paidInFull ? "Total paid" : "Total due"}</dt>
                         <dd className="mt-1 border-t pt-3 text-right text-heading font-bold">{money(invoice.total)}</dd>
                     </>
                 )}
@@ -191,7 +195,7 @@ export function InvoiceDocument({ invoice, locale, stamp, heading: Heading = "h2
 
             {invoice.tax_note && <p className="-mt-3 ml-auto max-w-72 text-right text-meta font-medium text-muted-foreground">{invoice.tax_note}</p>}
 
-            {from.payment_details && !paidInFull && (
+            {from.payment_details && !paidInFull && !isVoid && (
                 <section aria-label="How to pay" className="grid gap-1 border-t pt-5">
                     <h3 className="text-meta font-medium text-muted-foreground">How to pay</h3>
                     <p className="text-body font-semibold whitespace-pre-line">{from.payment_details}</p>

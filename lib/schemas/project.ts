@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeColour } from "../colour";
 import { amount, formCheckbox, formNumber, id, isOnOrAfter, optionalDate, optionalId, optionalText, requiredText } from "./common";
 
 export const PROJECT_STATUSES = ["proposal", "active", "on_hold", "review", "completed", "archived", "draft"] as const;
@@ -18,7 +19,11 @@ export const projectFormSchema = z
         /** Why the fee or dates changed; recorded with the change, then cleared. */
         changeReason: optionalText("Reason", 500).optional(),
         category: optionalText("Category", 60),
-        color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #2f6b55"),
+        /** Saved as OKLCH; a pasted hex is converted. */
+        color: z
+            .string()
+            .refine((value) => normalizeColour(value) !== null, "Use a colour like oklch(0.48 0.07 167), or a hex like #2f6b55")
+            .transform((value) => normalizeColour(value) ?? value),
         tags: optionalText("Tags", 500),
         status: projectStatusSchema,
         priority: z.enum(PRIORITIES, { error: "Choose a priority" }),

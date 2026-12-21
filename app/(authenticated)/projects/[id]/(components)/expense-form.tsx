@@ -16,6 +16,7 @@ import { CURRENCY_OPTIONS } from "@/lib/constants/profile";
 import { todayISO } from "@/lib/money";
 import { discardReceipt, openReceipt, RECEIPT_MAX_BYTES, RECEIPT_TYPES, uploadReceipt } from "@/lib/receipts";
 import type { Expense } from "@/types";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 /** Common kinds, offered as suggestions; any other word works too. */
 const CATEGORY_SUGGESTIONS = ["Software", "Stock assets", "Fonts", "Printing", "Hosting", "Travel", "Subcontractor", "Hardware"];
@@ -125,7 +126,7 @@ export function ExpenseForm({ projectId, currency, expense, invoiceCode, locale,
                         <p className="text-meta font-medium text-muted-foreground">
                             Rebilled on{" "}
                             <Link href={`/invoices/${expense.invoice_id}`} className="font-semibold text-foreground underline underline-offset-4">
-                                {invoiceCode ? `INV-${invoiceCode}` : "an invoice"}
+                                {invoiceCode ? `${invoiceRef(invoiceCode)}` : "an invoice"}
                             </Link>
                             , so it stays as billed. Voiding that invoice (or deleting it, if it&apos;s a draft) returns it to not invoiced.
                         </p>

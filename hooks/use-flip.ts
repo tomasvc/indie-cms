@@ -43,7 +43,7 @@ export function useFlip<T extends HTMLElement>() {
             if (!before) {
                 // A newcomer fades in where it landed, unless it already has its own entrance
                 if (item.getAnimations().length === 0) {
-                    item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, easing: "ease-out", fill: "backwards" });
+                    item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, easing: EASE_ARRIVE, fill: "backwards" });
                 }
                 return;
             }

@@ -24,6 +24,8 @@ export function ProjectScope({ project }: { project: Project }) {
     const included = project.description?.trim() ?? "";
     const excluded = project.out_of_scope?.trim() ?? "";
     const empty = !included && !excluded;
+    // A finished project's scope is a record: say what was (not) written, not what to write next
+    const finished = project.status === "completed";
 
     return (
         <section aria-labelledby="scope-title" className={cn(panelClass, "pb-5 @2xl/page:pb-6")}>
@@ -39,16 +41,25 @@ export function ProjectScope({ project }: { project: Project }) {
             {editing ? (
                 <ScopeForm project={project} onDone={() => setEditing(false)} />
             ) : empty ? (
+                finished ? (
+                    <p className="mt-2 max-w-prose text-body font-medium text-muted-foreground">
+                        No scope was written for this project.{" "}
+                        <button type="button" onClick={() => setEditing(true)} className="font-semibold text-primary underline-offset-4 hover:underline">
+                            Add it for the record
+                        </button>
+                    </p>
+                ) : (
                 <p className="mt-2 max-w-prose text-body font-medium text-muted-foreground">
                     Write down what the {project.billing_type === "hourly" ? "work" : "fee"} covers, and what it doesn&apos;t, so a new request can be checked against it.{" "}
                     <button type="button" onClick={() => setEditing(true)} className="font-semibold text-primary underline-offset-4 hover:underline">
                         Add the scope
                     </button>
                 </p>
+                )
             ) : (
                 <dl className="mt-3 grid gap-5 @2xl:grid-cols-2 @2xl:gap-8">
-                    <ScopeText label="Included" text={included} placeholder="Not written yet." />
-                    <ScopeText label="Not included" text={excluded} placeholder="Nothing ruled out yet." />
+                    <ScopeText label="Included" text={included} placeholder={finished ? "Not written." : "Not written yet."} />
+                    <ScopeText label="Not included" text={excluded} placeholder={finished ? "Nothing was ruled out." : "Nothing ruled out yet."} />
                 </dl>
             )}
         </section>

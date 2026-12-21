@@ -172,6 +172,60 @@
   }
 
   /*
+   * Moving between the sign-in screens by a link (app/auth/template.tsx): the form slides out one
+   * way as the next slides in from the other, 16px each. The page around it, slab included, holds
+   * still rather than cross-fading.
+   */
+  html[data-auth-glide]::view-transition-old(root),
+  html[data-auth-glide]::view-transition-new(root) {
+    animation: none;
+  }
+
+  html[data-auth-glide="forward"]::view-transition-old(auth-form) {
+    animation: auth-leave-left 160ms var(--ease-leave) both;
+  }
+
+  html[data-auth-glide="forward"]::view-transition-new(auth-form) {
+    animation: auth-arrive-right 320ms 80ms var(--ease-arrive) both;
+  }
+
+  html[data-auth-glide="back"]::view-transition-old(auth-form) {
+    animation: auth-leave-right 160ms var(--ease-leave) both;
+  }
+
+  html[data-auth-glide="back"]::view-transition-new(auth-form) {
+    animation: auth-arrive-left 320ms 80ms var(--ease-arrive) both;
+  }
+
+  @keyframes auth-leave-left {
+    to {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
+
+  @keyframes auth-leave-right {
+    to {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
+  @keyframes auth-arrive-right {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
+  @keyframes auth-arrive-left {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
+
+  /*
    * Client insights opening and closing. It unrolls from the statement's edge and rolls back up,
    * so it never fades at full height over the panels sliding past it.
    */
@@ -272,6 +326,25 @@
     .menu-surface[data-state="closed"],
     .menu-surface[data-state][data-closing] {
       animation-name: fadeOut;
+    }
+
+    [data-slot="sheet-content"][data-state="open"] {
+      animation-name: fadeIn !important;
+    }
+
+    [data-slot="sheet-content"][data-state="closed"] {
+      animation-name: fadeOut !important;
+    }
+
+    /* Dialogs on phones are sheets from the bottom edge: under reduced motion they fade instead */
+    @media (max-width: 767.98px) {
+      [data-slot="dialog-content"][data-state="open"] {
+        animation-name: fadeIn !important;
+      }
+
+      [data-slot="dialog-content"][data-state="closed"] {
+        animation-name: fadeOut !important;
+      }
     }
 
     ::view-transition-group(*),

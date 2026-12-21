@@ -1,5 +1,6 @@
 "use client";
 
+import { useFlip } from "@/hooks/use-flip";
 import { useRetained } from "@/hooks/use-retained";
 import { useState } from "react";
 import Link from "next/link";
@@ -66,6 +67,7 @@ export function NotesLog({ notes, subject, projects, locale, title = "Notes", ac
     const [runDelete, isDeleting] = useServerAction(deleteNote);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [all, setAll] = useState(false);
+    const listRef = useFlip<HTMLOListElement>();
     const today = todayISO();
     const shown = all ? notes : notes.slice(0, SHOWN);
 
@@ -91,13 +93,13 @@ export function NotesLog({ notes, subject, projects, locale, title = "Notes", ac
                     Calls, emails, meetings and what was agreed, each with its date. Logging contact keeps Last contact current.
                 </EmptyState>
             ) : (
-                <ol className="mt-1">
+                <ol ref={listRef} className="mt-1">
                     {shown.map((note) => {
                         const kind = NOTE_KIND[note.kind] ?? NOTE_KIND.note;
                         const Icon = kind.icon;
                         const project = note.project_id && projects ? projects.get(note.project_id) : null;
                         return (
-                            <li key={note.id} className="group/row grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start gap-x-3 border-t py-3.5 first:border-t-0">
+                            <li key={note.id} data-flip={note.id} className="group/row grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start gap-x-3 border-t py-3.5 first:border-t-0">
                                 <time dateTime={note.happened_on} className="pt-px text-body font-medium text-muted-foreground">{shortDate(note.happened_on, locale, today)}</time>
                                 <div className="min-w-0">
                                     <MetaLine className="text-meta font-semibold text-muted-foreground">

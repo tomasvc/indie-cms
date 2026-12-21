@@ -12,5 +12,4 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
 
 export const metadata: Metadata = {
     title: "Invoice",
-    description: "A printable invoice you can save as a PDF.",
 };

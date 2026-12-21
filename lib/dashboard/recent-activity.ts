@@ -1,5 +1,5 @@
 import type { DashboardCoreData } from "@/lib/queries/dashboard";
-import { isOverdue } from "@/lib/helpers/invoices";
+import { isOverdue, invoiceRef } from "@/lib/helpers/invoices";
 import { addDaysISO, formatMoney, todayISO } from "@/lib/money";
 
 // Active clients with no contact for this long show up as needing a follow-up
@@ -65,23 +65,23 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
                 items.push({
                     ...at,
                     kind: settled ? "paid" : "part-paid",
-                    text: settled ? `${client} paid INV-${code}` : `${client} paid ${amount} of INV-${code}`,
+                    text: settled ? `${client} paid ${invoiceRef(code)}` : `${client} paid ${amount} of ${invoiceRef(code)}`,
                     href: invoiceHref,
                 });
                 break;
             }
             case "invoice.sent":
                 // The app records the send; it doesn't deliver the email, so it says what was recorded
-                items.push({ ...at, kind: "sent", text: `Marked INV-${code} as sent to ${client}`, href: invoiceHref });
+                items.push({ ...at, kind: "sent", text: `Marked ${invoiceRef(code)} as sent to ${client}`, href: invoiceHref });
                 break;
             case "invoice.reminded":
-                items.push({ ...at, kind: "reminded", text: `Reminded ${client} about INV-${code}`, href: invoiceHref });
+                items.push({ ...at, kind: "reminded", text: `Reminded ${client} about ${invoiceRef(code)}`, href: invoiceHref });
                 break;
             case "invoice.voided":
-                items.push({ ...at, kind: "voided", text: `Voided INV-${code}`, href: invoiceHref });
+                items.push({ ...at, kind: "voided", text: `Voided ${invoiceRef(code)}`, href: invoiceHref });
                 break;
             case "invoice.revised":
-                items.push({ ...at, kind: "revised", text: `Revised INV-${code} for ${client}`, href: invoiceHref });
+                items.push({ ...at, kind: "revised", text: `Revised ${invoiceRef(code)} for ${client}`, href: invoiceHref });
                 break;
             case "task.completed":
                 items.push({ ...at, kind: "finished", text: `Finished “${str(data.title) ?? "a task"}”${project ? ` on ${project}` : ""}`, href: projectHref });
@@ -117,7 +117,7 @@ export function getRecentActivity(coreData: DashboardCoreData, limit = 15, today
         items.push({
             id: `invoice-overdue-${invoice.id}`,
             kind: "overdue",
-            text: `INV-${invoice.code} to ${clientName.get(invoice.client_id) ?? "a client"} became overdue`,
+            text: `${invoiceRef(invoice.code)} to ${clientName.get(invoice.client_id) ?? "a client"} became overdue`,
             timestamp: addDaysISO(invoice.due_date.slice(0, 10), 1),
             dateOnly: true,
             href: `/invoices/${invoice.id}`,

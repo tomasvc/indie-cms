@@ -4,28 +4,29 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { type NextRequest } from "next/server";
 
+/**
+ * Where every email link lands: sign-up, password reset, and a demo's new email. It takes either
+ * form Supabase can send, so it works whichever email template the project uses:
+ * - `token_hash` + `type`, from a template that links here directly
+ * - `code`, from the default template, after Supabase has checked the link (PKCE)
+ */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"));
 
-  if (token_hash && type) {
-    const supabase = await createClient();
+  const supabase = await createClient();
+  let ok = false;
 
-    const { error } = await supabase.auth.verifyOtp({
-      type,
-      token_hash,
-    });
-    if (!error) {
-      // redirect user to specified redirect URL or root of app
-      redirect(next);
-    } else {
-      // redirect the user to an error page with some instructions
-      redirect(`/auth/error?error=${error?.message}`);
-    }
+  if (token_hash && type) {
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash });
+    ok = !error;
+  } else if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    ok = !error;
   }
 
-  // redirect the user to an error page with some instructions
-  redirect(`/auth/error?error=No token hash or type`);
+  redirect(ok ? next : "/auth/error");
 }

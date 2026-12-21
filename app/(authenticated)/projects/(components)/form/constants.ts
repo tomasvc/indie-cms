@@ -51,18 +51,22 @@ export const PRIORITY_OPTIONS = [
 export const CURRENCIES = CURRENCY_CODES;
 
 /**
- * Muted hues at one depth, tuned to the sage paper. No red or orange: rust means late, so a
- * project can't wear it. Any other colour can still be typed as a hex value.
+ * Muted hues at one depth, tuned to the rose-grey paper. No red or orange: rust means late, so a
+ * project can't wear it. Custom picks any hue and intensity, or takes a pasted hex.
  */
 export const PROJECT_COLORS = [
-    { value: "#2f6b55", name: "Forest" },
-    { value: "#2b6e72", name: "Teal" },
-    { value: "#3e5f8a", name: "Harbour" },
-    { value: "#545a92", name: "Indigo" },
-    { value: "#6e4f86", name: "Plum" },
-    { value: "#5c6b2e", name: "Moss" },
-    { value: "#7a6a35", name: "Bronze" },
-    { value: "#4a5552", name: "Graphite" },
+    { value: "oklch(0.4811 0.0726 167)", name: "Forest" },
+    { value: "oklch(0.498 0.067 200.7)", name: "Teal" },
+    { value: "oklch(0.48 0.08 255.5)", name: "Harbour" },
+    { value: "oklch(0.488 0.09 278)", name: "Indigo" },
+    { value: "oklch(0.483 0.093 309)", name: "Plum" },
+    { value: "oklch(0.501 0.087 121)", name: "Moss" },
+    { value: "oklch(0.528 0.075 93)", name: "Bronze" },
+    { value: "oklch(0.439 0.015 177)", name: "Graphite" },
 ] as const;
 
-export const DEFAULT_PROJECT_COLOR = PROJECT_COLORS[0].value;
+/** Plum: the swatch closest to the mulberry accent */
+export const DEFAULT_PROJECT_COLOR = PROJECT_COLORS[4].value;
+
+/** For optional number fields: a cleared field means none (0), not "must be a number". */
+export const emptyAsZero = (value: unknown) => (value === "" || value === null || value === undefined ? 0 : Number(value));

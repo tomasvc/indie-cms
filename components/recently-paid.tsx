@@ -89,7 +89,7 @@ export function CollapsibleRow({ phase, flipKey, className, passThroughClass, ch
     return (
         <li
             data-flip={flipKey}
-            className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out motion-reduce:transition-none ${passThroughClass ?? ""}`}
+            className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-leave motion-reduce:transition-none ${passThroughClass ?? ""}`}
             style={{ gridTemplateRows: leaving ? "0fr" : "1fr", opacity: leaving ? 0 : 1 }}
             aria-hidden={leaving || undefined}
         >

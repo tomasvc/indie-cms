@@ -7,5 +7,4 @@ export default function ProjectsPage() {
 
 export const metadata: Metadata = {
     title: "Projects",
-    description: "View and manage your projects.",
 }

@@ -24,7 +24,7 @@ import { toast } from "@/components/ui/toast";
 import { headerActionClass, money } from "@/components/workroom";
 import { useServerAction } from "@/hooks/use-server-action";
 import { disableInvoiceSharing, enableInvoiceSharing, markInvoiceSent } from "@/lib/actions/invoices";
-import { amountReceived, invoiceBalance, invoiceTotal, isOverdue } from "@/lib/helpers/invoices";
+import { amountReceived, invoiceBalance, invoiceTotal, isOverdue, invoiceRef } from "@/lib/helpers/invoices";
 import { todayISO } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Invoice } from "@/types";
@@ -93,7 +93,7 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
         formData.set("id", invoice.id);
         const result = await runMarkSent({}, formData);
         if (result.error) setSentError(result.error);
-        else toast(`INV-${invoice.code} marked as sent`);
+        else toast(`${invoiceRef(invoice.code)} marked as sent`);
     }
 
     function stopSharing() {
@@ -104,7 +104,7 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
     }
 
     // Full width when the bar is narrow, its natural size once the bar has room for one row
-    const primaryClass = cn(headerActionClass, "w-full @3xl/bar:w-auto");
+    const primaryClass = cn(headerActionClass, "w-full @2xl/bar:w-auto");
     const primary = justPaid ? (
         <span className={cn(primaryClass, "animate-settle inline-flex items-center justify-center gap-1.5 bg-wr-soft text-primary")}>
             <CheckIcon className="animate-check size-4" strokeWidth={2.5} aria-hidden />
@@ -138,7 +138,7 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 {place !== "panel" && (primary || hasSecondaryOnMobile) && (
-                    <DropdownMenuItem onSelect={() => window.print()} className="@3xl/bar:hidden">
+                    <DropdownMenuItem onSelect={() => window.print()} className="@2xl/bar:hidden">
                         <PrinterIcon aria-hidden />
                         Save as PDF
                     </DropdownMenuItem>
@@ -185,7 +185,8 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
                         Void invoice
                     </DropdownMenuItem>
                 )}
-                {place === "panel" && !hasPayments && (
+                {/* Only a draft was never seen by the client, so only a draft can go for good; a sent one is voided and stays on record */}
+                {place === "panel" && invoice.status === "draft" && !hasPayments && (
                     <>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}>
@@ -199,12 +200,14 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
     );
 
     return (
-        // The bar lays itself out by its own width: one row when everything fits, else the state,
-        // the next step at full width, then the other actions sharing a row
+        // The bar lays itself out by its own width: one row from 42rem, the most the widest set of actions
+        // needs (an overdue invoice: Record payment, Chase, Edit, View & print, More) with the state beside
+        // them, so a laptop's panel keeps one row. Narrower, the state, the next step at full width, then
+        // the other actions sharing a row
         <div className="@container/bar flex flex-col gap-2 print:hidden">
-            <div className="grid grid-cols-2 items-center gap-2 @3xl/bar:flex">
+            <div className="grid grid-cols-2 items-center gap-2 @2xl/bar:flex">
                 {onBack && (
-                    <button type="button" className={cn(backLinkClass, "@5xl/page:hidden")} onClick={onBack}>
+                    <button type="button" className={cn(backLinkClass, "@split/page:hidden")} onClick={onBack}>
                         <ChevronLeftIcon aria-hidden />
                         Invoices
                     </button>
@@ -217,24 +220,24 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
                 )}
                 {/* The state gives way first: it wraps to a second line before any action does */}
                 <p className={cn(
-                    "text-title leading-snug font-bold text-balance @3xl/bar:min-w-0 @3xl/bar:flex-1 @3xl/bar:text-left",
+                    "text-title leading-snug font-bold text-balance @2xl/bar:min-w-0 @2xl/bar:flex-1 @2xl/bar:text-left",
                     hasBack ? "text-right" : "col-span-2",
-                    onBack && "@5xl/page:col-span-2 @5xl/page:text-left",
+                    onBack && "@split/page:col-span-2 @split/page:text-left",
                     STATE_TONE_CLASS[justPaid ? "ok" : state.tone],
                 )}>
                     {justPaid ? "Payment recorded" : state.text}
                 </p>
-                <p className="col-span-2 flex items-baseline justify-between gap-3 @3xl/bar:hidden @5xl/page:hidden">
+                <p className="col-span-2 flex items-baseline justify-between gap-3 @2xl/bar:hidden @split/page:hidden">
                     <span className="text-body font-semibold text-muted-foreground">{figure.label}</span>
                     <span className="text-heading leading-tight font-bold tabular-nums">{money(figure.amount, invoice.currency || "USD", locale)}</span>
                 </p>
                 {primary && (
-                    <div className="col-span-2 flex gap-2 *:flex-1 @3xl/bar:contents @3xl/bar:*:flex-none">
+                    <div className="col-span-2 flex gap-2 *:flex-1 @2xl/bar:contents @2xl/bar:*:flex-none">
                         {primary}
-                        {!hasSecondaryOnMobile && <span className="flex-none! @3xl/bar:hidden">{moreMenu}</span>}
+                        {!hasSecondaryOnMobile && <span className="flex-none! @2xl/bar:hidden">{moreMenu}</span>}
                     </div>
                 )}
-                <div className={cn("col-span-2 flex gap-2 *:flex-1 @3xl/bar:contents @3xl/bar:*:flex-none", primary && !hasSecondaryOnMobile && "hidden @3xl/bar:contents")}>
+                <div className={cn("col-span-2 flex gap-2 *:flex-1 @2xl/bar:contents @2xl/bar:*:flex-none", primary && !hasSecondaryOnMobile && "hidden @2xl/bar:contents")}>
                     {showChase && (
                         <Button type="button" variant="outline" className={headerActionClass} onClick={() => setDialog("chase")}>
                             <BellRingIcon aria-hidden />
@@ -254,7 +257,7 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
                         <Button
                             type="button"
                             variant={primary ? "outline" : "default"}
-                            className={cn(headerActionClass, (primary || hasSecondaryOnMobile) && "hidden @3xl/bar:inline-flex")}
+                            className={cn(headerActionClass, (primary || hasSecondaryOnMobile) && "hidden @2xl/bar:inline-flex")}
                             onClick={() => window.print()}
                             title="Print or save as PDF"
                         >
@@ -263,8 +266,8 @@ export function InvoiceActionBar({ invoice, state, justPaid, onPaid, onBack, pla
                                 "Print"
                             ) : (
                                 <>
-                                    <span className="@3xl/bar:hidden">Save as PDF</span>
-                                    <span className="hidden @3xl/bar:inline">Print or save as PDF</span>
+                                    <span className="@2xl/bar:hidden">Save as PDF</span>
+                                    <span className="hidden @2xl/bar:inline">Print or save as PDF</span>
                                 </>
                             )}
                         </Button>

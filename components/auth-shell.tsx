@@ -15,7 +15,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <header className="lg:hidden">
           <Link href="/" className="inline-flex items-center gap-3 rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <LogoMark />
-            <span className="text-lead font-bold tracking-[-0.01em]">Freelance OS</span>
+            <span className="text-lead font-bold tracking-[-0.01em]">Workroom</span>
           </Link>
         </header>
 
@@ -54,7 +54,7 @@ export function AuthHeading({
   className,
 }: {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   className?: string;
 }) {
   return (

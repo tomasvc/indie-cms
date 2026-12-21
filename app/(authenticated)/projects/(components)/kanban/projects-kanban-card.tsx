@@ -78,7 +78,8 @@ export function KanbanCard({ project, clientName, locale }: KanbanCardProps) {
       ref={setNodeRef}
       className={cn(
         kanbanCardClass,
-        "cursor-grab transition-shadow hover:ring-2 hover:ring-foreground/10 active:cursor-grabbing",
+        // Touch: the card gives under the finger while the hold to lift registers, and no system callout interrupts it
+        "cursor-grab touch-manipulation [-webkit-touch-callout:none] transition-[box-shadow,scale] duration-200 ease-arrive hover:ring-2 hover:ring-foreground/10 active:cursor-grabbing pointer-coarse:active:scale-[0.98] motion-reduce:transition-none",
         isDragging && "opacity-50"
       )}
       {...attributes}

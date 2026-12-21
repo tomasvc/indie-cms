@@ -26,6 +26,7 @@ import { todayISO } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Invoice, Milestone, Project, Task } from "@/types";
 import { MilestoneForm } from "./milestone-form";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 const STATE_TONE: Record<MilestoneState, "going" | "late" | "neutral" | "quiet"> = {
     overdue: "late",
@@ -108,8 +109,14 @@ export function ProjectMilestones({ project, milestones, tasks, invoices, locale
             {milestones.length === 0 && (project.status === "completed" || quietEmpty) ? (
                 // A finished (or not yet planned) project gets one quiet line, the way in still there
                 <p className="mt-2 mb-3 max-w-prose text-body font-medium text-muted-foreground">
-                    {project.status === "completed" ? "No milestones were set." : billsFee ? "No milestones yet. Each one can bill its part of the fee." : "No milestones yet."}{" "}
-                    <button type="button" onClick={() => setAdding(true)} className="font-semibold text-primary underline-offset-4 hover:underline">Add one</button>
+                    {/* Finished work isn't asking to be planned: the fact, no invitation. Reopening the project brings Add one back */}
+                    {project.status === "completed" ? "No milestones were set." : billsFee ? "No milestones yet. Each one can bill its part of the fee." : "No milestones yet."}
+                    {project.status !== "completed" && (
+                        <>
+                            {" "}
+                            <button type="button" onClick={() => setAdding(true)} className="font-semibold text-primary underline-offset-4 hover:underline">Add one</button>
+                        </>
+                    )}
                 </p>
             ) : milestones.length === 0 ? (
                 <EmptyState
@@ -162,15 +169,16 @@ export function ProjectMilestones({ project, milestones, tasks, invoices, locale
                                     <StatusLabel label={MILESTONE_STATE_LABEL[state]} tone={STATE_TONE[state]} className="mr-auto @xl:hidden" />
                                     {invoice ? (
                                         <Button asChild variant="ghost" className={actionClass}>
-                                            <Link href={`/invoices/${invoice.id}`}>INV-{invoice.code}</Link>
+                                            <Link href={`/invoices/${invoice.id}`}>{invoiceRef(invoice.code)}</Link>
                                         </Button>
                                     ) : canInvoice && state === "reached" ? (
                                         <Button asChild variant="ghost" className={actionClass}>
-                                            <Link href={invoiceHref}><FileUpIcon aria-hidden />Invoice</Link>
+                                            {/* The name starts with the visible label (WCAG 2.5.3), then says which milestone */}
+                                            <Link href={invoiceHref}><FileUpIcon aria-hidden />Invoice<span className="sr-only">for {milestone.title}</span></Link>
                                         </Button>
                                     ) : !milestone.reached_on ? (
                                         <Button variant="ghost" className={actionClass} onClick={() => markReached(milestone, true)}>
-                                            <CheckIcon aria-hidden />Mark reached
+                                            <CheckIcon aria-hidden />Mark reached<span className="sr-only">({milestone.title})</span>
                                         </Button>
                                     ) : null}
                                     <DropdownMenu>

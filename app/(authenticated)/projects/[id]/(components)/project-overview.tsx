@@ -2,18 +2,19 @@
 
 import { DialogExit } from "@/components/dialog-exit";
 import { useId, useState } from "react";
+import { addMonths, addWeeks, format, parseISO } from "date-fns";
 import { useFlip } from "@/hooks/use-flip";
 import Link from "next/link";
 import { ChevronDownIcon, ClockIcon, FileUpIcon, ListChecksIcon, MailIcon, PencilIcon, PhoneIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { clientName, CountBadge, FactRow, MetaLine, money, panelClass, SectionTitle, shortDate } from "@/components/workroom";
 import { useServerAction } from "@/hooks/use-server-action";
 import { updateProjectDueDate } from "@/lib/actions/projects";
 import { updateTaskStatus } from "@/lib/actions/tasks";
 import { expenseTally, feeMargin, rebilledByInvoice } from "@/lib/helpers/expenses";
-import { feeTally, invoiceFeeNet, isBilled } from "@/lib/helpers/invoices";
+import { feeTally, invoiceFeeNet, isBilled, invoiceRef } from "@/lib/helpers/invoices";
 import { readSchedule, type NextMilestonePace, type Verdict } from "@/lib/helpers/milestones";
 import { isTaskDone, isTaskOverdue } from "@/lib/helpers/tasks";
 import { unbilledAmount } from "@/lib/helpers/time-entries";
@@ -218,27 +219,7 @@ function Schedule({ projectId, start, due, completedOn, completed, today, timeUs
     date: (iso: string) => string;
 }) {
     const [explaining, setExplaining] = useState(false);
-    const [dueOpen, setDueOpen] = useState(false);
-    const [draftDue, setDraftDue] = useState(due ?? "");
-    const [dueError, setDueError] = useState<string | null>(null);
-    const [runUpdateDue, isSavingDue] = useServerAction(updateProjectDueDate);
     const explainId = useId();
-
-    function openDueDialog() {
-        setDraftDue(due ?? "");
-        setDueError(null);
-        setDueOpen(true);
-    }
-
-    async function saveDue(next: string | null) {
-        setDueError(null);
-        const result = await runUpdateDue(projectId, next);
-        if (result.error) {
-            setDueError(result.error);
-            return;
-        }
-        setDueOpen(false);
-    }
     const late = !completed && !!due && today > due;
     // A finished project's time is all gone by definition, and its work at 100% is said by "Completed"
     const showTime = timeUsed !== null && !completed;
@@ -287,7 +268,20 @@ function Schedule({ projectId, start, due, completedOn, completed, today, timeUs
             {!start && !due ? (
                 <p className={cn("text-body font-medium text-muted-foreground", hourly ? "mt-4" : "mt-2")}>
                     Add a start and due date to see how the work keeps pace.{" "}
-                    <Link href={`/projects/${projectId}/edit`} className="font-semibold text-primary underline-offset-4 hover:underline">Add dates</Link>
+                    {/* The due date is the one that matters most, so it's set right here; both dates on the edit page */}
+                    {!completed && (
+                        <>
+                            <DueDatePopover projectId={projectId} due={null} today={today} date={date}>
+                                <button type="button" className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                                    Set a due date
+                                </button>
+                            </DueDatePopover>
+                            {" or "}
+                        </>
+                    )}
+                    <Link href={`/projects/${projectId}/edit`} className="font-semibold text-primary underline-offset-4 hover:underline">
+                        {completed ? "Add dates" : "add both dates"}
+                    </Link>
                 </p>
             ) : (
                 <>
@@ -297,7 +291,18 @@ function Schedule({ projectId, start, due, completedOn, completed, today, timeUs
                             label="Due"
                             value={due ? date(due) : "Not set"}
                             late={late}
-                            onEdit={!completed ? openDueDialog : undefined}
+                            renderValue={!completed ? (value) => (
+                                <DueDatePopover projectId={projectId} due={due} today={today} date={date}>
+                                    <button
+                                        type="button"
+                                        aria-label={`Change due date (${value})`}
+                                        className="group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-sm:-my-2.5 max-sm:min-h-11 pointer-coarse:-my-2.5 pointer-coarse:min-h-11"
+                                    >
+                                        <span>{value}</span>
+                                        <PencilIcon className="size-3.5 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100" aria-hidden />
+                                    </button>
+                                </DueDatePopover>
+                            ) : undefined}
                         />
                         {third && <ScheduleFact label={third.label} value={third.value} late={"late" in third && third.late} />}
                     </dl>
@@ -371,40 +376,6 @@ function Schedule({ projectId, start, due, completedOn, completed, today, timeUs
             </div>
             )}
             </div>
-            <Dialog open={dueOpen} onOpenChange={setDueOpen}>
-                <DialogContent className="sm:max-w-xs">
-                    <DialogHeader>
-                        <DialogTitle>Change due date</DialogTitle>
-                    </DialogHeader>
-                    <form
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            saveDue(draftDue || null);
-                        }}
-                        className="grid gap-4"
-                    >
-                        <Input
-                            type="date"
-                            value={draftDue}
-                            onChange={(event) => setDraftDue(event.target.value)}
-                            aria-label="Due date"
-                            className="h-11"
-                        />
-                        {dueError && <p className="text-meta text-destructive" role="alert">{dueError}</p>}
-                        <DialogFooter className="gap-2 sm:justify-between">
-                            {due && (
-                                <Button type="button" variant="ghost" disabled={isSavingDue} onClick={() => saveDue(null)}>
-                                    Clear
-                                </Button>
-                            )}
-                            <div className="ml-auto flex gap-2">
-                                <Button type="button" variant="outline" onClick={() => setDueOpen(false)}>Cancel</Button>
-                                <Button type="submit" disabled={isSavingDue} pending={isSavingDue}>Save</Button>
-                            </div>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
         </section>
     );
 }
@@ -435,24 +406,118 @@ function NextMilestone({ next, today, date }: { next: NextMilestonePace; today: 
     );
 }
 
-function ScheduleFact({ label, value, late, accent, onEdit }: { label: string; value: string; late?: boolean; accent?: boolean; onEdit?: () => void }) {
+
+const DUE_SHIFTS = [
+    { label: "1 week", shift: (d: Date) => addWeeks(d, 1) },
+    { label: "2 weeks", shift: (d: Date) => addWeeks(d, 2) },
+    { label: "1 month", shift: (d: Date) => addMonths(d, 1) },
+];
+
+/**
+ * Changes the project's due date in place, without a dialog for one value. An exact date goes in the
+ * field and is saved with Save. The shifts are the common case, a deadline moving out, and save at
+ * once: counted from the due date while it's ahead, from today once it has passed or isn't set
+ * (a week past an overdue date is rarely what's meant).
+ */
+function DueDatePopover({ projectId, due, today, date, children }: {
+    projectId: string;
+    due: string | null;
+    today: string;
+    date: (iso: string) => string;
+    /** The trigger. */
+    children: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(false);
+    const [draft, setDraft] = useState(due ?? "");
+    const [error, setError] = useState<string | null>(null);
+    const [runUpdateDue, isSaving] = useServerAction(updateProjectDueDate);
+    const fieldId = useId();
+    const fromDue = !!due && due >= today;
+    const base = parseISO(fromDue ? due! : today);
+    const shifts = DUE_SHIFTS.map(({ label, shift }) => ({ label, to: format(shift(base), "yyyy-MM-dd") }));
+
+    function handleOpenChange(next: boolean) {
+        if (next) {
+            setDraft(due ?? "");
+            setError(null);
+        }
+        setOpen(next);
+    }
+
+    async function save(next: string | null) {
+        setError(null);
+        const result = await runUpdateDue(projectId, next);
+        if (result.error) {
+            setError(result.error);
+            return;
+        }
+        setOpen(false);
+    }
+
+    return (
+        <Popover open={open} onOpenChange={handleOpenChange}>
+            <PopoverTrigger asChild>{children}</PopoverTrigger>
+            <PopoverContent
+                align="start"
+                tabIndex={-1}
+                className="w-[min(18rem,calc(100vw-1rem))] p-4"
+                onOpenAutoFocus={(event) => {
+                    // On touch screens focusing the date field opens the system date picker straight over the
+                    // popover; focus the popover instead, so the shifts show and the field opens when tapped
+                    if (!window.matchMedia("(pointer: coarse)").matches) return;
+                    event.preventDefault();
+                    (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+                }}
+            >
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (draft && draft !== due) save(draft);
+                    }}
+                    className="grid gap-3"
+                >
+                    <label htmlFor={fieldId} className="text-meta font-semibold text-muted-foreground">
+                        Due date
+                    </label>
+                    <Input id={fieldId} type="date" value={draft} onChange={(event) => setDraft(event.target.value)} className="h-11" />
+                    <div role="group" aria-label={fromDue ? "Push the due date back" : "Set the due date from today"} className="grid grid-cols-3 gap-1.5">
+                        <span className="col-span-3 text-meta font-semibold text-muted-foreground">{fromDue ? "Push back" : "Due in"}</span>
+                        {shifts.map(({ label, to }) => (
+                            <Button
+                                key={label}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isSaving}
+                                onClick={() => save(to)}
+                                aria-label={`${fromDue ? `Push back ${label}` : `Due in ${label}`}, to ${date(to)}`}
+                                title={date(to)}
+                                className="tabular-nums pointer-coarse:h-11"
+                            >
+                                {fromDue ? `+${label}` : label}
+                            </Button>
+                        ))}
+                    </div>
+                    {error && <p className="text-meta text-destructive" role="alert">{error}</p>}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                        {due ? (
+                            <Button type="button" variant="ghost" disabled={isSaving} onClick={() => save(null)}>
+                                Clear
+                            </Button>
+                        ) : <span />}
+                        <Button type="submit" disabled={isSaving || !draft || draft === due} pending={isSaving}>Save</Button>
+                    </div>
+                </form>
+            </PopoverContent>
+        </Popover>
+    );
+}
+function ScheduleFact({ label, value, late, accent, renderValue }: { label: string; value: string; late?: boolean; accent?: boolean; renderValue?: (value: string) => React.ReactNode }) {
     return (
         <div className="min-w-0">
             <dt className="text-meta font-medium text-muted-foreground">{label}</dt>
             <dd className={cn("mt-0.5 text-title font-bold whitespace-nowrap tabular-nums", late && "text-wr-late", accent && "text-primary")}>
-                {onEdit ? (
-                    <button
-                        type="button"
-                        onClick={onEdit}
-                        aria-label={`Change ${label.toLowerCase()} date (${value})`}
-                        className="group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                        <span>{value}</span>
-                        <PencilIcon className="size-3.5 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100" aria-hidden />
-                    </button>
-                ) : (
-                    value
-                )}
+                {renderValue ? renderValue(value) : value}
             </dd>
         </div>
     );
@@ -578,7 +643,7 @@ function TimePanel({ project, entries, invoices, date, barInSchedule }: {
                             <MetaLine className="min-w-0">
                                 <span className="truncate">{entry.description || "Time entry"}</span>
                                 {entry.invoice_id && codeById.has(entry.invoice_id)
-                                    ? <span className="hidden shrink-0 font-medium whitespace-nowrap text-muted-foreground @md:inline">On INV-{codeById.get(entry.invoice_id)}</span>
+                                    ? <span className="hidden shrink-0 font-medium whitespace-nowrap text-muted-foreground @md:inline">On {invoiceRef(codeById.get(entry.invoice_id))}</span>
                                     : entry.billable === false && project.billing_type === "hourly" ? <span className="shrink-0 font-medium whitespace-nowrap text-muted-foreground">Not billable</span> : null}
                             </MetaLine>
                             <span className="tabular-nums">{hours(Number(entry.hours))}</span>
@@ -685,7 +750,7 @@ function MoneyAndClient({ quietAction, project, client, invoices, timeEntries, e
                 {(() => {
                     const completedProject = project.status === "completed";
                     const action = draft
-                        ? { href: `/invoices/${draft.id}`, label: `Open draft INV-${draft.code}` }
+                        ? { href: `/invoices/${draft.id}`, label: `Open draft ${invoiceRef(draft.code)}` }
                         : !isHourly && fee > 0 && tally.undrafted > 0
                             ? completedProject
                                 ? { href: `/invoices/new?project=${project.id}&final=1`, label: "Create the final invoice" }

@@ -185,18 +185,20 @@ export async function deleteInvoice(_prev: ActionState, formData: FormData): Pro
     if (!parsed.success) return NOT_FOUND;
 
     const { supabase, user } = await requireUser();
-    // Payments are the record of money received, so an invoice that has them is kept
+    // Only a draft can be deleted. Once an invoice is sent the client has seen it, so it stays on
+    // record (void it instead), and payments are the record of money received
     const { data, error } = await supabase
         .from("invoices")
         .delete()
         .eq("id", parsed.data.id)
         .eq("user_id", user.id)
+        .eq("status", "draft")
         .eq("amount_paid", 0)
         .select("id");
 
     // Time billed on this invoice goes back to "unbilled" (time_entries.invoice_id is ON DELETE SET NULL)
     if (error) return databaseError(error, "Couldn't delete this invoice. Please try again.");
-    if (!data?.length) return { error: "Money has been received on this invoice, so it's kept on record. Remove its payments first." };
+    if (!data?.length) return { error: "Only a draft can be deleted. A sent invoice stays on record: void it instead." };
 
     return { ok: true };
 }

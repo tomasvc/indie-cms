@@ -57,7 +57,7 @@ export function MoneyStrip({ invoices, paidIds, locale, currency, today, classNa
     const segments = [
         { key: "late", value: total(overdueTotals), className: "bg-wr-late" },
         { key: "due", value: total(notDueTotals), className: "bg-primary" },
-        { key: "draft", value: total(draftTotals), className: "bg-[#b7cbc3] dark:bg-[#4a645b]" },
+        { key: "draft", value: total(draftTotals), className: "bg-[var(--wr-draft)]" },
     ].filter((segment) => segment.value > 0);
     const showBar = openCurrencies.size === 1 && segments.length > 0;
     const count = (n: number) => `${n} ${n === 1 ? "invoice" : "invoices"}`;
@@ -110,7 +110,7 @@ export function MoneyStrip({ invoices, paidIds, locale, currency, today, classNa
                             {segments.map((segment) => (
                                 <i
                                     key={segment.key}
-                                    className={cn("min-w-1.5 rounded-mark transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", segment.className)}
+                                    className={cn("min-w-1.5 rounded-mark transition-[flex-grow] duration-500 ease-arrive motion-reduce:transition-none", segment.className)}
                                     style={{ flexGrow: segment.value, flexBasis: 0 }}
                                 />
                             ))}
@@ -119,7 +119,7 @@ export function MoneyStrip({ invoices, paidIds, locale, currency, today, classNa
                     <ul id={breakdownId} className={cn(breakdownOpen ? "grid animate-enter" : "hidden", "grid-cols-1 divide-y @2xl/strip:flex @2xl/strip:flex-wrap @2xl/strip:divide-y-0 @2xl/strip:gap-x-9 @2xl/strip:gap-y-4")}>
                         <Legend swatch={showBar ? (overdue.length ? "bg-wr-late" : "bg-border") : undefined} label="Overdue" figures={overdue.length ? figures(overdueTotals) : []} empty="Nothing" note={overdue.length ? count(overdue.length) : undefined} />
                         {notDue.length > 0 && <Legend swatch={showBar ? "bg-primary" : undefined} label="Not due yet" figures={figures(notDueTotals)} note={count(notDue.length)} />}
-                        {drafts.length > 0 && <Legend swatch={showBar ? "bg-[#b7cbc3] dark:bg-[#4a645b]" : undefined} label="In drafts" figures={figures(draftTotals)} note={`${count(drafts.length)}, not sent`} />}
+                        {drafts.length > 0 && <Legend swatch={showBar ? "bg-[var(--wr-draft)]" : undefined} label="In drafts" figures={figures(draftTotals)} note={`${count(drafts.length)}, not sent`} />}
                         <Legend
                             className="@2xl/strip:ml-auto @2xl/strip:border-l @2xl/strip:pl-9"
                             swatch={showBar ? "bg-wr-mint" : undefined}

@@ -34,7 +34,7 @@ function Digit({ digit }: { digit: number }) {
     return (
         <span className={cn("inline-block overflow-hidden", ROW)}>
             <span
-                className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="flex flex-col transition-transform duration-500 ease-arrive motion-reduce:transition-none"
                 style={{ transform: `translateY(${-digit * 10}%)` }}
             >
                 {DIGITS.map((d) => <span key={d} className={cn("shrink-0", ROW)}>{d}</span>)}

@@ -27,6 +27,7 @@ import { NO_TASK_VALUE } from "@/lib/schemas/time-entry";
 import { useFormAction } from "@/hooks/use-form-action";
 import { money, shortDate } from "@/components/workroom";
 import { todayISO } from "@/lib/money";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 export function TimeEntryForm({
     projectId,
@@ -104,7 +105,7 @@ export function TimeEntryForm({
                         <p className="text-meta font-medium text-muted-foreground">
                             Billed on{" "}
                             <Link href={`/invoices/${entry.invoice_id}`} className="font-semibold text-foreground underline underline-offset-4">
-                                {invoiceCode ? `INV-${invoiceCode}` : "an invoice"}
+                                {invoiceCode ? `${invoiceRef(invoiceCode)}` : "an invoice"}
                             </Link>
                             , so these stay as the client was billed. To change them, void that invoice (or delete it, if it&apos;s still a draft), which returns the time to unbilled.
                         </p>

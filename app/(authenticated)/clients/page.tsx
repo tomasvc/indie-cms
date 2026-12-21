@@ -7,5 +7,4 @@ export default function ClientsPage() {
 
 export const metadata: Metadata = {
     title: "Clients",
-    description: "View and manage your clients.",
 }

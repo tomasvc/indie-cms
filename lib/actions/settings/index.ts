@@ -52,7 +52,7 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/auth/login");
     if (user.is_anonymous) {
-        return { error: "Demo workspaces don't have a password. Create an account to keep your work." };
+        return { error: "Demo workspaces don't have a password. Keep the workspace from the demo section to add one." };
     }
 
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });

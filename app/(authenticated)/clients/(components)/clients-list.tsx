@@ -48,7 +48,7 @@ export function ClientsList({ clients, totals, currency, locale }: ClientsListPr
                         <li key={client.id} className="border-t first:border-t-0">
                             <Link
                                 href={`/clients/${client.id}`}
-                                className="group -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @2xl:grid-cols-[minmax(0,1fr)_7.5rem_8.5rem_8.5rem]"
+                                className="group -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 active:bg-muted/60 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @2xl:grid-cols-[minmax(0,1fr)_7.5rem_8.5rem_8.5rem]"
                             >
                                 <span className="col-span-2 min-w-0 @2xl:col-span-1">
                                     <span className="flex items-center gap-2">

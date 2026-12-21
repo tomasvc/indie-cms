@@ -64,7 +64,7 @@ export function UpcomingDeadlines({ data, locale, className }: { data: Dashboard
                                 >
                                     <span className="grid h-11 place-items-center rounded-control border bg-card text-body font-bold tabular-nums">{when}</span>
                                     <span className="min-w-0">
-                                        <span className="block truncate text-title leading-snug font-bold">{item.title}</span>
+                                        <span dir="auto" className="block truncate text-left text-title leading-snug font-bold">{item.title}</span>
                                         <MetaLine className="text-meta font-medium text-muted-foreground">
                                             {milestone && (
                                                 <span className="shrink-0 font-semibold text-foreground">
@@ -72,7 +72,7 @@ export function UpcomingDeadlines({ data, locale, className }: { data: Dashboard
                                                     <FlagTriangleRightIcon className="mr-1 inline-block size-3.5 align-[calc(0.5cap-7px)] text-primary" aria-hidden />Milestone
                                                 </span>
                                             )}
-                                            <span className="truncate">{project}</span>
+                                            <span className="truncate"><bdi>{project}</bdi></span>
                                         </MetaLine>
                                     </span>
                                 </Link>

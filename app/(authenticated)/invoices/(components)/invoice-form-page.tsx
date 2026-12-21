@@ -33,6 +33,7 @@ import {
 import { Client, Profile, Project } from "@/types";
 import { createInvoice, updateInvoice } from "@/lib/actions/invoices";
 import type { InvoiceWithLineItems } from "@/lib/queries/invoices";
+import { useFlip } from "@/hooks/use-flip";
 import { useServerAction } from "@/hooks/use-server-action";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import {
@@ -46,7 +47,7 @@ import {
 import { PlusIcon, XIcon, CheckIcon } from "lucide-react";
 import { formatMoney } from "@/lib/helpers/format";
 import { addDaysISO, currencySymbol, todayISO } from "@/lib/money";
-import { invoiceTaxDefaults, paymentTermsDays, type InvoiceTaxDefaults } from "@/lib/helpers/invoices";
+import { invoiceTaxDefaults, paymentTermsDays, type InvoiceTaxDefaults, invoiceRef } from "@/lib/helpers/invoices";
 import { clientName, shortDate } from "@/components/workroom";
 import { cn } from "@/lib/utils";
 import { clientLabel, sortClients } from "@/lib/helpers/clients";
@@ -171,6 +172,7 @@ export function InvoiceFormPage({
     const billedHours = (defaults.timeLineItems ?? []).reduce((sum, item) => sum + item.quantity, 0);
     const { register, control, formState: { errors, isDirty } } = form;
     const { fields, append, remove } = useFieldArray({ control, name: "lineItems" });
+    const lineListRef = useFlip<HTMLDivElement>();
 
     const [currency, clientId, lineItems, discountValue, discountType, taxRate] = useWatch({
         control,
@@ -235,10 +237,10 @@ export function InvoiceFormPage({
     const sentOn = invoice?.sent_at ? shortDate(invoice.sent_at.slice(0, 10), from?.language || "en", todayISO()) : null;
 
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 animate-fadein">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
             <UnsavedChangesGuard when={isDirty && !isPending} message="This invoice has changes that haven't been saved." />
             <PageHeader
-                title={isEdit ? `Edit INV-${invoice.code}` : "New invoice"}
+                title={isEdit ? `Edit ${invoiceRef(invoice.code)}` : "New invoice"}
                 description={
                     isRevision ? (
                         <span className="flex flex-wrap items-center gap-2">
@@ -478,11 +480,11 @@ export function InvoiceFormPage({
                         <span />
                     </div>
 
-                    <div className="flex flex-col">
+                    <div ref={lineListRef} className="flex flex-col">
                         {fields.map((item, index) => {
                             const itemErrors = errors.lineItems?.[index];
                             return (
-                                <div key={item.id} className="flex flex-col gap-1 border-b py-3">
+                                <div key={item.id} data-flip={item.id} className="flex flex-col gap-1 border-b py-3">
                                     {/* Phones: the item, then qty · unit · rate, then the amount */}
                                     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.3fr)] items-center gap-2 @3xl/doc:grid-cols-[minmax(0,1fr)_5rem_6.5rem_8rem_7rem_2.25rem]">
                                         <Input
@@ -690,7 +692,7 @@ export function InvoiceFormPage({
                 <AlertDialog open={open} onOpenChange={(next) => !next && !isPending && setPendingRevision(null)}>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Revise INV-{invoice.code}?</AlertDialogTitle>
+                            <AlertDialogTitle>Revise {invoiceRef(invoice.code)}?</AlertDialogTitle>
                             <AlertDialogDescription>
                                 {clientName(client, "Your client")} already has this invoice. It will show as revised today
                                 {invoice.share_token ? ", and its share link opens the new version" : ""}. Let them know what changed.

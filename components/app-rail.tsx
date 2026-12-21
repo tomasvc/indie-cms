@@ -36,7 +36,7 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
             <div className={cn(fontClassName, "flex h-full flex-col gap-6 px-4 pt-5 pb-6")}>
                 <Link href="/dashboard" onClick={close} className={cn("flex items-center gap-3 self-start rounded-control pr-2", focusRing)}>
                     <LogoMark />
-                    <span className="text-lead font-bold tracking-[-0.01em] text-sidebar-accent-foreground">Freelance OS</span>
+                    <span className="text-lead font-bold tracking-[-0.01em] text-sidebar-accent-foreground">Workroom</span>
                 </Link>
                 <nav aria-label="Primary">
                     <ul className="flex flex-col gap-1">
@@ -73,7 +73,7 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
             <nav aria-label="Primary" className="flex w-full flex-col items-center">
                 <Link href="/dashboard" className={cn("mb-[18px] rounded-control", focusRing)}>
                     <LogoMark />
-                    <span className="sr-only">Freelance OS dashboard</span>
+                    <span className="sr-only">Workroom dashboard</span>
                 </Link>
                 <RailNav pathname={pathname} />
             </nav>
@@ -174,7 +174,7 @@ export function PhoneBar({ fontClassName }: { fontClassName: string }) {
                 <Menu aria-hidden />
             </button>
             <Link href="/dashboard" className="flex min-h-11 items-center rounded-md px-1 text-lead font-bold tracking-[-0.01em] outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Freelance OS
+                Workroom
             </Link>
             <div className="ml-auto flex items-center">
                 <NavUser side="bottom" />

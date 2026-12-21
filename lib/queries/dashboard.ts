@@ -29,7 +29,7 @@ const ACTIVITY_KINDS = [
 async function fetchProjects() {
     const { data, error } = await createClient()
         .from("projects")
-        .select("id, title, color, status, priority, progress, value, currency, due_date, completed_date, written_off, client_id, billing_type, hourly_rate, created_at, updated_at, tasks(count)")
+        .select("id, title, color, status, priority, progress, value, currency, start_date, due_date, completed_date, written_off, client_id, billing_type, hourly_rate, created_at, updated_at, tasks(count)")
         .order("due_date", { ascending: true });
 
     if (error) throw error;
@@ -59,7 +59,7 @@ async function fetchClients() {
 async function fetchTasks() {
     const { data, error } = await createClient()
         .from("tasks")
-        .select("id, project_id, title, description, status, priority, due_date, completed_date, is_overdue, created_at")
+        .select("id, project_id, milestone_id, title, description, status, priority, estimated_hours, due_date, completed_date, is_overdue, created_at")
         .order("created_at", { ascending: true });
 
     if (error) throw error;
@@ -121,7 +121,18 @@ async function fetchEvents(): Promise<AppEvent[]> {
     return (data ?? []) as AppEvent[];
 }
 
+/** Dev only: the stress fixture named by `?data=` (DashboardFixtureToggle), or null for the real data. */
+async function devFixture() {
+    if (process.env.NODE_ENV !== "development" || typeof window === "undefined") return null;
+    const name = new URLSearchParams(window.location.search).get("data");
+    const fixtures = await import("@/lib/mock/dashboard-fixtures");
+    return (fixtures.DASHBOARD_FIXTURES as readonly string[]).includes(name ?? "") ? { fixtures, name: name as (typeof fixtures.DASHBOARD_FIXTURES)[number] } : null;
+}
+
 async function getDashboardCoreData(): Promise<DashboardCoreData> {
+    const fixture = await devFixture();
+    if (fixture) return fixture.fixtures.getDashboardFixture(fixture.name);
+
     if (process.env.NEXT_PUBLIC_USE_MOCK_DASHBOARD === "true") {
         return (await import("@/lib/mock")).getMockDashboardCoreData("mock-user");
     }
@@ -150,6 +161,8 @@ export const dashboardQuery = queryOptions({
 export const dashboardVisitQuery = queryOptions({
     queryKey: ["dashboard-visit"],
     queryFn: async () => {
+        const fixture = await devFixture();
+        if (fixture) return fixture.fixtures.getDashboardFixtureVisit(fixture.name);
         if (process.env.NEXT_PUBLIC_USE_MOCK_DASHBOARD === "true") return null;
         const { data } = await createClient().rpc("record_dashboard_visit");
         return (data as string | null) ?? null;

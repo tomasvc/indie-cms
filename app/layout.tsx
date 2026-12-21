@@ -13,8 +13,10 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Freelance OS",
-  description: "Projects, time and invoices for independent contractors, with what you're owed always in view.",
+  title: { default: "Workroom", template: "%s | Workroom" },
+  description: "Projects, hours and invoices for freelancers, in one app.",
+  // The image is app/opengraph-image.png (scripts/thumbnail/render.mjs); X falls back to it, shown large
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

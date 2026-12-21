@@ -48,7 +48,7 @@ export function InvoicePayments({ invoice, locale }: { invoice: Invoice; locale:
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="shrink-0 text-muted-foreground hover:text-destructive"
+                                className="shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:h-11"
                                 onClick={() => setRemoving(payment)}
                                 aria-label={`Remove the ${amount} payment from ${date}`}
                             >

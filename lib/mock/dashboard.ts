@@ -149,7 +149,8 @@ export function getMockDashboardCoreData(userId: string): DashboardCoreData {
 
 
   return {
-    projects,
+    // The dashboard reads these for the schedule verdict; the mock has no dates or estimates to give them
+    projects: projects.map((project) => ({ ...project, start_date: null })),
     invoices,
     clients,
     unbilledTime: [],
@@ -157,6 +158,6 @@ export function getMockDashboardCoreData(userId: string): DashboardCoreData {
     events: [],
     milestones: [],
     unbilledExpenses: [],
-    tasks,
+    tasks: tasks.map((task) => ({ ...task, milestone_id: null, estimated_hours: null })),
   };
 }

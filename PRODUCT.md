@@ -8,7 +8,7 @@ web
 
 ## Users
 
-**Primary audience today: evaluators of the work.** Freelance OS is a portfolio / showcase piece. The people who actually open it are prospective employers and clients judging the author's product, design, and engineering craft. Most of them arrive through the one-click demo login, spend a few minutes clicking around a seeded workspace, and never create an account.
+**Primary audience today: evaluators of the work.** Workroom is a portfolio / showcase piece. The people who actually open it are prospective employers and clients judging the author's product, design, and engineering craft. Most of them arrive through the one-click demo login, spend a few minutes clicking around a seeded workspace, and never create an account.
 
 **Modeled user (the persona the product is designed for):** an independent contractor (designer, developer, consultant) juggling several clients and projects at once. Their recurring jobs: see what needs attention, track project progress against time and budget, keep client records, and send and chase invoices.
 
@@ -22,7 +22,7 @@ Success right now: a reviewer who logs into the demo understands what the produc
 
 ## Positioning
 
-**Project health and money, together.** Most freelancer tools keep time tracking, project tracking, and billing in separate places. Freelance OS ties progress, time burn, and financials together per project, through financial health, margins, unbilled work, and revenue signals, so a freelancer can tell at a glance whether a project is going well, not only whether it is on schedule.
+**Project health and money, together.** Most freelancer tools keep time tracking, project tracking, and billing in separate places. Workroom ties progress, time burn, and financials together per project, through financial health, margins, unbilled work, and revenue signals, so a freelancer can tell at a glance whether a project is going well, not only whether it is on schedule.
 
 ## Operating Context
 
@@ -36,13 +36,13 @@ Success right now: a reviewer who logs into the demo understands what the produc
 - **Rules the product keeps:** invoices are created as drafts and change state only through explicit actions (send, remind, record payment, move back to draft, void); money received is a list of payments, so an invoice can be part paid; billed time and expenses can't change while their invoice stands; rebillable expenses and tax are never counted as fee; progress is the estimated work done (each task weighs its estimate) and a project without tasks shows no progress; a client's last contact follows from what actually happened (notes that record contact, invoices sent or reminded, payments), never typed in; email is composed for the user's own mail app, never sent by the product.
 - **Multi-currency and locale are required.** Clients are billed in different currencies and locales. Money always goes through the currency-aware formatters (`lib/helpers/format.ts`). Never hard-code a currency symbol, number format, or date format.
 - **Mobile matters.** Every authenticated surface must be fully usable at phone width, not just shrunk down.
-- Stack (existing): Next.js App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, RLS), Recharts, Framer Motion.
-- Terminology: the product is **Freelance OS**. `indie-cms` is only the repo name and never appears in the UI.
+- Stack (existing): Next.js App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, RLS), GSAP.
+- Terminology: the product is **Workroom**. `indie-cms` is only the repo name and never appears in the UI.
 
 ## Brand Commitments
 
-- Name: **Freelance OS**.
-- The current green-teal palette and Outfit / Fraunces / JetBrains Mono type are the incumbent implementation (documented in `.cursor/rules/design-system.mdc`). When asked during init, the user chose **not** to make them binding commitments, so they can change in a deliberate redesign.
+- Name: **Workroom** (renamed from Freelance OS in December 2026, because "___ OS" names had become generic). The design language shares the name.
+- The Damson palette (muted plum and mulberry with a chartreuse highlight, the default since December 2026; the earlier green-teal palette is still selectable as Forest) and Manrope type are the incumbent implementation (documented in `DESIGN.md`). When asked during init, the user chose **not** to make them binding commitments, so they can change in a deliberate redesign.
 
 ## Evidence on Hand
 

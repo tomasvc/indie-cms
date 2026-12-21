@@ -6,6 +6,7 @@ import { databaseError, validationError, type ActionState } from "@/lib/forms/ac
 import { id, toNullable } from "@/lib/schemas/common";
 import { milestoneCreateSchema, milestoneReachedSchema, milestoneUpdateSchema } from "@/lib/schemas/milestone";
 import { todayISO } from "@/lib/money";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 export async function createMilestone(_prev: ActionState, formData: FormData): Promise<ActionState> {
     const parsed = milestoneCreateSchema.safeParse(Object.fromEntries(formData));
@@ -69,7 +70,7 @@ export async function deleteMilestone(formData: FormData): Promise<ActionState> 
         .eq("milestone_id", parsed.data.id)
         .neq("status", "void")
         .maybeSingle();
-    if (invoice) return { error: `INV-${invoice.code} bills this milestone. Void that invoice to remove the milestone.` };
+    if (invoice) return { error: `${invoiceRef(invoice.code)} bills this milestone. Void that invoice to remove the milestone.` };
 
     const { error } = await supabase.from("milestones").delete().eq("id", parsed.data.id).eq("project_id", parsed.data.project_id);
     if (error) return databaseError(error, "Couldn't remove this milestone. Please try again.");

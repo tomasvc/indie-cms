@@ -20,13 +20,13 @@ type StatementProps = {
 
 /**
  * The money statement: what clients owe leads, the next 30 days is a part of that balance
- * (not extra income), then this month's payments and agreed fees still to invoice.
+ * (not extra income), then this month's payments and the fees, time and expenses still to invoice.
  */
 export function Statement({ data, profile, insightsOpen, onToggleInsights, insightsId, className }: StatementProps) {
     const locale = profile.language || "en";
     const currency = profile.currency || "USD";
     const riskCount = getClientRevenueBreakdown(data.clients, data.invoices as unknown as Invoice[]).warnings.length;
-    const stats = getTopStatsData(data.projects, data.invoices, todayISO(), rebilledByInvoice(data.rebilledExpenses));
+    const stats = getTopStatsData(data.projects, data.invoices, todayISO(), rebilledByInvoice(data.rebilledExpenses), { time: data.unbilledTime, expenses: data.unbilledExpenses });
 
     const owed = moneyEntries(stats.outstanding, currency);
     const hasOwed = stats.invoicesSent > 0;
@@ -34,7 +34,9 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
     const owedCurrencies = owed.length > 3
         ? `${owed.length} currencies`
         : new Intl.ListFormat("en", { type: "conjunction" }).format(owed.map(([code]) => code));
-    const lines = (totals: MoneyByCurrency) => moneyEntries(totals, currency).map(([code, amount]) => ({ code, text: formatMoney(amount, code, locale, { whole: true }) }));
+    const lines = (totals: MoneyByCurrency) => glanceLines(totals, currency, locale);
+    // Only an account that has sent an invoice can have had them all paid
+    const everSent = data.invoices.some((invoice) => invoice.status !== "draft");
 
     const revenueChange = Object.values(stats.previousMonthEarnings).some((amount) => amount > 0)
         ? comparableChange(stats.monthlyEarnings, stats.previousMonthEarnings)
@@ -47,7 +49,9 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
         ? <>Includes {moneyTotals(stats.forecast30d, locale, currency)} due in the next 30 days</>
         : hasOwed
             ? <>Nothing more falls due in the next 30 days</>
-            : <>Every sent invoice has been paid</>;
+            : everSent
+                ? <>Every sent invoice has been paid</>
+                : <>No invoices sent yet</>;
 
     return (
         <section
@@ -58,7 +62,7 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
                 className
             )}
         >
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 [grid-template-areas:'label_meta'_'amount_note'] @4xl/page:[grid-template-areas:'label_meta'_'amount_amount'_'note_note']">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 [grid-template-areas:'label_meta'_'amount_amount'_'note_note'] @md/page:[grid-template-areas:'label_meta'_'amount_note'] @4xl/page:[grid-template-areas:'label_meta'_'amount_amount'_'note_note']">
                 <h2 id="owed-title" className="text-title font-semibold text-wr-frost [grid-area:label]">Owed to you</h2>
                 <p className="justify-self-end text-right text-meta font-medium text-wr-frost tabular-nums [grid-area:meta] @2xl/page:text-body">
                     {hasOwed
@@ -74,7 +78,7 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
                         moreClassName="mt-1.5 text-wr-frost hover:text-wr-on-statement focus-visible:ring-wr-mint"
                     />
                 </div>
-                <p className="mt-1 max-w-[16rem] justify-self-end self-center text-right text-body leading-snug font-semibold text-balance [grid-area:note] @4xl/page:relative @4xl/page:mt-0 @4xl/page:max-w-none @4xl/page:justify-self-start @4xl/page:pl-[22px] @4xl/page:text-left @4xl/page:text-title @4xl/page:font-medium">
+                <p className="mt-2 justify-self-start text-left text-body @md/page:mt-1 @md/page:max-w-[16rem] @md/page:justify-self-end @md/page:self-center @md/page:text-right leading-snug font-semibold text-balance [grid-area:note] @4xl/page:relative @4xl/page:mt-0 @4xl/page:max-w-none @4xl/page:justify-self-start @4xl/page:pl-[22px] @4xl/page:text-left @4xl/page:text-title @4xl/page:font-medium">
                     {/* The hook ties the note to the figure above: it is part of that balance, not added to it */}
                     <span className="absolute top-0 left-1 hidden h-[18px] w-2 rounded-bl-chip border-b-[1.5px] border-l-[1.5px] border-wr-frost @4xl/page:block" aria-hidden />
                     {dueSoon}
@@ -83,7 +87,7 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
 
             <dl className="mt-4 mb-4 grid grid-cols-2 gap-4 border-t border-wr-seam pt-4 @4xl/page:mt-[18px]">
                 <Metric
-                    label="Paid this month"
+                    label="Received this month"
                     totals={stats.monthlyEarnings}
                     locale={locale}
                     currency={currency}
@@ -96,7 +100,7 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
                     totals={stats.unbilled}
                     locale={locale}
                     currency={currency}
-                    note={<span className="font-medium text-wr-frost">Agreed fees not billed</span>}
+                    note={<span className="font-medium text-wr-frost">Fees, time and expenses not billed</span>}
                 />
             </dl>
 
@@ -136,7 +140,7 @@ function Metric({ label, totals, locale, currency, note }: {
             <dt className="text-meta font-semibold text-wr-frost @2xl/page:text-body">{label}</dt>
             <dd className="mt-1 tabular-nums @4xl/page:mt-1.5">
                 <MoneyStack
-                    lines={moneyEntries(totals, currency).map(([code, amount]) => ({ code, text: formatMoney(amount, code, locale, { whole: true }) }))}
+                    lines={glanceLines(totals, currency, locale)}
                     rolling
                     firstClassName="text-heading leading-tight font-semibold tracking-[-0.02em] @4xl/page:text-page"
                     restClassName="text-title font-semibold text-wr-frost"
@@ -146,4 +150,15 @@ function Metric({ label, totals, locale, currency, note }: {
             <dd className="mt-1 hidden text-meta font-semibold @4xl/page:block">{note}</dd>
         </div>
     );
+}
+
+/**
+ * Statement figures are read at a glance, so they drop the pennies, unless that would change what is
+ * read: an amount under 1 but not 0 ("£0" with 30p left to invoice), or one that rounds up ("£5,000" for £4,999.99).
+ */
+function glanceLines(totals: MoneyByCurrency, currency: string, locale: string) {
+    return moneyEntries(totals, currency).map(([code, amount]) => ({
+        code,
+        text: formatMoney(amount, code, locale, { whole: amount === 0 || (Math.abs(amount) >= 1 && Math.round(amount) === Math.trunc(amount)) }),
+    }));
 }

@@ -9,14 +9,16 @@ import { FieldError } from "@/components/ui/field";
 import { errorsFor, toFieldErrors, type FieldErrors } from "@/lib/forms/action-state";
 import { updatePasswordSchema } from "@/lib/schemas/auth";
 import { AuthHeading } from "@/components/auth-shell";
+import { authErrorMessage } from "@/lib/auth/auth-error-message";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function UpdatePasswordForm({
   className,
+  isNewAccount = false,
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: React.ComponentPropsWithoutRef<"div"> & { isNewAccount?: boolean }) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function UpdatePasswordForm({
       if (error) throw error;
       router.push("/dashboard");
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(authErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
@@ -49,8 +51,8 @@ export function UpdatePasswordForm({
   return (
     <div className={cn("flex flex-col gap-8", className)} {...props}>
       <AuthHeading
-        title="Set a new password"
-        description="At least 8 characters."
+        title={isNewAccount ? "Choose a password" : "Set a new password"}
+        description={isNewAccount ? "Your email is confirmed. Choose a password to sign in with, at least 8 characters." : "At least 8 characters."}
       />
 
       <form onSubmit={handleUpdatePassword} noValidate className="flex flex-col gap-5">
@@ -66,7 +68,7 @@ export function UpdatePasswordForm({
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="New password"
+              autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -97,7 +99,7 @@ export function UpdatePasswordForm({
           disabled={isLoading}
           
         >
-          {isLoading ? "Saving…" : "Save new password"}
+          {isLoading ? "Saving…" : isNewAccount ? "Save password" : "Save new password"}
         </Button>
       </form>
     </div>

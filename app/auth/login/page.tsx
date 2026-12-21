@@ -38,6 +38,5 @@ export default function Page({
 }
 
 export const metadata: Metadata = {
-  title: "Login",
-  description: "Login to your account",
+  title: "Sign in",
 };

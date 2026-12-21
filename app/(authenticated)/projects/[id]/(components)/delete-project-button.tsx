@@ -59,7 +59,9 @@ export function DeleteProjectButton({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 {editHref && (
-                    <DropdownMenuItem asChild className="@xl/page:hidden">
+                    // The menu portals outside the page container, so @xl/page never matches in it: 38rem of viewport
+                    // is where the page reaches 36rem (16px padding a side) and the header's own Edit appears
+                    <DropdownMenuItem asChild className="min-[38rem]:hidden">
                         <Link href={editHref}>
                             <PencilIcon aria-hidden />
                             Edit project
@@ -74,7 +76,7 @@ export function DeleteProjectButton({
                 )}
                 {!(isArchived && !canDelete) && (
                     <>
-                        {(complete || editHref) && <DropdownMenuSeparator className={cn(!complete && "@xl/page:hidden")} />}
+                        {(complete || editHref) && <DropdownMenuSeparator className={cn(!complete && "min-[38rem]:hidden")} />}
                         <DropdownMenuItem variant={mode === "delete" ? "destructive" : "default"} onSelect={() => setOpen(true)}>
                             <Icon aria-hidden />
                             {label} project

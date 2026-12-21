@@ -3,6 +3,7 @@ import { FieldGroup, Field, FieldLabel, FieldTitle, FieldError } from "@/compone
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import type { ProjectFormValues } from "./types"
+import { emptyAsZero } from "./constants"
 
 const finite = (n: number) => (Number.isFinite(n) ? n : 0);
 
@@ -25,7 +26,7 @@ export const FormTime = ({ loggedHours = 0 }: { loggedHours?: number }) => {
                                 inputMode="decimal"
                                 min={0}
                                 step="any"
-                                {...register("estimatedHours", { valueAsNumber: true })}
+                                {...register("estimatedHours", { setValueAs: emptyAsZero })}
                                 aria-invalid={!!errors.estimatedHours}
                                 className="pr-9 tabular-nums"
                             />

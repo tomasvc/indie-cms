@@ -58,9 +58,9 @@ function Art({ art }: { art: EmptyArt }) {
         case "projects":
             return (
                 <div className="relative h-[88px] w-[168px]">
-                    <span className={back}><Mark color="#6e4f86" /><Lines widths={["w-14", "w-9"]} /></span>
-                    <span className={cn(card, "top-5 left-9 h-11 w-[128px] rotate-3")}><Mark color="#3e5f8a" /><Lines /></span>
-                    <span className={front}><Mark color="#2f6b55" /><Lines widths={["w-20", "w-12"]} /><FolderPlusIcon className="ml-auto size-4 text-primary" /></span>
+                    <span className={back}><Mark color="oklch(0.4811 0.0726 167)" /><Lines widths={["w-14", "w-9"]} /></span>
+                    <span className={cn(card, "top-5 left-9 h-11 w-[128px] rotate-3")}><Mark color="oklch(0.48 0.08 255.5)" /><Lines /></span>
+                    <span className={front}><Mark color="oklch(0.483 0.093 309)" /><Lines widths={["w-20", "w-12"]} /><FolderPlusIcon className="ml-auto size-4 text-primary" /></span>
                 </div>
             );
         case "clients":

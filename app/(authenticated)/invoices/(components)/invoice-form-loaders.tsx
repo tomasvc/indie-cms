@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { NotFoundState } from "@/components/not-found-state";
 import { InvoiceFormFallback } from "./invoice-form-fallback";
-import { amountReceived, feeTally, invoiceTaxDefaults, paymentTermsDays } from "@/lib/helpers/invoices";
+import { amountReceived, feeTally, invoiceTaxDefaults, paymentTermsDays, invoiceRef } from "@/lib/helpers/invoices";
 import { feeInvoiceLine, milestoneInvoice, type FeePart } from "@/lib/helpers/milestones";
 import { projectMilestonesQuery } from "@/lib/queries/milestones";
 import { isUnbilled, timeEntriesToLineItems } from "@/lib/helpers/time-entries";
@@ -76,10 +76,10 @@ export function NewInvoicePage({ searchParams }: { searchParams: NewInvoiceSearc
         return (
             <NotFoundState
                 eyebrow="Already billed"
-                title={<>“{milestone.title}” is on <span className="whitespace-nowrap">INV-{billedOn.code}</span></>}
+                title={<>“{milestone.title}” is on <span className="whitespace-nowrap">{invoiceRef(billedOn.code)}</span></>}
                 reason="Each milestone is billed once. Open that invoice, or void it if the milestone needs billing again."
                 href={`/invoices/${billedOn.id}`}
-                linkLabel={`Go to INV-${billedOn.code}`}
+                linkLabel={`Go to ${invoiceRef(billedOn.code)}`}
             />
         );
     }
@@ -154,7 +154,7 @@ export function EditInvoicePage({ params }: { params: Promise<{ id: string }> })
         return (
             <NotFoundState
                 eyebrow={invoice.status === "paid" ? "Paid" : "Part paid"}
-                title={<><span className="whitespace-nowrap">INV-{invoice.code}</span> has a payment</>}
+                title={<><span className="whitespace-nowrap">{invoiceRef(invoice.code)}</span> has a payment</>}
                 reason="Money has been received against it, so it stays as the client paid it. To change it, remove its payments first."
                 href={`/invoices/${invoice.id}`}
                 linkLabel="Back to the invoice"
@@ -165,7 +165,7 @@ export function EditInvoicePage({ params }: { params: Promise<{ id: string }> })
         return (
             <NotFoundState
                 eyebrow="Void"
-                title={<><span className="whitespace-nowrap">INV-{invoice.code}</span> is void</>}
+                title={<><span className="whitespace-nowrap">{invoiceRef(invoice.code)}</span> is void</>}
                 reason="A voided invoice stays on record as it was. Create a new invoice instead."
                 href={`/invoices/${invoice.id}`}
                 linkLabel="Back to the invoice"

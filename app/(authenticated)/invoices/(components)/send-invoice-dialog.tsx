@@ -14,7 +14,7 @@ import { clientName, shortDate } from "@/components/workroom";
 import { useFormAction } from "@/hooks/use-form-action";
 import { useServerAction } from "@/hooks/use-server-action";
 import { enableInvoiceSharing, markInvoiceSent, recordInvoiceReminder } from "@/lib/actions/invoices";
-import { amountReceived, invoiceBalance } from "@/lib/helpers/invoices";
+import { amountReceived, invoiceBalance, invoiceRef } from "@/lib/helpers/invoices";
 import { composeInvoiceEmail, mailtoHref, type InvoiceEmailMode } from "@/lib/helpers/invoice-email";
 import { todayISO } from "@/lib/money";
 import { profileQuery } from "@/lib/queries/account";
@@ -89,7 +89,7 @@ export function SendInvoiceDialog({ invoice, mode, locale = "en", open = true, o
     const record = useFormAction(mode === "send" ? markInvoiceSent : recordInvoiceReminder, {
         onSuccess: () => {
             onOpenChange(false);
-            toast(mode === "send" ? `INV-${invoice.code} marked as sent` : "Reminder recorded", {
+            toast(mode === "send" ? `${invoiceRef(invoice.code)} marked as sent` : "Reminder recorded", {
                 description: mode === "send" ? "Its due date now counts." : `Last contact with ${clientName(client, "the client")} is today.`,
             });
         },
@@ -117,7 +117,7 @@ export function SendInvoiceDialog({ invoice, mode, locale = "en", open = true, o
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>{verb} INV-{invoice.code}</DialogTitle>
+                    <DialogTitle>{verb} {invoiceRef(invoice.code)}</DialogTitle>
                     <DialogDescription>
                         {mode === "send"
                             ? "A message to go with the invoice, written from its details. Change anything before it goes."

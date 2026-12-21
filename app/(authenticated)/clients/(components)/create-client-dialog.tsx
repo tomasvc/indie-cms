@@ -41,7 +41,7 @@ function CreateClientForm({ onCreated }: { onCreated: () => void }) {
             <FieldGroup className="my-4">
                 <Field data-invalid={!!errors("name")}>
                     <FieldLabel htmlFor="name">Contact name</FieldLabel>
-                    <Input id="name" name="name" placeholder="The person you work with, e.g. Maya Chen" required aria-invalid={!!errors("name")} />
+                    <Input id="name" name="name" placeholder="The person you work with, e.g. Becky Lindgren" required aria-invalid={!!errors("name")} />
                     <FieldError errors={errors("name")} />
                 </Field>
                 <Field data-invalid={!!errors("company")}>

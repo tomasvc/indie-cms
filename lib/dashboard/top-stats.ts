@@ -1,5 +1,6 @@
 import type { Invoice, Payment } from "@/types";
 import { getFinancialSummary } from "@/lib/dashboard/financials";
+import { expensesToRebill, timeToInvoice } from "@/lib/helpers/attention";
 import { invoiceBalance, invoiceFeeNet, isBilled, isOutstanding, type PassThrough } from "@/lib/helpers/invoices";
 import { addDaysISO, currencyOf, isOnOrBetween, sumByCurrency, todayISO, type MoneyByCurrency } from "@/lib/money";
 
@@ -58,9 +59,22 @@ export function feeLeftByProject(projects: DashboardProject[], invoices: Dashboa
     return left;
 }
 
-function getUnbilled(projects: DashboardProject[], invoices: DashboardInvoice[], passThrough: PassThrough): MoneyByCurrency {
+/** Work done but not yet invoiced, waiting for its invoice. Needs attention lists the same items one by one. */
+export type WaitingToBill = {
+    time?: Parameters<typeof timeToInvoice>[0];
+    expenses?: Parameters<typeof expensesToRebill>[0];
+};
+
+/**
+ * Everything left to invoice, per currency: agreed fees not yet invoiced, billable time on hourly
+ * projects, and expenses to rebill. These are the same items Needs attention lists, so the two agree.
+ */
+function getUnbilled(projects: DashboardProject[], invoices: DashboardInvoice[], passThrough: PassThrough, waiting: WaitingToBill): MoneyByCurrency {
     const totals: MoneyByCurrency = {};
-    for (const { left, currency } of feeLeftByProject(projects, invoices, passThrough).values()) totals[currency] = (totals[currency] ?? 0) + left;
+    const add = (amount: number, currency: string) => (totals[currency] = Math.round(((totals[currency] ?? 0) + amount) * 100) / 100);
+    for (const { left, currency } of feeLeftByProject(projects, invoices, passThrough).values()) add(left, currency);
+    for (const [, { amount, currency }] of timeToInvoice(waiting.time ?? [], projects)) add(amount, currency);
+    for (const [, { amount, currency }] of expensesToRebill(waiting.expenses ?? [], projects)) add(amount, currency);
     return totals;
 }
 
@@ -68,7 +82,8 @@ export function getTopStatsData(
     projects: DashboardProject[],
     invoices: DashboardInvoice[],
     today = todayISO(),
-    passThrough: PassThrough = {}
+    passThrough: PassThrough = {},
+    waiting: WaitingToBill = {}
 ): TopStatsData {
     const summary = getFinancialSummary(invoices as Invoice[], today);
     const horizon = addDaysISO(today, 30);
@@ -79,7 +94,7 @@ export function getTopStatsData(
     return {
         monthlyEarnings: summary.monthlyEarnings,
         previousMonthEarnings: summary.previousMonthEarnings,
-        unbilled: getUnbilled(projects, invoices, passThrough),
+        unbilled: getUnbilled(projects, invoices, passThrough, waiting),
         forecast30d: sumByCurrency(forecastInvoices, invoiceBalance, currencyOf),
         forecastCount: forecastInvoices.length,
         outstanding: summary.outstanding,

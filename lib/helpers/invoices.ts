@@ -23,6 +23,16 @@ const finite = (value: unknown) => {
     return Number.isFinite(n) ? n : 0;
 };
 
+/**
+ * An invoice's reference as people read it: "INV-1042". Codes may already carry the prefix (the form
+ * allows "INV-0042"), so it is added only when missing; without a code it is "an invoice".
+ */
+export function invoiceRef(code: string | null | undefined) {
+    const trimmed = code?.trim();
+    if (!trimmed) return "an invoice";
+    return /^inv-/i.test(trimmed) ? trimmed : `INV-${trimmed}`;
+}
+
 /** Sent and paid invoices count as billed; drafts and voided invoices don't. */
 export function isBilled(invoice: Pick<Invoice, "status">) {
     return invoice.status === "sent" || invoice.status === "paid";

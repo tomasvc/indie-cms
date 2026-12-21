@@ -33,6 +33,13 @@ const hasReceived = (invoice: Invoice) => invoice.status !== "void" && amountRec
 const sumPayments = (payments: Array<{ amount: number; invoice: Invoice }>) =>
     sumByCurrency(payments, (payment) => payment.amount, (payment) => currencyOf(payment.invoice));
 
+/**
+ * A client as the rest of the app names it: the company first, the contact only without one (as
+ * `clientName` in components/workroom). Insights naming "Greg Kowalczyk" beside rows saying "Fieldnote"
+ * read as two clients.
+ */
+const displayName = (client: { name: string; company?: string | null }) => client.company?.trim() || client.name;
+
 export function getFinancialSummary(invoices: Array<Invoice> | null, today = todayISO()): FinancialSummary {
     const list = invoices ?? [];
     const { start, end, previousStart, previousEnd } = monthRange(today);
@@ -80,7 +87,7 @@ export function getClientFinancialBreakdown(
     const totalOf = (totals: MoneyByCurrency) => Object.values(totals).reduce((sum, amount) => sum + amount, 0);
 
     return (clients ?? [])
-        .map((client) => ({ id: client.id, name: client.name, totals: thisMonthEarningsByClientId[client.id] ?? {} }))
+        .map((client) => ({ id: client.id, name: displayName(client), totals: thisMonthEarningsByClientId[client.id] ?? {} }))
         .filter((client) => totalOf(client.totals) > 0)
         .sort((a, b) => totalOf(b.totals) - totalOf(a.totals));
 }
@@ -138,7 +145,7 @@ export function getRepeatBusinessData(
 
     const clientIdToName: Record<string, string> = {};
     for (const c of clientList) {
-        clientIdToName[c.id] = c.name;
+        clientIdToName[c.id] = displayName(c);
     }
 
     const chartData: RepeatBusinessChartItem[] = [{ name: "Overall", value: overallPercent, isOverall: true }];
@@ -169,7 +176,7 @@ export function getRepeatBusinessData(
             const othersRevenue = others.reduce((acc, c) => acc + c.revenue, 0);
             chartData.push(
                 ...topRepeat.map((c) => ({
-                    name: c.name,
+                    name: displayName(c),
                     value: Math.round((c.revenue / repeatRevenue) * 100),
                     isOverall: false as const,
                 }))
@@ -204,7 +211,7 @@ export function getRepeatBusinessData(
 
     chartData.push(
         ...topRepeat.map((c) => ({
-            name: c.name,
+            name: displayName(c),
             value: Math.round((c.revenue / repeatRevenue) * 100),
             isOverall: false as const,
         }))
@@ -230,12 +237,16 @@ export type ClientRevenueSegment = {
     percent: number;
 };
 
+/**
+ * A share is only ever of one currency. `inCurrency` is set when other currencies exist beside it, so
+ * the sentence can say which ("68% of what you're owed in USD") instead of implying all of it.
+ */
 export type RevenueWarning =
-    | { type: "overdependence"; clientName: string; percent: number }
+    | { type: "overdependence"; clientName: string; percent: number; inCurrency?: string }
     | { type: "single_client"; clientName: string }
-    | { type: "top2_concentration"; client1: string; client2: string; percent: number }
+    | { type: "top2_concentration"; client1: string; client2: string; percent: number; inCurrency?: string }
     | { type: "dormant_top_client"; clientName: string; status: "lead" | "archived" }
-    | { type: "overdue_concentration"; clientName: string; percent: number; amount: number };
+    | { type: "overdue_concentration"; clientName: string; percent: number; amount: number; inCurrency?: string };
 
 export function getClientRevenueBreakdown(
     clients: Array<Client> | null,
@@ -253,6 +264,8 @@ export function getClientRevenueBreakdown(
     const paidTotals = sumByCurrency(paid, receivedOf, currencyOf);
     const currency = dominantCurrency(paidTotals);
     const otherCurrencies = exceptCurrency(paidTotals, currency);
+    // Revenue shares are of this currency only: name it when other currencies were paid too
+    const revenueIn = currency && Object.keys(otherCurrencies).length > 0 ? currency : undefined;
     const invList = currency ? paid.filter((invoice) => currencyOf(invoice) === currency) : [];
     const clientList = clients ?? [];
 
@@ -266,13 +279,13 @@ export function getClientRevenueBreakdown(
 
     const clientIdToName: Record<string, string> = {};
     for (const c of clientList) {
-        clientIdToName[c.id] = c.name;
+        clientIdToName[c.id] = displayName(c);
     }
 
     const clientsWithRevenue = (clientList ?? [])
         .map((c) => ({
             id: c.id,
-            name: c.name,
+            name: displayName(c),
             revenue: revenueByClientId[c.id] ?? 0,
         }))
         .filter((c) => c.revenue > 0)
@@ -282,11 +295,13 @@ export function getClientRevenueBreakdown(
     const pieData: ClientRevenueSegment[] = [];
 
     if (totalRevenue > 0) {
+    const shares = wholeShares(clientsWithRevenue.map((c) => c.revenue));
+    clientsWithRevenue.forEach((c, index) => pieData.push({ name: displayName(c), value: c.revenue, percent: shares[index] }));
     for (const c of clientsWithRevenue) {
         const percent = (c.revenue / totalRevenue) * 100;
-        pieData.push({ name: c.name, value: c.revenue, percent: Math.round(percent) });
-        if (percent > 50) {
-            warnings.push({ type: "overdependence", clientName: c.name, percent: Math.round(percent) });
+        // With one paying client, "makes up 100%" only repeats "is your only paying client"
+        if (percent > 50 && clientsWithRevenue.length > 1) {
+            warnings.push({ type: "overdependence", clientName: c.name, percent: Math.round(percent), inCurrency: revenueIn });
         }
     }
 
@@ -305,6 +320,7 @@ export function getClientRevenueBreakdown(
                 client1: clientsWithRevenue[0].name,
                 client2: clientsWithRevenue[1].name,
                 percent: Math.round(top2Pct),
+                inCurrency: revenueIn,
             });
         }
     }
@@ -315,7 +331,7 @@ export function getClientRevenueBreakdown(
         if (topClient && topClient.status !== "active") {
             warnings.push({
                 type: "dormant_top_client",
-                clientName: topClient.name,
+                clientName: displayName(topClient),
                 status: topClient.status as "lead" | "archived",
             });
         }
@@ -324,6 +340,8 @@ export function getClientRevenueBreakdown(
 
     // Outstanding concentration, in the same currency as the revenue chart.
     const outstandingCurrency = currency ?? dominantCurrency(sumByCurrency(all.filter(isOutstanding), owedOf, currencyOf));
+    // Owed in more than one currency: the share is of this one, and says so
+    const owedIn = outstandingCurrency && all.some((invoice) => isOutstanding(invoice) && currencyOf(invoice) !== outstandingCurrency) ? outstandingCurrency : undefined;
     const unpaidInvoices = outstandingCurrency
         ? all.filter((invoice) => isOutstanding(invoice) && currencyOf(invoice) === outstandingCurrency)
         : [];
@@ -335,7 +353,9 @@ export function getClientRevenueBreakdown(
             outstandingByClient[inv.client_id] = (outstandingByClient[inv.client_id] ?? 0) + owedOf(inv);
         }
         const [topClientId, topAmount] = Object.entries(outstandingByClient).sort((a, b) => b[1] - a[1])[0] ?? [];
-        if (topClientId) {
+        // The only paying client holding all that's owed says nothing "is your only paying client" doesn't
+        const onlyClient = clientsWithRevenue.length === 1 && clientsWithRevenue[0].id === topClientId;
+        if (topClientId && !onlyClient) {
             const pct = (topAmount / totalOutstanding) * 100;
             if (pct > 60) {
                 warnings.push({
@@ -343,6 +363,7 @@ export function getClientRevenueBreakdown(
                     clientName: clientIdToName[topClientId] ?? "Unknown",
                     percent: Math.round(pct),
                     amount: topAmount,
+                    inCurrency: owedIn,
                 });
             }
         }
@@ -356,4 +377,19 @@ export function getClientRevenueBreakdown(
         otherCurrencies,
         warnings,
     };
+}
+
+/**
+ * Whole percentages of the total that always add up to 100 (largest remainder): rounding each share
+ * on its own gives legends like 67 + 26 + 3 + 2 + 1 = 99.
+ */
+export function wholeShares(values: number[]): number[] {
+    const total = values.reduce((sum, value) => sum + value, 0);
+    if (total <= 0) return values.map(() => 0);
+    const exact = values.map((value) => (value / total) * 100);
+    const shares = exact.map(Math.floor);
+    const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
+    const missing = 100 - shares.reduce((sum, share) => sum + share, 0);
+    for (let i = 0; i < missing; i++) shares[order[i].index] += 1;
+    return shares;
 }

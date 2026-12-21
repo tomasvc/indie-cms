@@ -15,13 +15,13 @@ export function InvoicesPageFallback() {
                     {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-32" />)}
                 </div>
             </div>
-            <div className="grid items-start gap-4 @5xl/page:grid-cols-[minmax(19rem,23.75rem)_minmax(0,1fr)] @5xl/page:gap-6">
+            <div className="grid items-start gap-4 @split/page:grid-cols-[minmax(17rem,21.5rem)_minmax(0,1fr)] @split/page:gap-6 @5xl/page:grid-cols-[minmax(19rem,23.75rem)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-2">
-                    <div className="flex gap-1">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-20 rounded-control" />)}</div>
+                    <div className="flex gap-1">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11 flex-1 rounded-control" />)}</div>
                     <Skeleton className="h-11 w-full rounded-control" />
                     {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[74px] w-full rounded-card" />)}
                 </div>
-                <div className="hidden gap-3.5 @5xl/page:grid">
+                <div className="hidden gap-3.5 @split/page:grid">
                     <Skeleton className="h-11 w-full rounded-control" />
                     <InvoiceDocumentSkeleton />
                 </div>

@@ -10,6 +10,7 @@ import { handleUpdateProject } from "@/lib/actions/projects";
 import { useServerAction } from "@/hooks/use-server-action";
 import { projectsQuery } from "@/lib/queries/projects";
 import { tagsText } from "@/lib/helpers/projects";
+import { normalizeColour } from "@/lib/colour";
 import { clientsQuery } from "@/lib/queries/clients";
 import { projectTasksQuery } from "@/lib/queries/tasks";
 import { projectTimeEntriesQuery } from "@/lib/queries/time-entries";
@@ -38,7 +39,8 @@ function toFormValues(project: Project, businessCurrency: string): ProjectFormVa
         description: project.description ?? "",
         outOfScope: project.out_of_scope ?? "",
         category: project.category ?? "",
-        color: project.color || DEFAULT_PROJECT_COLOR,
+        // A colour saved before the switch to OKLCH shows as its matching swatch, not as Custom
+        color: normalizeColour(project.color ?? "") ?? DEFAULT_PROJECT_COLOR,
         tags: tagsText(project.tags),
         status: project.status ?? "active",
         priority: project.priority ?? "medium",

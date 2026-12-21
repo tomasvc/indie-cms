@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * Design system typography variants.
- * Freelance OS type scale. The sans is Manrope everywhere; Geist Mono appears only on the invoice
+ * Workroom type scale. The sans is Manrope everywhere; Geist Mono appears only on the invoice
  * document's reference number. Page and card titles read their size and
  * weight from tokens, so each world sets its own.
  * Body text is 14px; nothing a user needs to read is smaller than 12px.

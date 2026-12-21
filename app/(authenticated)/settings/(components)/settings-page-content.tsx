@@ -12,7 +12,7 @@ export function SettingsPageContent({ fallback }: { fallback: React.ReactNode })
     if (profile === undefined || user === undefined) return fallback;
 
     return (
-        <div className="flex max-w-4xl flex-col gap-6 animate-fadein">
+        <div className="flex max-w-4xl flex-col gap-6">
             <PageHeader title="Settings" />
             <SettingsForm profile={profile} isDemo={Boolean(user?.is_anonymous)} />
         </div>

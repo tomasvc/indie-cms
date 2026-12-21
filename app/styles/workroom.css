@@ -1,6 +1,6 @@
 /*
- * Workroom: the signed-in app's visual language (sage paper, white flat panels, deep green, lime
- * only on the open-action count). The authenticated layout carries the .workroom class; the
+ * Workroom: the signed-in app's visual language (rose-grey paper, white flat panels, a damson plum
+ * slab and rail, dusty mulberry for actions, chartreuse only on the open-action count). The authenticated layout carries the .workroom class; the
  * body:has() rule carries the same tokens to the body, so portaled dialogs, menus and toasts
  * match the page. Auth pages and the root keep the base tokens (tokens.css).
  */
@@ -8,22 +8,22 @@
 @layer base {
   :where(body:has(.workroom)),
   .workroom {
-    --wr-paper: #edf2ef;
-    --wr-panel: #ffffff;
-    --wr-ink: #162e2a;
-    --wr-sub: #506761;
-    --wr-rule: #d4e1da;
-    --wr-accent: #125f4b;
-    --wr-statement: #112e28;
-    --wr-on-statement: #ffffff;
-    --wr-frost: #c3d9d0;
-    --wr-mint: #97e5be;
-    --wr-seam: #36564d;
-    --wr-lime: #dcfa87;
-    --wr-late: #ad3b27;
-    --wr-warn: #ffece3;
-    --wr-soft: #e2f4ec;
-    --wr-tile: #f0f3f1;
+    --wr-paper: oklch(0.958 0.006 350);
+    --wr-panel: oklch(1 0 0);
+    --wr-ink: oklch(0.22 0.025 350);
+    --wr-sub: oklch(0.48 0.03 350);
+    --wr-rule: oklch(0.9 0.012 350);
+    --wr-accent: oklch(0.47 0.09 350);
+    --wr-statement: oklch(0.29 0.055 350);
+    --wr-on-statement: oklch(1 0 0);
+    --wr-frost: oklch(0.84 0.03 350);
+    --wr-mint: oklch(0.82 0.065 345);
+    --wr-seam: oklch(0.4 0.05 350);
+    --wr-lime: oklch(0.92 0.16 118);
+    --wr-late: oklch(0.52 0.16 31);
+    --wr-warn: oklch(0.956 0.02 40);
+    --wr-soft: oklch(0.95 0.02 350);
+    --wr-tile: oklch(0.95 0.006 350);
 
     --background: var(--wr-paper);
     --foreground: var(--wr-ink);
@@ -34,7 +34,7 @@
     --border: var(--wr-rule);
     --input: var(--wr-rule);
     --primary: var(--wr-accent);
-    --primary-foreground: #ffffff;
+    --primary-foreground: oklch(1 0 0);
     --popover: var(--wr-panel);
     --popover-foreground: var(--wr-ink);
     --secondary: var(--wr-tile);
@@ -69,22 +69,23 @@
 
   .dark :where(body:has(.workroom)),
   .dark .workroom {
-    --wr-paper: #13211d;
-    --wr-panel: #1a2c27;
-    --wr-ink: #e4eeea;
-    --wr-sub: #9bb2ab;
-    --wr-rule: #2b433a;
-    --wr-accent: #74d3a9;
-    /* The statement is lifted to a lighter forest than the panels, so it stays the one distinct surface */
-    --wr-statement: #1f4a3c;
-    --wr-on-statement: #e9f2ee;
-    --wr-frost: #a7c3b8;
-    --wr-seam: #3a6b58;
-    --wr-late: #f19580;
-    --wr-warn: #44241c;
-    --wr-soft: #1d3a30;
-    --wr-tile: #22362f;
-    --primary-foreground: #06231a;
+    --wr-paper: oklch(0.2 0.012 350);
+    --wr-panel: oklch(0.24 0.016 350);
+    --wr-ink: oklch(0.94 0.008 350);
+    --wr-sub: oklch(0.74 0.02 350);
+    --wr-rule: oklch(0.33 0.02 350);
+    /* Mauve, lighter and greyer than the salmon late tone, so the two never read as one */
+    --wr-accent: oklch(0.8 0.07 345);
+    /* The statement is lifted to a lighter plum than the panels, so it stays the one distinct surface */
+    --wr-statement: oklch(0.33 0.05 350);
+    --wr-on-statement: oklch(0.96 0.006 350);
+    --wr-frost: oklch(0.8 0.03 350);
+    --wr-seam: oklch(0.45 0.05 350);
+    --wr-late: oklch(0.76 0.116 33);
+    --wr-warn: oklch(0.3 0.05 30);
+    --wr-soft: oklch(0.31 0.04 350);
+    --wr-tile: oklch(0.28 0.014 350);
+    --primary-foreground: oklch(0.22 0.04 350);
   }
 
   :where(body:has(.workroom)),
@@ -94,10 +95,10 @@
     color: var(--foreground);
   }
 
-  /* Pale mint for the logo tile and avatars, plus the deep ink used on lime and mist */
+  /* Pale rose mist for the logo tile and avatars, plus the deep plum used on lime and mist */
   :root {
-    --wr-mist: #d8ebe1;
-    --wr-on-lime: #112e28;
+    --wr-mist: oklch(0.93 0.025 350);
+    --wr-on-lime: oklch(0.29 0.055 350);
   }
 
   /*
@@ -107,12 +108,12 @@
    * controls inside it (the theme switch) adapt without one-off classes.
    */
   [data-slot="sidebar"] {
-    --sidebar: #112e28;
-    --sidebar-foreground: #c3d9d0;
-    --sidebar-accent: #2d5246;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #36564d;
-    --sidebar-ring: #97e5be;
+    --sidebar: oklch(0.29 0.055 350);
+    --sidebar-foreground: oklch(0.84 0.03 350);
+    --sidebar-accent: oklch(0.38 0.055 350);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.4 0.05 350);
+    --sidebar-ring: oklch(0.82 0.065 345);
     --foreground: var(--sidebar-accent-foreground);
     --muted: var(--sidebar-accent);
     --ring: var(--sidebar-ring);
@@ -121,11 +122,11 @@
 
   /* Dark: the rail stays the deepest surface, edged with a seam like the statement */
   .dark [data-slot="sidebar"] {
-    --sidebar: #04140f;
-    --sidebar-foreground: #a7c3b8;
-    --sidebar-accent: #21433a;
-    --sidebar-accent-foreground: #e9f2ee;
-    --sidebar-border: #23423a;
+    --sidebar: oklch(0.17 0.02 350);
+    --sidebar-foreground: oklch(0.8 0.025 350);
+    --sidebar-accent: oklch(0.32 0.04 350);
+    --sidebar-accent-foreground: oklch(0.96 0.006 350);
+    --sidebar-border: oklch(0.32 0.03 350);
   }
 
   /* Printing: light colours on white paper, as for the rest of the app */
@@ -133,11 +134,11 @@
     :root body:has(.workroom),
     :root .workroom {
       color-scheme: light;
-      --background: #ffffff;
-      --foreground: #162e2a;
-      --card: #ffffff;
-      --muted-foreground: #506761;
-      --border: #d4e1da;
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.22 0.025 350);
+      --card: oklch(1 0 0);
+      --muted-foreground: oklch(0.48 0.03 350);
+      --border: oklch(0.9 0.012 350);
     }
   }
 
@@ -147,325 +148,435 @@
   }
 
   /* ============================================================================
-   * Alternative colour palettes (selectable from the account menu, persisted on
-   * <html data-palette="...">). Each preserves Workroom's tonal depth and roles.
+   * Alternative colour palettes, selectable under Settings → Appearance and persisted on
+   * <html data-palette="...">. Each keeps Workroom's roles (one dark statement surface, one accent
+   * family, rust for late, one bright highlight for the Lime Rule) but gives it its own material.
+   * Every text pairing the components use clears WCAG AA in light and dark.
    * ============================================================================ */
 
-  /* ── Drafting Room: warm paper, deep navy & marigold ── */
-  html[data-palette="drafting"] {
-    --wr-mist: #dce7f7;
-    --wr-on-lime: #121f36;
-    --auth-panel-bg: #121f36;
-    --auth-accent: #8ec5ff;
-    --auth-accent-solid: #2e4263;
+  /* Chart ramps derived from each palette's mint and seam, the default included */
+  :where(body:has(.workroom)),
+  .workroom {
+    --wr-donut-2: color-mix(in oklab, var(--wr-mint) 72%, var(--wr-seam));
+    --wr-donut-3: color-mix(in oklab, var(--wr-mint) 48%, var(--wr-seam));
+    --wr-donut-4: color-mix(in oklab, var(--wr-mint) 24%, var(--wr-seam));
+    --wr-donut-5: var(--wr-seam);
+    --wr-draft: color-mix(in oklab, var(--wr-frost) 85%, var(--wr-ink));
   }
 
-  html.dark[data-palette="drafting"] {
-    --auth-panel-bg: #080f1c;
-    --auth-accent: #7aa9f0;
-    --auth-accent-solid: #203252;
+  .dark :where(body:has(.workroom)),
+  .dark .workroom {
+    --wr-draft: color-mix(in oklab, var(--wr-frost) 35%, var(--wr-panel));
   }
 
-  html[data-palette="drafting"] :where(body:has(.workroom)),
-  html[data-palette="drafting"] .workroom {
-    --wr-paper: #f1f0ec;
-    --wr-panel: #ffffff;
-    --wr-ink: #161e2e;
-    --wr-sub: #525e73;
-    --wr-rule: #dcdbd5;
-    --wr-accent: #1d4d8f;
-    --wr-statement: #121f36;
-    --wr-on-statement: #ffffff;
-    --wr-frost: #bac8de;
-    --wr-mint: #8ec5ff;
-    --wr-seam: #2e4263;
-    --wr-lime: #ffd452;
-    --wr-late: #b5382a;
-    --wr-warn: #fdece9;
-    --wr-soft: #e5effc;
-    --wr-tile: #ecebe6;
-    --primary-foreground: #ffffff;
+  /* ── Forest: sage paper, deep green and lime ──
+   * The original Workroom palette, the default until December 2026. Every surface leans green, with mint on the slab. */
+  html[data-palette="forest"] {
+    --wr-mist: oklch(0.923 0.024 163);
+    --wr-on-lime: oklch(0.277 0.037 178);
+    --auth-panel-bg: oklch(0.277 0.037 178);
+    --auth-accent: oklch(0.861 0.095 161.8);
+    --auth-accent-solid: oklch(0.425 0.041 174.6);
   }
 
-  html.dark[data-palette="drafting"] :where(body:has(.workroom)),
-  html.dark[data-palette="drafting"] .workroom {
-    --wr-paper: #12161f;
-    --wr-panel: #1a202e;
-    --wr-ink: #e6eaf2;
-    --wr-sub: #99a6bd;
-    --wr-rule: #2a3347;
-    --wr-accent: #7aa9f0;
-    --wr-statement: #203252;
-    --wr-on-statement: #edf1f7;
-    --wr-frost: #9fb1cf;
-    --wr-seam: #364e78;
-    --wr-late: #f29085;
-    --wr-warn: #42201d;
-    --wr-soft: #1b2d47;
-    --wr-tile: #22293b;
-    --primary-foreground: #09182e;
+  html.dark[data-palette="forest"] {
+    --auth-panel-bg: oklch(0.174 0.026 172);
+    --auth-accent: oklch(0.792 0.097 162);
+    --auth-accent-solid: oklch(0.352 0.04 175);
   }
 
-  html[data-palette="drafting"] [data-slot="sidebar"] {
-    --sidebar: #121f36;
-    --sidebar-foreground: #bac8de;
-    --sidebar-accent: #24395c;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #2e4263;
-    --sidebar-ring: #8ec5ff;
+  html[data-palette="forest"] :where(body:has(.workroom)),
+  html[data-palette="forest"] .workroom {
+    --wr-paper: oklch(0.957 0.007 160);
+    --wr-panel: oklch(1 0 0);
+    --wr-ink: oklch(0.28 0.031 182);
+    --wr-sub: oklch(0.493 0.029 177);
+    --wr-rule: oklch(0.898 0.017 163);
+    --wr-accent: oklch(0.435 0.079 170.6);
+    --wr-statement: oklch(0.277 0.037 178);
+    --wr-on-statement: oklch(1 0 0);
+    --wr-frost: oklch(0.8663 0.0266 169);
+    --wr-mint: oklch(0.861 0.095 161.8);
+    --wr-seam: oklch(0.425 0.041 174.6);
+    --wr-lime: oklch(0.939 0.145 121.3);
+    --wr-late: oklch(0.513 0.153 32.3);
+    --wr-warn: oklch(0.956 0.024 47);
+    --wr-soft: oklch(0.952 0.022 167);
+    --wr-tile: oklch(0.961 0.004 157);
+    --primary-foreground: oklch(1 0 0);
+    /* Its own hand-tuned chart ramp and draft tone, kept from before the derived ramps */
+    --wr-donut-2: oklch(0.708 0.096 166.8);
+    --wr-donut-3: oklch(0.569 0.067 175);
+    --wr-donut-4: oklch(0.4508 0.0514 179);
+    --wr-donut-5: oklch(0.391 0.043 178);
+    --wr-draft: oklch(0.825 0.024 170);
   }
 
-  html.dark[data-palette="drafting"] [data-slot="sidebar"] {
-    --sidebar: #080f1c;
-    --sidebar-foreground: #9fb1cf;
-    --sidebar-accent: #213352;
-    --sidebar-accent-foreground: #edf1f7;
-    --sidebar-border: #203252;
+  html.dark[data-palette="forest"] :where(body:has(.workroom)),
+  html.dark[data-palette="forest"] .workroom {
+    --wr-paper: oklch(0.233 0.021 175);
+    --wr-panel: oklch(0.276 0.026 175);
+    --wr-ink: oklch(0.94 0.012 170);
+    --wr-sub: oklch(0.744 0.027 175);
+    --wr-rule: oklch(0.36 0.034 169);
+    --wr-accent: oklch(0.797 0.11 163.5);
+    --wr-statement: oklch(0.374 0.054 169.5);
+    --wr-on-statement: oklch(0.953 0.011 168);
+    --wr-frost: oklch(0.793 0.034 170);
+    --wr-seam: oklch(0.487 0.062 167);
+    --wr-late: oklch(0.76 0.116 33.6);
+    --wr-warn: oklch(0.301 0.051 35);
+    --wr-soft: oklch(0.322 0.04 169);
+    --wr-tile: oklch(0.313 0.029 170.5);
+    --primary-foreground: oklch(0.231 0.039 169);
+    --wr-draft: oklch(0.479 0.034 172);
   }
 
-  /* ── Atelier: warm stone, espresso & olive ── */
-  html[data-palette="atelier"] {
-    --wr-mist: #e5dfd4;
-    --wr-on-lime: #261e18;
-    --auth-panel-bg: #261e18;
-    --auth-accent: #c2de8a;
-    --auth-accent-solid: #4a3c32;
+  html[data-palette="forest"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.277 0.037 178);
+    --sidebar-foreground: oklch(0.8663 0.0266 169);
+    --sidebar-accent: oklch(0.407 0.048 171);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.425 0.041 174.6);
+    --sidebar-ring: oklch(0.861 0.095 161.8);
   }
 
-  html.dark[data-palette="atelier"] {
-    --auth-panel-bg: #120e0b;
-    --auth-accent: #a6c46c;
-    --auth-accent-solid: #332922;
+  html.dark[data-palette="forest"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.174 0.026 172);
+    --sidebar-foreground: oklch(0.793 0.034 170);
+    --sidebar-accent: oklch(0.354 0.043 175);
+    --sidebar-accent-foreground: oklch(0.953 0.011 168);
+    --sidebar-border: oklch(0.352 0.04 175);
   }
 
-  html[data-palette="atelier"] :where(body:has(.workroom)),
-  html[data-palette="atelier"] .workroom {
-    --wr-paper: #f2efe9;
-    --wr-panel: #ffffff;
-    --wr-ink: #241f1a;
-    --wr-sub: #6b6258;
-    --wr-rule: #dfd9cf;
-    --wr-accent: #556b2f;
-    --wr-statement: #261e18;
-    --wr-on-statement: #ffffff;
-    --wr-frost: #d4c8bc;
-    --wr-mint: #c2de8a;
-    --wr-seam: #4a3c32;
-    --wr-lime: #e4f26b;
-    --wr-late: #b33f26;
-    --wr-warn: #fcece6;
-    --wr-soft: #ecf2e1;
-    --wr-tile: #ece7df;
-    --primary-foreground: #ffffff;
+  /* ── Riso: newsprint, riso blue and fluorescent pink ──
+   * A two-drum print run. The slab is a saturated ink blue rather than a near-black, and pink does the highlighting. */
+  html[data-palette="riso"] {
+    --wr-mist: oklch(0.922 0.032 276);
+    --wr-on-lime: oklch(0.33 0.137 268.7);
+    --auth-panel-bg: oklch(0.33 0.137 268.7);
+    --auth-accent: oklch(0.831 0.118 346);
+    --auth-accent-solid: oklch(0.4266 0.1396 270.8);
   }
 
-  html.dark[data-palette="atelier"] :where(body:has(.workroom)),
-  html.dark[data-palette="atelier"] .workroom {
-    --wr-paper: #1a1714;
-    --wr-panel: #24201c;
-    --wr-ink: #eee9e2;
-    --wr-sub: #ada397;
-    --wr-rule: #38322c;
-    --wr-accent: #a6c46c;
-    --wr-statement: #3b2f26;
-    --wr-on-statement: #f5efe8;
-    --wr-frost: #bfb1a3;
-    --wr-seam: #59483b;
-    --wr-late: #f0947d;
-    --wr-warn: #45231b;
-    --wr-soft: #2a331c;
-    --wr-tile: #2e2924;
-    --primary-foreground: #18210a;
+  html.dark[data-palette="riso"] {
+    --auth-panel-bg: oklch(0.191 0.064 272);
+    --auth-accent: oklch(0.758 0.125 345.5);
+    --auth-accent-solid: oklch(0.338 0.118 270.6);
   }
 
-  html[data-palette="atelier"] [data-slot="sidebar"] {
-    --sidebar: #261e18;
-    --sidebar-foreground: #d4c8bc;
-    --sidebar-accent: #3f332a;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #4a3c32;
-    --sidebar-ring: #c2de8a;
+  html[data-palette="riso"] :where(body:has(.workroom)),
+  html[data-palette="riso"] .workroom {
+    --wr-paper: oklch(0.958 0.007 89);
+    --wr-panel: oklch(1 0 0);
+    --wr-ink: oklch(0.226 0.049 272);
+    --wr-sub: oklch(0.4717 0.0396 274);
+    --wr-rule: oklch(0.8913 0.0126 92);
+    --wr-accent: oklch(0.4487 0.1825 267.6);
+    --wr-statement: oklch(0.33 0.137 268.7);
+    --wr-on-statement: oklch(1 0 0);
+    --wr-frost: oklch(0.827 0.063 274);
+    --wr-mint: oklch(0.851 0.102 345.2);
+    --wr-seam: oklch(0.4266 0.1396 270.8);
+    --wr-lime: oklch(0.756 0.182 347);
+    --wr-late: oklch(0.514 0.167 27.7);
+    --wr-warn: oklch(0.954 0.02 29);
+    --wr-soft: oklch(0.939 0.023 275);
+    --wr-tile: oklch(0.937 0.008 91);
+    --primary-foreground: oklch(1 0 0);
   }
 
-  html.dark[data-palette="atelier"] [data-slot="sidebar"] {
-    --sidebar: #120e0b;
-    --sidebar-foreground: #bfb1a3;
-    --sidebar-accent: #332922;
-    --sidebar-accent-foreground: #f5efe8;
-    --sidebar-border: #332922;
+  html.dark[data-palette="riso"] :where(body:has(.workroom)),
+  html.dark[data-palette="riso"] .workroom {
+    --wr-paper: oklch(0.195 0.022 276);
+    --wr-panel: oklch(0.235 0.029 275);
+    --wr-ink: oklch(0.938 0.014 277);
+    --wr-sub: oklch(0.723 0.041 276);
+    --wr-rule: oklch(0.316 0.044 275);
+    --wr-accent: oklch(0.744 0.131 272);
+    --wr-statement: oklch(0.346 0.127 270.2);
+    --wr-on-statement: oklch(0.957 0.015 278);
+    --wr-frost: oklch(0.816 0.066 276.2);
+    --wr-seam: oklch(0.445 0.14 271.6);
+    --wr-late: oklch(0.7555 0.1213 25.3);
+    --wr-warn: oklch(0.292 0.054 23);
+    --wr-soft: oklch(0.286 0.077 272.5);
+    --wr-tile: oklch(0.278 0.036 275);
+    --primary-foreground: oklch(0.217 0.084 270);
   }
 
-  /* ── Ledger: cool mist, deep plum & apricot ── */
-  html[data-palette="ledger"] {
-    --wr-mist: #e5dcf0;
-    --wr-on-lime: #241430;
-    --auth-panel-bg: #241430;
-    --auth-accent: #d9a8f5;
-    --auth-accent-solid: #472e59;
+  html[data-palette="riso"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.33 0.137 268.7);
+    --sidebar-foreground: oklch(0.851 0.054 275);
+    --sidebar-accent: oklch(0.401 0.144 270.2);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.4266 0.1396 270.8);
+    --sidebar-ring: oklch(0.831 0.118 346);
   }
 
-  html.dark[data-palette="ledger"] {
-    --auth-panel-bg: #110917;
-    --auth-accent: #c996e3;
-    --auth-accent-solid: #301d3d;
+  html.dark[data-palette="riso"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.191 0.064 272);
+    --sidebar-foreground: oklch(0.816 0.066 276.2);
+    --sidebar-accent: oklch(0.338 0.118 270.6);
+    --sidebar-accent-foreground: oklch(0.957 0.015 278);
+    --sidebar-border: oklch(0.313 0.106 270.5);
   }
 
-  html[data-palette="ledger"] :where(body:has(.workroom)),
-  html[data-palette="ledger"] .workroom {
-    --wr-paper: #f1eff4;
-    --wr-panel: #ffffff;
-    --wr-ink: #22192b;
-    --wr-sub: #61566e;
-    --wr-rule: #ded9e6;
-    --wr-accent: #693680;
-    --wr-statement: #241430;
-    --wr-on-statement: #ffffff;
-    --wr-frost: #d1c2de;
-    --wr-mint: #d9a8f5;
-    --wr-seam: #472e59;
-    --wr-lime: #ffb978;
-    --wr-late: #b83737;
-    --wr-warn: #fceaea;
-    --wr-soft: #f0e6f5;
-    --wr-tile: #ebe8f0;
-    --primary-foreground: #ffffff;
+  /* ── Bookbinder: kraft board, bookcloth teal and gilt ──
+   * Warm kraft paper and cream panels, a deep teal cloth for the slab, gilt foil on the one count that asks for action. */
+  html[data-palette="bookbinder"] {
+    --wr-mist: oklch(0.928 0.047 87);
+    --wr-on-lime: oklch(0.303 0.0404 211);
+    --auth-panel-bg: oklch(0.303 0.0404 211);
+    --auth-accent: oklch(0.834 0.141 85.4);
+    --auth-accent-solid: oklch(0.407 0.044 211);
   }
 
-  html.dark[data-palette="ledger"] :where(body:has(.workroom)),
-  html.dark[data-palette="ledger"] .workroom {
-    --wr-paper: #17141c;
-    --wr-panel: #211c29;
-    --wr-ink: #ece8f2;
-    --wr-sub: #a89db8;
-    --wr-rule: #352d42;
-    --wr-accent: #c996e3;
-    --wr-statement: #38204a;
-    --wr-on-statement: #f2edf7;
-    --wr-frost: #b8a4c9;
-    --wr-seam: #56386e;
-    --wr-late: #f28d8d;
-    --wr-warn: #421e21;
-    --wr-soft: #31203d;
-    --wr-tile: #2a2433;
-    --primary-foreground: #210c2b;
+  html.dark[data-palette="bookbinder"] {
+    --auth-panel-bg: oklch(0.2162 0.0255 209);
+    --auth-accent: oklch(0.769 0.13 85.6);
+    --auth-accent-solid: oklch(0.3546 0.0434 209);
   }
 
-  html[data-palette="ledger"] [data-slot="sidebar"] {
-    --sidebar: #241430;
-    --sidebar-foreground: #d1c2de;
-    --sidebar-accent: #3c254d;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #472e59;
-    --sidebar-ring: #d9a8f5;
+  html[data-palette="bookbinder"] :where(body:has(.workroom)),
+  html[data-palette="bookbinder"] .workroom {
+    --wr-paper: oklch(0.933 0.018 81);
+    --wr-panel: oklch(0.994 0.007 89);
+    --wr-ink: oklch(0.246 0.013 78);
+    --wr-sub: oklch(0.484 0.025 76);
+    --wr-rule: oklch(0.8795 0.0254 81);
+    --wr-accent: oklch(0.451 0.07 209.9);
+    --wr-statement: oklch(0.303 0.0404 211);
+    --wr-on-statement: oklch(0.974 0.014 85);
+    --wr-frost: oklch(0.84 0.025 194);
+    --wr-mint: oklch(0.832 0.074 186);
+    --wr-seam: oklch(0.407 0.044 211);
+    --wr-lime: oklch(0.834 0.141 85.4);
+    --wr-late: oklch(0.5043 0.1505 33.8);
+    --wr-warn: oklch(0.946 0.024 51);
+    --wr-soft: oklch(0.941 0.015 187);
+    --wr-tile: oklch(0.948 0.016 83);
+    --primary-foreground: oklch(1 0 0);
   }
 
-  html.dark[data-palette="ledger"] [data-slot="sidebar"] {
-    --sidebar: #110917;
-    --sidebar-foreground: #b8a4c9;
-    --sidebar-accent: #301d3d;
-    --sidebar-accent-foreground: #f2edf7;
-    --sidebar-border: #301d3d;
+  html.dark[data-palette="bookbinder"] :where(body:has(.workroom)),
+  html.dark[data-palette="bookbinder"] .workroom {
+    --wr-paper: oklch(0.21 0.008 85);
+    --wr-panel: oklch(0.242 0.011 73);
+    --wr-ink: oklch(0.932 0.017 84.6);
+    --wr-sub: oklch(0.726 0.028 80);
+    --wr-rule: oklch(0.3284 0.0175 78);
+    --wr-accent: oklch(0.766 0.085 195.5);
+    --wr-statement: oklch(0.3802 0.0506 207);
+    --wr-on-statement: oklch(0.947 0.018 86);
+    --wr-frost: oklch(0.804 0.031 191.4);
+    --wr-seam: oklch(0.458 0.054 208);
+    --wr-late: oklch(0.76 0.112 36);
+    --wr-warn: oklch(0.304 0.052 38);
+    --wr-soft: oklch(0.3241 0.0396 201);
+    --wr-tile: oklch(0.276 0.013 72);
+    --primary-foreground: oklch(0.2321 0.0334 202);
   }
 
-  /* ── Monolith: gallery gray, ink charcoal & electric teal ── */
-  html[data-palette="monolith"] {
-    --wr-mist: #e6e6e1;
-    --wr-on-lime: #181818;
-    --auth-panel-bg: #181818;
-    --auth-accent: #7ae3e6;
-    --auth-accent-solid: #363636;
+  html[data-palette="bookbinder"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.303 0.0404 211);
+    --sidebar-foreground: oklch(0.861 0.022 189);
+    --sidebar-accent: oklch(0.4099 0.0517 210);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.407 0.044 211);
+    --sidebar-ring: oklch(0.832 0.074 186);
   }
 
-  html.dark[data-palette="monolith"] {
-    --auth-panel-bg: #0a0a0a;
-    --auth-accent: #5cd1d4;
-    --auth-accent-solid: #262626;
+  html.dark[data-palette="bookbinder"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.2162 0.0255 209);
+    --sidebar-foreground: oklch(0.804 0.031 191.4);
+    --sidebar-accent: oklch(0.3546 0.0434 209);
+    --sidebar-accent-foreground: oklch(0.947 0.018 86);
+    --sidebar-border: oklch(0.325 0.041 208);
   }
 
-  html[data-palette="monolith"] :where(body:has(.workroom)),
-  html[data-palette="monolith"] .workroom {
-    --wr-paper: #f0f0ee;
-    --wr-panel: #ffffff;
-    --wr-ink: #171717;
-    --wr-sub: #5e5e5a;
-    --wr-rule: #deded9;
-    --wr-accent: #0f6b6e;
-    --wr-statement: #181818;
-    --wr-on-statement: #ffffff;
-    --wr-frost: #c2c2be;
-    --wr-mint: #7ae3e6;
-    --wr-seam: #363636;
-    --wr-lime: #f5e95c;
-    --wr-late: #bd3626;
-    --wr-warn: #fdedeb;
-    --wr-soft: #e1f3f4;
-    --wr-tile: #e9e9e5;
-    --primary-foreground: #ffffff;
+  /* ── Proof: ink on white stock, non-photo blue ──
+   * Editorial monochrome. Ink is the accent, so buttons and progress print in black, and the editor's non-photo blue is the only colour. */
+  html[data-palette="proof"] {
+    --wr-mist: oklch(0.942 0.023 218);
+    --wr-on-lime: oklch(0.178 0 0);
+    --auth-panel-bg: oklch(0.178 0 0);
+    --auth-accent: oklch(0.864 0.062 217);
+    --auth-accent-solid: oklch(0.321 0 0);
   }
 
-  html.dark[data-palette="monolith"] :where(body:has(.workroom)),
-  html.dark[data-palette="monolith"] .workroom {
-    --wr-paper: #141414;
-    --wr-panel: #1d1d1d;
-    --wr-ink: #ededeb;
-    --wr-sub: #9e9e98;
-    --wr-rule: #2e2e2b;
-    --wr-accent: #5cd1d4;
-    --wr-statement: #292929;
-    --wr-on-statement: #f5f5f5;
-    --wr-frost: #a8a8a3;
-    --wr-seam: #424242;
-    --wr-late: #f28c80;
-    --wr-warn: #421f1c;
-    --wr-soft: #183536;
-    --wr-tile: #262624;
-    --primary-foreground: #052324;
+  html.dark[data-palette="proof"] {
+    --auth-panel-bg: oklch(0.134 0 0);
+    --auth-accent: oklch(0.807 0.066 217);
+    --auth-accent-solid: oklch(0.269 0 0);
   }
 
-  html[data-palette="monolith"] [data-slot="sidebar"] {
-    --sidebar: #181818;
-    --sidebar-foreground: #c2c2be;
-    --sidebar-accent: #2e2e2e;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #363636;
-    --sidebar-ring: #7ae3e6;
+  html[data-palette="proof"] :where(body:has(.workroom)),
+  html[data-palette="proof"] .workroom {
+    --wr-paper: oklch(0.96 0.004 106);
+    --wr-panel: oklch(1 0 0);
+    --wr-ink: oklch(0.178 0 0);
+    --wr-sub: oklch(0.47 0.006 107);
+    --wr-rule: oklch(0.893 0.007 107);
+    --wr-accent: oklch(0.178 0 0);
+    --wr-statement: oklch(0.178 0 0);
+    --wr-on-statement: oklch(1 0 0);
+    --wr-frost: oklch(0.797 0.007 107);
+    --wr-mint: oklch(0.864 0.062 217);
+    --wr-seam: oklch(0.321 0 0);
+    --wr-lime: oklch(0.83 0.077 223.1);
+    --wr-late: oklch(0.535 0.182 31.03);
+    --wr-warn: oklch(0.956 0.019 26);
+    --wr-soft: oklch(0.958 0.016 217);
+    --wr-tile: oklch(0.943 0.003 106);
+    --primary-foreground: oklch(1 0 0);
   }
 
-  html.dark[data-palette="monolith"] [data-slot="sidebar"] {
-    --sidebar: #0a0a0a;
-    --sidebar-foreground: #a8a8a3;
-    --sidebar-accent: #262626;
-    --sidebar-accent-foreground: #f5f5f5;
-    --sidebar-border: #262626;
+  html.dark[data-palette="proof"] :where(body:has(.workroom)),
+  html.dark[data-palette="proof"] .workroom {
+    --wr-paper: oklch(0.182 0 0);
+    --wr-panel: oklch(0.222 0 0);
+    --wr-ink: oklch(0.945 0.004 106);
+    --wr-sub: oklch(0.714 0.007 107);
+    --wr-rule: oklch(0.3045 0.0035 107);
+    --wr-accent: oklch(0.945 0.004 106);
+    --wr-statement: oklch(0.285 0 0);
+    --wr-on-statement: oklch(0.97 0.003 106);
+    --wr-frost: oklch(0.756 0.007 107);
+    --wr-seam: oklch(0.387 0 0);
+    --wr-late: oklch(0.746 0.126 27.6);
+    --wr-warn: oklch(0.288 0.052 28);
+    --wr-soft: oklch(0.2945 0.0315 223);
+    --wr-tile: oklch(0.264 0.002 107);
+    --primary-foreground: oklch(0.178 0 0);
+  }
+
+  html[data-palette="proof"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.178 0 0);
+    --sidebar-foreground: oklch(0.819 0.007 107);
+    --sidebar-accent: oklch(0.289 0 0);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.321 0 0);
+    --sidebar-ring: oklch(0.864 0.062 217);
+  }
+
+  html.dark[data-palette="proof"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.134 0 0);
+    --sidebar-foreground: oklch(0.756 0.007 107);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.97 0.003 106);
+    --sidebar-border: oklch(0.269 0 0);
+  }
+
+  /* ── Saltmarsh: sea mist, slate and apricot ──
+   * The quiet one. Low-saturation slate on cool mist, with a warm apricot highlight that reads like late sun on water. */
+  html[data-palette="saltmarsh"] {
+    --wr-mist: oklch(0.918 0.014 227);
+    --wr-on-lime: oklch(0.291 0.029 235);
+    --auth-panel-bg: oklch(0.291 0.029 235);
+    --auth-accent: oklch(0.883 0.132 95.6);
+    --auth-accent-solid: oklch(0.395 0.039 243);
+  }
+
+  html.dark[data-palette="saltmarsh"] {
+    --auth-panel-bg: oklch(0.181 0.015 230);
+    --auth-accent: oklch(0.8188 0.1215 95);
+    --auth-accent-solid: oklch(0.328 0.037 234);
+  }
+
+  html[data-palette="saltmarsh"] :where(body:has(.workroom)),
+  html[data-palette="saltmarsh"] .workroom {
+    --wr-paper: oklch(0.953 0.003 220);
+    --wr-panel: oklch(1 0 0);
+    --wr-ink: oklch(0.254 0.019 239);
+    --wr-sub: oklch(0.498 0.024 237);
+    --wr-rule: oklch(0.896 0.01 229);
+    --wr-accent: oklch(0.4447 0.0554 234);
+    --wr-statement: oklch(0.291 0.029 235);
+    --wr-on-statement: oklch(1 0 0);
+    --wr-frost: oklch(0.817 0.022 232);
+    --wr-mint: oklch(0.8229 0.0555 214);
+    --wr-seam: oklch(0.395 0.039 243);
+    /* Soft yellow, not peach: peach sat beside the late red in dark mode, so a count asking for
+       action read as a warning. The statement colour on it is 9.9:1 */
+    --wr-lime: oklch(0.883 0.132 95.6);
+    --wr-late: oklch(0.5204 0.1586 30.7);
+    --wr-warn: oklch(0.9525 0.0193 33);
+    --wr-soft: oklch(0.94 0.013 229);
+    --wr-tile: oklch(0.956 0.005 229);
+    --primary-foreground: oklch(1 0 0);
+  }
+
+  html.dark[data-palette="saltmarsh"] :where(body:has(.workroom)),
+  html.dark[data-palette="saltmarsh"] .workroom {
+    --wr-paper: oklch(0.205 0.012 237);
+    --wr-panel: oklch(0.247 0.016 241);
+    --wr-ink: oklch(0.9364 0.0076 229);
+    --wr-sub: oklch(0.732 0.021 234);
+    --wr-rule: oklch(0.33 0.023 241);
+    --wr-accent: oklch(0.772 0.0595 228);
+    --wr-statement: oklch(0.358 0.043 230);
+    --wr-on-statement: oklch(0.9605 0.0076 229);
+    --wr-frost: oklch(0.789 0.028 230);
+    --wr-seam: oklch(0.447 0.051 229);
+    --wr-late: oklch(0.7605 0.1146 31);
+    --wr-warn: oklch(0.294 0.05 30);
+    --wr-soft: oklch(0.308 0.038 234);
+    --wr-tile: oklch(0.287 0.019 239);
+    --primary-foreground: oklch(0.228 0.034 234);
+  }
+
+  html[data-palette="saltmarsh"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.291 0.029 235);
+    --sidebar-foreground: oklch(0.817 0.022 232);
+    --sidebar-accent: oklch(0.377 0.036 234);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.395 0.039 243);
+    --sidebar-ring: oklch(0.8229 0.0555 214);
+  }
+
+  html.dark[data-palette="saltmarsh"] [data-slot="sidebar"] {
+    --sidebar: oklch(0.181 0.015 230);
+    --sidebar-foreground: oklch(0.789 0.028 230);
+    --sidebar-accent: oklch(0.328 0.037 234);
+    --sidebar-accent-foreground: oklch(0.9605 0.0076 229);
+    --sidebar-border: oklch(0.29 0.03 234);
   }
 
   @media print {
-    html[data-palette="drafting"] body:has(.workroom),
-    html[data-palette="drafting"] .workroom {
-      --foreground: #161e2e;
-      --muted-foreground: #525e73;
-      --border: #dcdbd5;
+    html[data-palette="forest"] body:has(.workroom),
+    html[data-palette="forest"] .workroom {
+      --foreground: oklch(0.28 0.031 182);
+      --muted-foreground: oklch(0.493 0.029 177);
+      --border: oklch(0.898 0.017 163);
     }
 
-    html[data-palette="atelier"] body:has(.workroom),
-    html[data-palette="atelier"] .workroom {
-      --foreground: #241f1a;
-      --muted-foreground: #6b6258;
-      --border: #dfd9cf;
+    html[data-palette="riso"] body:has(.workroom),
+    html[data-palette="riso"] .workroom {
+      --foreground: oklch(0.226 0.049 272);
+      --muted-foreground: oklch(0.4717 0.0396 274);
+      --border: oklch(0.8913 0.0126 92);
     }
 
-    html[data-palette="ledger"] body:has(.workroom),
-    html[data-palette="ledger"] .workroom {
-      --foreground: #22192b;
-      --muted-foreground: #61566e;
-      --border: #ded9e6;
+    html[data-palette="bookbinder"] body:has(.workroom),
+    html[data-palette="bookbinder"] .workroom {
+      --foreground: oklch(0.246 0.013 78);
+      --muted-foreground: oklch(0.484 0.025 76);
+      --border: oklch(0.8795 0.0254 81);
     }
 
-    html[data-palette="monolith"] body:has(.workroom),
-    html[data-palette="monolith"] .workroom {
-      --foreground: #171717;
-      --muted-foreground: #5e5e5a;
-      --border: #deded9;
+    html[data-palette="proof"] body:has(.workroom),
+    html[data-palette="proof"] .workroom {
+      --foreground: oklch(0.178 0 0);
+      --muted-foreground: oklch(0.47 0.006 107);
+      --border: oklch(0.893 0.007 107);
+    }
+
+    html[data-palette="saltmarsh"] body:has(.workroom),
+    html[data-palette="saltmarsh"] .workroom {
+      --foreground: oklch(0.254 0.019 239);
+      --muted-foreground: oklch(0.498 0.024 237);
+      --border: oklch(0.896 0.01 229);
     }
   }
 }

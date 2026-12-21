@@ -91,7 +91,7 @@ function ProjectRow({ project, clientName, locale, showStatus }: { project: Proj
     return (
         <Link
             href={`/projects/${project.id}`}
-            className="group -mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @2xl:grid-cols-[40px_minmax(0,1.4fr)_7rem_6.5rem_minmax(6rem,1fr)_3rem] @2xl:gap-x-3"
+            className="group -mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 active:bg-muted/60 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @2xl:grid-cols-[40px_minmax(0,1.4fr)_7rem_6.5rem_minmax(6rem,1fr)_3rem] @2xl:gap-x-3"
         >
             <ProjectMark title={project.title} color={project.color} className="row-span-2 size-10 self-center rounded-control text-meta @2xl:row-span-1" />
             <span className="row-span-2 min-w-0 @2xl:row-span-1">

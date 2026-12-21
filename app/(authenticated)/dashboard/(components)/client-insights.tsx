@@ -7,7 +7,14 @@ import { moneyTotals } from "@/components/workroom";
 import { RevenueWarningText } from "./revenue-warning-text";
 
 /** Deepest last, so the biggest client gets the lightest, most visible arc. */
-const SEGMENT_COLORS = ["var(--wr-mint)", "#60b494", "#498475", "#335f56", "#2a4d45"];
+/* Every palette defines the ramp in workroom.css (derived from mint and seam; Forest keeps its own) */
+const SEGMENT_COLORS = [
+    "var(--wr-mint)",
+    "var(--wr-donut-2)",
+    "var(--wr-donut-3)",
+    "var(--wr-donut-4)",
+    "var(--wr-donut-5)",
+];
 const MAX_CLIENTS = 4;
 
 /**
@@ -42,7 +49,6 @@ export function ClientInsights({ data, profile, id, className }: {
                 // On phones the band continues the statement above it; from tablet width up it is its own row
                 "@max-4xl/page:-mt-4 @max-4xl/page:rounded-t-none",
                 "@4xl/page:px-7 @4xl/page:py-6",
-                "animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none",
                 className
             )}
         >
@@ -68,7 +74,7 @@ export function ClientInsights({ data, profile, id, className }: {
                                     {segments.map((segment, index) => (
                                         <li key={segment.name} className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-x-2.5 text-body font-medium tabular-nums @4xl/page:grid-cols-[10px_minmax(0,1fr)_auto_3.5rem] @4xl/page:gap-x-4 @4xl/page:text-title">
                                             <span className="size-2.5 rounded-mark" style={{ background: SEGMENT_COLORS[index] }} aria-hidden />
-                                            <span className="truncate">{segment.name}</span>
+                                            <span dir="auto" className="truncate text-left">{segment.name}</span>
                                             <span className="hidden text-right @4xl/page:block">{formatMoney(segment.value, currency, locale, { whole: true })}</span>
                                             <span className="text-right">{segment.percent}%</span>
                                         </li>
@@ -81,7 +87,7 @@ export function ClientInsights({ data, profile, id, className }: {
                                         {warnings.map((warning, index) => (
                                             <li key={index} className="flex items-start gap-2 text-meta font-medium text-wr-frost [&_strong]:font-semibold [&_strong]:text-wr-on-statement">
                                                 <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-wr-mint" aria-hidden />
-                                                <span><RevenueWarningText warning={warning} /></span>
+                                                <span className="min-w-0 [overflow-wrap:anywhere]"><RevenueWarningText warning={warning} /></span>
                                             </li>
                                         ))}
                                     </ul>

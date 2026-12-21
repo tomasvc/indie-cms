@@ -13,5 +13,4 @@ export default function EditInvoicePage({ params }: { params: Promise<{ id: stri
 
 export const metadata: Metadata = {
     title: "Edit invoice",
-    description: "Edit an invoice",
 };

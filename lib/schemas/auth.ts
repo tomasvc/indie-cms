@@ -10,7 +10,7 @@ export const newPasswordSchema = z
 
 const passwordsMatch = {
     check: (v: { password: string; confirmPassword: string }) => v.password === v.confirmPassword,
-    params: { error: "Passwords do not match", path: ["confirmPassword"] },
+    params: { error: "The passwords don't match.", path: ["confirmPassword"] },
 };
 
 export const loginSchema = z.object({
@@ -26,6 +26,12 @@ export const signUpSchema = z
         confirmPassword: z.string(),
     })
     .refine(passwordsMatch.check, passwordsMatch.params);
+
+/** A demo workspace becomes an account: a password can only be added once the email is confirmed. */
+export const keepDemoSchema = z.object({
+    fullName: requiredText("Full name", 100),
+    email,
+});
 
 export const forgotPasswordSchema = z.object({ email });
 

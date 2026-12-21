@@ -18,7 +18,7 @@ export function ClientsPageContent() {
     if (!clients || !invoices || profile === undefined) return <ClientsPageFallback />;
 
     return (
-        <div className="flex flex-col gap-5 animate-fadein @4xl/page:gap-6">
+        <div className="flex flex-col gap-5 @4xl/page:gap-6">
             <PageHeader
                 title="Clients"
                 actions={<CreateClientDialog />}

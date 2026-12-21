@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
     return (
         <span className={cn("grid size-10 place-items-center rounded-control bg-wr-mist text-title font-extrabold text-wr-on-lime", className)} aria-hidden>
-            OS
+            W
         </span>
     );
 }
@@ -28,9 +28,17 @@ export const panelClass = "@container rounded-panel bg-card text-card-foreground
 export const rowActionClass =
     "relative z-10 h-11 justify-self-end rounded-control px-3 text-body font-semibold text-primary transition-opacity duration-150 hover:bg-wr-soft hover:text-primary @4xl/page:h-10 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 group-focus-within/row:opacity-100";
 
+/**
+ * A row title link whose ::after covers the whole row (which is `relative`), without deciding how its
+ * text fits: rowLinkClass truncates it to one line, others clamp it. Hovering the row's own action
+ * button drops the underline, so the row doesn't suggest the click will open it.
+ */
+export const rowLinkCoverClass =
+    "underline-offset-4 group-hover/row:underline group-has-[[data-slot=button]:hover]/row:no-underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:ring-2 focus-visible:after:ring-ring";
+
 /** The title link of a row whose whole area is the link: its ::after covers the row (which is `relative`). */
 export const rowLinkClass =
-    "block truncate underline-offset-4 group-hover/row:underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:ring-2 focus-visible:after:ring-ring";
+    "block truncate underline-offset-4 group-hover/row:underline group-has-[[data-slot=button]:hover]/row:no-underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:ring-2 focus-visible:after:ring-ring";
 
 /** Header actions: same shape as row actions, a step larger. */
 export const headerActionClass = "h-11 rounded-control px-3.5 text-body font-semibold";

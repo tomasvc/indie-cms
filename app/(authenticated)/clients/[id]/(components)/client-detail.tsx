@@ -59,7 +59,7 @@ export function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
     const name = client.company || client.name;
 
     return (
-        <div className="flex flex-col gap-6 animate-fadein @4xl/page:gap-8">
+        <div className="flex flex-col gap-6 @4xl/page:gap-8">
             <PageHeader
                 leading={<IconTile tone="muted" className="size-11 self-start rounded-control bg-card text-title font-extrabold @xl/page:size-14 @xl/page:rounded-card @xl/page:text-lead">{initials(name)}</IconTile>}
                 title={name}
@@ -151,7 +151,7 @@ function ProjectsSection({ projects, currency, locale, today }: { projects: Proj
                             <li key={project.id} className="border-t first:border-t-0">
                                 <Link
                                     href={`/projects/${project.id}`}
-                                    className="group -mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                    className="group -mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-row px-2 py-3.5 transition-colors duration-150 hover:bg-muted/60 active:bg-muted/60 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     <ProjectMark title={project.title} color={project.color} className="size-10 self-center rounded-control text-meta" />
                                     <span className="min-w-0">

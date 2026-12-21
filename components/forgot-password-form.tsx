@@ -9,7 +9,9 @@ import { FieldError } from "@/components/ui/field";
 import { errorsFor, toFieldErrors, type FieldErrors } from "@/lib/forms/action-state";
 import { forgotPasswordSchema } from "@/lib/schemas/auth";
 import { AuthHeading } from "@/components/auth-shell";
+import { authErrorMessage } from "@/lib/auth/auth-error-message";
 import Link from "next/link";
+import { ArrowLeftIcon } from "lucide-react";
 import { useState } from "react";
 
 export function ForgotPasswordForm({
@@ -35,12 +37,13 @@ export function ForgotPasswordForm({
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-        redirectTo: `${window.location.origin}/auth/update-password`,
+        // The link has to pass through /auth/confirm, which turns it into a session
+        redirectTo: `${window.location.origin}/auth/confirm?next=/auth/update-password`,
       });
       if (error) throw error;
       setSuccess(true);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(authErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
@@ -53,12 +56,9 @@ export function ForgotPasswordForm({
           title="Check your email"
           description="If an account exists for that address, a password reset link is on its way."
         />
-        <Link
-          href="/auth/login"
-          className="text-center text-body font-medium text-primary underline-offset-4 hover:underline"
-        >
-          ← Back to sign in
-        </Link>
+        <Button asChild variant="outline" className="w-full">
+          <Link href="/auth/login"><ArrowLeftIcon aria-hidden />Back to sign in</Link>
+        </Button>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function ForgotPasswordForm({
     <div className={cn("flex flex-col gap-8", className)} {...props}>
       <AuthHeading
         title="Reset your password"
-        description="We’ll email you a link to set a new one."
+        description="We'll email you a link to set a new one."
       />
 
       <form onSubmit={handleForgotPassword} noValidate className="flex flex-col gap-5">
@@ -82,7 +82,7 @@ export function ForgotPasswordForm({
           <Input
             id="email"
             type="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

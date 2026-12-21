@@ -18,7 +18,6 @@ uniform vec3 u_c1;
 uniform vec3 u_c2;
 uniform vec3 u_c3;
 uniform float u_fade;
-uniform float u_turbulence;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -114,8 +113,7 @@ float height(vec2 p, float t) {
     fbm(p * 0.9 + vec2(0.0, t)),
     fbm(p * 0.9 + vec2(5.2, 1.3) - t)
   );
-  float h = fbm5(p * 0.75 + q * (1.3 + 2.2 * u_turbulence) + vec2(t * 0.6, -t * 0.3));
-  return h + u_turbulence * 0.18 * (fbm(p * 3.5 + q * 3.0 + t * 8.0) - 0.5);
+  return fbm5(p * 0.75 + q * 1.3 + vec2(t * 0.6, -t * 0.3));
 }
 
 float isoLine(float v, float px) {
@@ -134,7 +132,7 @@ void main() {
   float t = u_time * 0.012;
 
   float h = height(p, t);
-  float levels = h * mix(40.0, 64.0, u_turbulence);
+  float levels = h * 40.0;
 
   float minor = isoLine(levels, 1.0);
   float major = isoLine(levels / 5.0, 1.6);
@@ -196,7 +194,6 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 
 export type AuthShaderControls = {
   fade: number;
-  turbulence: number;
 };
 
 export function AuthShader({
@@ -250,7 +247,6 @@ export function AuthShader({
     const uRes = gl.getUniformLocation(program, "u_res");
     const uTime = gl.getUniformLocation(program, "u_time");
     const uFade = gl.getUniformLocation(program, "u_fade");
-    const uTurbulence = gl.getUniformLocation(program, "u_turbulence");
     const uColors = ["u_base", "u_c1", "u_c2", "u_c3"].map((n) => gl.getUniformLocation(program, n));
 
     const applyTheme = () => {
@@ -276,17 +272,18 @@ export function AuthShader({
     let shaderTime = 40;
     let last = performance.now();
     let framesDrawn = 0;
+    // The drift is slow enough that 30fps reads the same as 60 and halves the GPU work while someone types.
+    // Skipping every other display frame keeps it at 30 on 60Hz and 120Hz screens alike.
+    const FRAME_MS = 1000 / 30 - 4;
 
     const draw = (now: number) => {
       resize();
       const c = controlsRef.current?.current;
       const fade = reduceMotion || !c ? 1 : c.fade;
-      const turbulence = reduceMotion || !c ? 0 : c.turbulence;
-      if (!reduceMotion) shaderTime += (Math.min(now - last, 100) / 1000) * (1 + turbulence * 10);
+      if (!reduceMotion) shaderTime += Math.min(now - last, 100) / 1000;
       last = now;
 
       gl.uniform1f(uFade, fade);
-      gl.uniform1f(uTurbulence, turbulence);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, shaderTime);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -296,7 +293,7 @@ export function AuthShader({
     };
 
     const loop = (now: number) => {
-      draw(now);
+      if (framesDrawn < 2 || now - last >= FRAME_MS) draw(now);
       if (visible && !reduceMotion) raf = requestAnimationFrame(loop);
     };
 

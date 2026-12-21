@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { currentTranslateX, exitDuration, FLICK_VELOCITY, releaseVelocity, track, type Sample } from "@/lib/gesture"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
@@ -36,13 +37,13 @@ function SheetOverlay({
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
-      className={cn("data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 bg-black/80 duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50", className)}
+      className={cn("data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-[320ms] data-[state=open]:ease-arrive data-[state=closed]:duration-[220ms] data-[state=closed]:ease-leave bg-black/80 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50", className)}
       {...props}
     />
   )
 }
 
-type Drag = { x0: number; y0: number; lastX: number; lastT: number; velocity: number; offset: number; mode: "pending" | "drag" | "scroll" }
+type Drag = { x0: number; y0: number; base: number; samples: Sample[]; offset: number; mode: "pending" | "drag" | "scroll" }
 
 /**
  * Side sheets close with a swipe toward their edge on touch screens. A quick flick is enough
@@ -54,6 +55,7 @@ function useSwipeToClose(side: "top" | "right" | "bottom" | "left") {
   const closeRef = React.useRef<HTMLButtonElement>(null)
   const drag = React.useRef<Drag | null>(null)
   const justDragged = React.useRef(false)
+  const closing = React.useRef(false)
   const horizontal = side === "left" || side === "right"
   const toward = side === "left" ? -1 : 1
 
@@ -65,8 +67,11 @@ function useSwipeToClose(side: "top" | "right" | "bottom" | "left") {
   }
 
   const onPointerDown = (event: React.PointerEvent) => {
-    if (!horizontal || event.pointerType === "mouse") return
-    drag.current = { x0: event.clientX, y0: event.clientY, lastX: event.clientX, lastT: event.timeStamp, velocity: 0, offset: 0, mode: "pending" }
+    if (!horizontal || event.pointerType === "mouse" || closing.current) return
+    // Caught mid-flight (springing back): hold it where it is and drag on from there
+    const base = currentTranslateX(ref.current)
+    if (base !== 0) setOffset(base)
+    drag.current = { x0: event.clientX, y0: event.clientY, base, samples: [{ x: event.clientX * toward, t: event.timeStamp }], offset: base, mode: "pending" }
   }
 
   const onPointerMove = (event: React.PointerEvent) => {
@@ -83,28 +88,38 @@ function useSwipeToClose(side: "top" | "right" | "bottom" | "left") {
       state.mode = "drag"
       ref.current?.setPointerCapture(event.pointerId)
     }
-    const dt = Math.max(1, event.timeStamp - state.lastT)
-    state.velocity = ((event.clientX - state.lastX) / dt) * toward
-    state.lastX = event.clientX
-    state.lastT = event.timeStamp
-    const closing = dx * toward
+    track(state.samples, event.clientX * toward, event.timeStamp)
+    const pulled = state.base * toward + dx * toward
     // Toward the edge it follows the finger; away from it, a rubber band that tops out near 24px
-    const travel = closing >= 0 ? closing : -24 * (1 - Math.exp(closing / 60))
+    const travel = pulled >= 0 ? pulled : -24 * (1 - Math.exp(pulled / 60))
     state.offset = travel * toward
     setOffset(state.offset)
   }
 
-  const onPointerUp = () => {
+  const onPointerUp = (event: React.PointerEvent) => {
     const state = drag.current
     drag.current = null
-    if (!state || state.mode !== "drag") return
+    if (!state) return
+    if (state.mode !== "drag") {
+      // A tap or scroll that caught it mid-flight lets it finish settling
+      if (state.base !== 0) setOffset(0, "translate 320ms var(--ease-arrive)")
+      return
+    }
     justDragged.current = true
     window.setTimeout(() => (justDragged.current = false), 0)
     const width = ref.current?.offsetWidth ?? 300
-    const closing = state.offset * toward
-    if (closing > width * 0.35 || (closing > 12 && state.velocity > 0.45)) {
-      setOffset(width * toward, "translate 180ms var(--ease-leave)")
-      window.setTimeout(() => closeRef.current?.click(), 170)
+    const pulled = state.offset * toward
+    const velocity = releaseVelocity(state.samples, event.timeStamp)
+    if (pulled > width * 0.35 || (pulled > 12 && velocity > FLICK_VELOCITY)) {
+      // Leaves at the finger's speed, so a fast flick doesn't slow down once let go
+      const ms = exitDuration(width - pulled, velocity, 120, 260)
+      closing.current = true
+      setOffset(width * toward, `translate ${ms}ms var(--ease-leave)`)
+      window.setTimeout(() => {
+        closing.current = false
+        if (ref.current) ref.current.dataset.swiped = ""
+        closeRef.current?.click()
+      }, ms - 10)
     } else {
       setOffset(0, "translate 320ms var(--ease-arrive)")
     }
@@ -147,7 +162,7 @@ function SheetContent({
         {...swipe.handlers}
         data-slot="sheet-content"
         data-side={side}
-        className={cn("font-sans bg-popover text-popover-foreground border border-border data-[state=open]:animate-in data-[state=closed]:animate-out data-[side=right]:data-[state=closed]:slide-out-to-right-10 data-[side=right]:data-[state=open]:slide-in-from-right-10 data-[side=left]:data-[state=closed]:slide-out-to-left-10 data-[side=left]:data-[state=open]:slide-in-from-left-10 data-[side=top]:data-[state=closed]:slide-out-to-top-10 data-[side=top]:data-[state=open]:slide-in-from-top-10 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:data-[state=closed]:slide-out-to-bottom-10 data-[side=bottom]:data-[state=open]:slide-in-from-bottom-10 fixed z-50 flex flex-col bg-clip-padding text-body shadow-[var(--c-shadow-md)] transition duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-[side=left]:touch-pan-y data-[side=right]:touch-pan-y", className)}
+        className={cn("font-sans bg-popover text-popover-foreground border border-border data-[state=open]:animate-in data-[state=closed]:animate-out data-[side=right]:data-[state=closed]:slide-out-to-right data-[side=right]:data-[state=open]:slide-in-from-right data-[side=left]:data-[state=closed]:slide-out-to-left data-[side=left]:data-[state=open]:slide-in-from-left data-[side=top]:data-[state=closed]:slide-out-to-top data-[side=top]:data-[state=open]:slide-in-from-top data-[side=bottom]:data-[state=closed]:slide-out-to-bottom data-[side=bottom]:data-[state=open]:slide-in-from-bottom fixed z-50 flex flex-col bg-clip-padding text-body shadow-[var(--c-shadow-md)] data-[state=open]:duration-[320ms] data-[state=open]:ease-drawer data-[state=closed]:duration-[220ms] data-[state=closed]:ease-leave data-swiped:animate-none! data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-[side=left]:touch-pan-y data-[side=right]:touch-pan-y", className)}
         {...props}
       >
         {children}

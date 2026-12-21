@@ -1,45 +1,22 @@
-# Freelance OS
+# Workroom
 
-Freelance OS is a business management dashboard for independent contractors. Track projects, clients, invoices, and time in one place — with a dashboard that surfaces revenue, workload, and what needs attention.
+Workroom is a workspace for freelancers: projects, clients, time and invoices, with each project's progress shown next to what it has earned and what you're still owed.
 
-Built with Next.js and Supabase. The repo is named `indie-cms`; the product is **Freelance OS**.
+It's built with Next.js and Supabase. The repo is called `indie-cms`, but the product is Workroom.
 
-## Features
+## Try the demo
 
-### Dashboard
-- KPI cards for revenue, active projects, and outstanding invoices
-- Financial charts (monthly revenue, client breakdown)
-- Workload view across active projects
-- Recent activity feed and overdue invoice alerts
-- Quick actions for common tasks
+Choose **Try the demo** on the sign-in page. You get your own workspace, seeded with a fictional London design studio and its clients in the US, UK, Germany and Canada. Nothing you change there affects anyone else, and the workspace is deleted after 24 hours.
 
-### Projects
-- List, create, and edit projects with status, priority, budget, and timeline
-- Project detail view with progress, client info, tasks, time entries, and activity
-- Task tracking per project (todo / in progress / done)
+## What's in it
 
-### Clients
-- Client directory with contact details and billing history
-- Per-client project and invoice views
+- **Dashboard.** What needs attention and the next step for each item, what's been paid this month and what's left to invoice, upcoming deadlines, unpaid invoices, recent activity, and which clients your revenue depends on.
+- **Projects.** Fixed fee or hourly. Each project has a scope (what's included and what isn't), milestones that double as the fee schedule, tasks with estimates, time entries, expenses with receipts, and a history of changes with the reason for each. There's also a kanban board.
+- **Clients.** Contact details, defaults for currency, payment terms and tax, a log of calls, emails and decisions, and everything billed to them.
+- **Invoices.** Line items, discounts and one tax line (VAT, reverse charge or exempt, set per client). An invoice moves from draft to sent to part paid to paid, or to void, only through explicit actions. You can send reminders, revise a sent invoice, and share a read-only link with the client.
+- **Settings.** The business and payment details printed on invoices, default rate, currency and terms, language and timezone, and light or dark theme.
 
-### Invoices
-- Create and manage invoices with line items, tax, and discounts
-- Status workflow: draft → sent → paid / overdue / void
-- Link invoices to projects and clients
-
-### Account
-- Email/password authentication (sign up, login, password reset)
-- Guided onboarding for new users
-- Profile and notification settings
-- Light / dark theme
-
-### Demo mode
-- One-click demo login for trying the app without creating an account
-- Requires a pre-configured demo user in Supabase (see [Environment variables](#environment-variables))
-
-### Coming soon
-- **Time & Earnings** — dedicated earnings view (`/earnings`)
-- **Portfolio** — publishable project showcase (`/portfolio`)
+Money, numbers and dates are formatted for each client's currency and locale.
 
 ## Tech stack
 
@@ -47,21 +24,17 @@ Built with Next.js and Supabase. The repo is named `indie-cms`; the product is *
 |-------|------------|
 | Framework | [Next.js](https://nextjs.org) (App Router, Turbopack in dev) |
 | Language | TypeScript |
-| UI | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) |
-| Backend | [Supabase](https://supabase.com) — Postgres, Auth, Row Level Security |
-| Charts | [Recharts](https://recharts.org) |
-| Animation | [Framer Motion](https://www.framer.com/motion/) |
-| Fonts | Outfit, Fraunces, JetBrains Mono |
+| UI | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Radix |
+| Forms | React Hook Form and Zod, with schemas shared between client and server |
+| Backend | [Supabase](https://supabase.com): Postgres, Auth and Row Level Security |
+| Animation | [GSAP](https://gsap.com), CSS, and a WebGL shader on the sign-in page |
+| Font | Manrope |
 
-## Prerequisites
+## Running it locally
 
-- Node.js 20+
-- npm (or pnpm / yarn)
-- A [Supabase](https://supabase.com) project
+You'll need Node.js 20 or later and a Supabase project.
 
-## Getting started
-
-### 1. Clone and install
+### 1. Install
 
 ```bash
 git clone https://github.com/tomasvc/indie-cms.git
@@ -69,139 +42,85 @@ cd indie-cms
 npm install
 ```
 
-### 2. Configure environment variables
+### 2. Environment variables
 
 Create `.env.local` in the project root:
 
 ```env
-# Required — from Supabase → Project Settings → API
+# From Supabase: Project Settings, API
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
 
-# Optional — demo account (server-only, not exposed to the browser)
-DEMO_USER_EMAIL=demo@example.com
-DEMO_USER_PASSWORD=your-demo-password
-
-# Optional — use mock data on the dashboard (useful without a full DB)
+# Optional: render the dashboard from mock data instead of the database
 NEXT_PUBLIC_USE_MOCK_DASHBOARD=false
 ```
 
-> **Note:** This project uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Supabase's dashboard may label this as the anon key — either format works during the transition period. See [Supabase's publishable key announcement](https://github.com/orgs/supabase/discussions/29260).
+The publishable key and the older anon key both work here. See [Supabase's announcement](https://github.com/orgs/supabase/discussions/29260).
 
-### 3. Set up the database
+### 3. Database
 
-Apply migrations to your Supabase project:
+The migrations in `supabase/migrations/` create every table, policy and function the app uses, including the demo seed.
 
 ```bash
-# Link your local CLI to the remote project (first time only)
-npx supabase link --project-ref your-project-ref
-
-# Push migrations
+npx supabase link --project-ref your-project-ref   # first time only
 npx supabase db push
 ```
 
-Migrations live in `supabase/migrations/` and cover:
+For a local Supabase instance, run `npx supabase start`, then `npx supabase db reset`.
 
-| Migration | Tables / changes |
-|-----------|------------------|
-| `20250302000000_create_profiles_onboarding` | `profiles`, signup trigger |
-| `20260302114329_update_profiles_onboarding` | Onboarding column |
-| `20260302120000_profiles_rls_policies` | Profile RLS fixes |
-| `20260302140000_create_tasks` | `tasks` |
-| `20260302150000_fix_tasks_trigger_updated_at` | Tasks trigger fix |
-| `20260302160000_create_time_entries` | `time_entries` |
-| `20260302170000_create_invoices` | `invoices`, `line_items` |
-| `20260313164653_add_notes_and_unit_to_invoices` | Invoice notes & unit |
+The demo needs two things in the Supabase project:
 
-The app also expects `projects` and `clients` tables (referenced by invoices, tasks, and time entries). Ensure those exist in your Supabase schema — column shapes are defined in [`types/index.ts`](types/index.ts).
+1. **Anonymous sign-ins enabled** in the Authentication settings. Each demo visitor is an anonymous user with their own seeded workspace.
+2. **The `pg_cron` extension**, if you want expired demos cleaned up. The migration schedules the hourly cleanup job when the extension is present.
 
-For local Supabase development:
-
-```bash
-npx supabase start
-npx supabase db reset   # applies all migrations to the local instance
-```
-
-### 4. Run the dev server
+### 4. Start
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Unauthenticated users are redirected to `/auth/login`.
-
-## Environment variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable / anon key |
-| `DEMO_USER_EMAIL` | For demo | Email of the demo Supabase user |
-| `DEMO_USER_PASSWORD` | For demo | Password for the demo user |
-| `NEXT_PUBLIC_USE_MOCK_DASHBOARD` | No | Set to `true` to render the dashboard with mock data |
+Then open [http://localhost:3000](http://localhost:3000). Signed-out visitors are sent to `/auth/login`, and new accounts go through a short onboarding step first.
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server with Turbopack |
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server with Turbopack |
 | `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm run watch` | Watch Tailwind CSS output (legacy path) |
+| `npm run start` | Serve the production build |
+| `npm test` | Unit tests for the money, invoice, project and auth logic in `lib/` |
+| `npm run lint` | ESLint |
+| `npm run lint:css` | Stylelint for the CSS in `app/` and `components/` |
 
 ## Project structure
 
 ```
 app/
-├── (authenticated)/     # Protected routes (sidebar layout)
-│   ├── dashboard/       # KPIs, charts, workload, activity
-│   ├── projects/        # Project list, detail, create, edit
-│   ├── clients/         # Client list and detail
-│   ├── invoices/        # Invoice list and creation
-│   ├── settings/        # Profile, notifications, security
-│   └── onboarding/      # First-run setup flow
-├── auth/                # Login, sign-up, password reset, demo
-├── styles/              # Design system: theme, tokens, base, motion, workroom, components
-└── globals.css          # Imports Tailwind and the styles above
+├── (authenticated)/   # dashboard, projects, clients, invoices, settings, onboarding
+├── auth/              # sign in, sign up, password reset, demo
+├── share/invoice/     # the read-only invoice page clients open from a share link
+└── styles/            # theme, tokens, base, motion and Workroom styles
 
-components/
-├── ui/                  # shadcn/ui primitives
-└── …                    # App-level components (sidebar, forms, etc.)
-
+components/            # app components; components/ui holds the shadcn/ui primitives
+hooks/                 # shared React hooks
 lib/
-├── actions/             # Server actions (CRUD for each domain)
-├── data/                # Data-fetching helpers
-├── dashboard/           # Dashboard aggregation logic
-├── supabase/            # Supabase client, server, and session proxy
-└── helpers/             # Formatting utilities
-
-supabase/
-└── migrations/          # SQL migrations
-
-types/
-└── index.ts             # Shared TypeScript domain types
+├── actions/           # server actions, one folder per domain
+├── queries/           # data reads
+├── schemas/           # Zod schemas shared by forms and actions
+├── dashboard/         # dashboard calculations
+├── helpers/           # money, date and domain helpers
+└── supabase/          # Supabase clients and session handling
+supabase/migrations/   # SQL migrations
 ```
 
 ## Authentication
 
-Auth uses Supabase with cookie-based sessions via `@supabase/ssr`. Session refresh runs through `proxy.ts` at the root (Next.js 16 proxy convention).
+Supabase Auth with cookie-based sessions through `@supabase/ssr`. Sessions are refreshed in `proxy.ts`, Next.js 16's replacement for middleware.
 
-Protected routes require a valid session. New users are redirected to `/onboarding` until they complete setup. The demo flow signs in via `/auth/demo` and sets a `demo` cookie.
+## Design
 
-## Design system
+The visual design and its rules are written up in [`DESIGN.md`](DESIGN.md). Product scope and principles are in [`PRODUCT.md`](PRODUCT.md).
 
-UI follows the Freelance OS design system: green-teal brand palette, semantic `--c-*` CSS tokens, and a type scale built on Outfit (UI), Fraunces (display), and JetBrains Mono (data). Design rules live in [`.cursor/rules/design-system.mdc`](.cursor/rules/design-system.mdc).
+## Deploying
 
-## Deployment
-
-Deploy to [Vercel](https://vercel.com) or any Node.js host that supports Next.js:
-
-1. Connect the repository
-2. Set the environment variables from [Environment variables](#environment-variables)
-3. Run `supabase db push` against your production Supabase project
-4. Deploy — `npm run build` runs automatically on Vercel
-
-## Contributing
-
-This is a private project (`package.json` sets `"private": true`). If you are working on it locally, match existing patterns: server components for data fetching, server actions for mutations, and the established component / token conventions.
+Any host that runs Next.js works. On Vercel, connect the repository, add the environment variables above, run `npx supabase db push` against the production project, and deploy.

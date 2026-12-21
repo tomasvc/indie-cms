@@ -97,7 +97,7 @@ export function ProjectFormLayout({
     };
 
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 animate-fadein">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
             <PageHeader
                 title={heading}
                 description={<><span className="sr-only">{eyebrow} </span>{title || fallbackTitle}</>}

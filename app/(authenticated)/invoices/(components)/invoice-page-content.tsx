@@ -35,7 +35,7 @@ export function InvoicePageContent({ params }: { params: Promise<{ id: string }>
     const state = invoiceState(invoice, locale, todayISO());
 
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-3.5 animate-fadein">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-3.5">
             <InvoiceActionBar invoice={invoice} state={state} locale={locale} place="page" openChase={chase} />
             <InvoicePayments invoice={invoice} locale={locale} />
             <InvoiceDocument heading="h1"

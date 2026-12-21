@@ -31,6 +31,7 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { useEntityDialog } from "@/hooks/use-entity-dialog";
 import { TimeEntryForm } from "./time-entry-form";
 import { EmptyState } from "@/components/empty-state";
+import { invoiceRef } from "@/lib/helpers/invoices";
 
 export function ProjectTime({
     projectId,
@@ -152,7 +153,7 @@ export function ProjectTime({
                                             <span className="shrink-0 whitespace-nowrap">{h(Number(entry.hours))} × {m(Number(entry.rate))}</span>
                                             {entry.invoice_id ? (
                                                 <Link href={`/invoices/${entry.invoice_id}`} className="truncate font-semibold text-foreground underline-offset-4 hover:underline">
-                                                    {invoiceCodes[entry.invoice_id] ? `On INV-${invoiceCodes[entry.invoice_id]}` : "Invoiced"}
+                                                    {invoiceCodes[entry.invoice_id] ? `On ${invoiceRef(invoiceCodes[entry.invoice_id])}` : "Invoiced"}
                                                 </Link>
                                             ) : !hourly ? (
                                                 // Covered by the fee: the amount is what the hours cost at your rate, not a charge

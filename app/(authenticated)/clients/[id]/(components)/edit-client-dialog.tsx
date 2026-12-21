@@ -45,7 +45,7 @@ export function EditClientDialog({ client, trigger, open: controlledOpen, onOpen
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+            <DialogContent className="sm:max-w-2xl">
                 {/* The content mounts with each opening, so the form starts fresh; it stays while the dialog animates out */}
                 <EditClientForm client={client} onSaved={() => setOpen(false)} />
             </DialogContent>

@@ -38,6 +38,27 @@ export function milestonesToInvoice<M extends AttentionMilestone>(
         .sort((a, b) => (a.reached_on ?? "").localeCompare(b.reached_on ?? ""));
 }
 
+/**
+ * Billable time not on an invoice yet, per hourly project, in the project's currency. Most first.
+ * On a fixed fee the fee covers the work, so logged hours there are effort, never money to bill.
+ */
+export function timeToInvoice(
+    entries: ReadonlyArray<{ project_id: string | null; hours: number | string; rate: number | string | null }>,
+    projects: ReadonlyArray<{ id: string; currency?: string | null; billing_type?: string | null }>,
+) {
+    const currencyOf = new Map(projects.filter((p) => p.billing_type === "hourly").map((p) => [p.id, p.currency || "USD"]));
+    const byProject = new Map<string, { hours: number; amount: number; currency: string }>();
+    for (const entry of entries) {
+        const currency = entry.project_id ? currencyOf.get(entry.project_id) : undefined;
+        if (!entry.project_id || !currency) continue;
+        const current = byProject.get(entry.project_id) ?? { hours: 0, amount: 0, currency };
+        current.hours += Number(entry.hours);
+        current.amount = Math.round((current.amount + Number(entry.hours) * Number(entry.rate ?? 0)) * 100) / 100;
+        byProject.set(entry.project_id, current);
+    }
+    return [...byProject].filter(([, total]) => total.amount > 0).sort((a, b) => b[1].amount - a[1].amount);
+}
+
 /** Rebillable expenses waiting for an invoice, per project, in the project's currency (others are left to the project page). */
 export function expensesToRebill(
     expenses: ReadonlyArray<{ project_id: string; amount: number; currency: string }>,

@@ -27,7 +27,7 @@ import { money, shortDate } from "@/components/workroom";
 import { useFormAction } from "@/hooks/use-form-action";
 import { deleteInvoice, markInvoiceDraft, recordPayment, removePayment, voidInvoice } from "@/lib/actions/invoices";
 import type { ActionState } from "@/lib/forms/action-state";
-import { amountReceived, invoiceBalance } from "@/lib/helpers/invoices";
+import { amountReceived, invoiceBalance, invoiceRef } from "@/lib/helpers/invoices";
 import { roundMoney, todayISO } from "@/lib/money";
 import { PAYMENT_METHODS } from "@/lib/schemas/invoice";
 import type { Invoice, Payment } from "@/types";
@@ -70,9 +70,9 @@ export function RecordPaymentDialog({ invoice, open = true, onOpenChange, onPaid
             onOpenChange(false);
             if (result.settled) {
                 onPaid?.();
-                if (!onPaid) toast(`INV-${invoice.code} is paid in full`);
+                if (!onPaid) toast(`${invoiceRef(invoice.code)} is paid in full`);
             } else {
-                toast("Payment recorded", { description: `${money(Math.max(0, left ?? 0), currency, locale)} left to pay on INV-${invoice.code}.` });
+                toast("Payment recorded", { description: `${money(Math.max(0, left ?? 0), currency, locale)} left to pay on ${invoiceRef(invoice.code)}.` });
             }
         },
     });
@@ -96,8 +96,8 @@ export function RecordPaymentDialog({ invoice, open = true, onOpenChange, onPaid
                         <DialogTitle>Record payment</DialogTitle>
                         <DialogDescription>
                             {received > 0
-                                ? `INV-${invoice.code}: ${money(received, currency, locale)} received of ${money(Number(invoice.total), currency, locale)}.`
-                                : `INV-${invoice.code}, for ${money(Number(invoice.total), currency, locale)}.`}
+                                ? `${invoiceRef(invoice.code)}: ${money(received, currency, locale)} received of ${money(Number(invoice.total), currency, locale)}.`
+                                : `${invoiceRef(invoice.code)}, for ${money(Number(invoice.total), currency, locale)}.`}
                         </DialogDescription>
                     </DialogHeader>
                     <FieldGroup className="my-4">
@@ -193,7 +193,7 @@ export function RemovePaymentDialog({ invoice, payment, open = true, onOpenChang
                 <AlertDialogHeader>
                     <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        {money(Number(payment.amount), currency, locale)} received {shortDate(payment.paid_on, locale, todayISO())}{method} comes off INV-{invoice.code}.
+                        {money(Number(payment.amount), currency, locale)} received {shortDate(payment.paid_on, locale, todayISO())}{method} comes off {invoiceRef(invoice.code)}.
                         {" "}It will owe {money(owedAfter, currency, locale)} again.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -259,7 +259,7 @@ export function MarkDraftDialog(props: DialogProps) {
         <ConfirmInvoiceDialog
             {...props}
             action={markInvoiceDraft}
-            title={`Move INV-${props.invoice.code} back to draft?`}
+            title={`Move ${invoiceRef(props.invoice.code)} back to draft?`}
             description="Use this to change an invoice you sent by mistake. Your client keeps any copy they already have."
             confirmLabel="Move to draft"
             pendingLabel="Saving…"
@@ -272,7 +272,7 @@ export function VoidInvoiceDialog(props: DialogProps) {
         <ConfirmInvoiceDialog
             {...props}
             action={voidInvoice}
-            title={`Void INV-${props.invoice.code}?`}
+            title={`Void ${invoiceRef(props.invoice.code)}?`}
             description="It stays on record as void and no longer counts as owed. Its share link stops working."
             confirmLabel="Void invoice"
             pendingLabel="Voiding…"
@@ -286,8 +286,8 @@ export function DeleteInvoiceDialog(props: DialogProps) {
         <ConfirmInvoiceDialog
             {...props}
             action={deleteInvoice}
-            title={`Delete INV-${props.invoice.code}?`}
-            description="This invoice and its line items will be permanently deleted. This action cannot be undone."
+            title={`Delete ${invoiceRef(props.invoice.code)}?`}
+            description="The invoice and its lines are removed for good."
             confirmLabel="Delete"
             pendingLabel="Deleting…"
             destructive

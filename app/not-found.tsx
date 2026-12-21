@@ -9,7 +9,7 @@ export default function NotFound() {
                 title="There's nothing at this address"
                 reason="The link may be old, or the page was moved."
                 href="/dashboard"
-                linkLabel="Go to Freelance OS"
+                linkLabel="Go to Workroom"
             />
         </main>
     );

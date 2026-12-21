@@ -9,6 +9,7 @@ import { FieldError } from "@/components/ui/field";
 import { errorsFor, toFieldErrors, type FieldErrors } from "@/lib/forms/action-state";
 import { loginSchema } from "@/lib/schemas/auth";
 import { AuthHeading } from "@/components/auth-shell";
+import { authErrorMessage } from "@/lib/auth/auth-error-message";
 import { Eye, EyeOff, CirclePlay } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,7 +45,7 @@ export function LoginForm({
       if (error) throw error;
       router.push("/dashboard");
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(authErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
@@ -62,7 +63,7 @@ export function LoginForm({
           <Input
             id="email"
             type="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             autoComplete="email"
             required
             value={email}
@@ -80,7 +81,6 @@ export function LoginForm({
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
               autoComplete="current-password"
               required
               value={password}

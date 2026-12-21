@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 type User = { full_name: string; email: string; avatar_url?: string | null };
 
-/** "Alex Rivera" → "AR"; one name gives one letter. */
+/** "Claire Bannister" → "AR"; one name gives one letter. */
 function initials(name: string) {
     const parts = name.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return "?";
@@ -52,7 +52,7 @@ export function NavUser({ side = "right", className }: { side?: "right" | "botto
 
     return (
         <NavUserMenu
-            user={{ email: authUser.email ?? "", full_name: fullName || (demo ? "Alex Rivera" : ""), avatar_url: profile?.avatar_url ?? null }}
+            user={{ email: authUser.email ?? "", full_name: fullName || (demo ? "Claire Bannister" : ""), avatar_url: profile?.avatar_url ?? null }}
             demo={demo}
             side={side}
             className={className}

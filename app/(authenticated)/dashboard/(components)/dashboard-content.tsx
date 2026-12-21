@@ -34,11 +34,12 @@ const INSIGHTS_ID = "client-insights";
  * the two wrappers dissolve (display: contents) so their sections can take those places.
  */
 const gridClass = "flex flex-col gap-4 @4xl/page:grid @4xl/page:grid-cols-[minmax(0,728fr)_minmax(19rem,396fr)] @4xl/page:items-start @4xl/page:gap-5";
-// Closed: two independent stacks, so neither column waits for the other's height.
-const areasClosed = "@4xl/page:[grid-template-areas:'left_right']";
+// Closed: each column wrapper is a subgrid spanning both rows, so attention and the statement share
+// the first row and end level, while below them each column still stacks at its own height.
+const areasClosed = "@4xl/page:[grid-template-areas:'attention_statement'_'work_side']";
 // Open: the band needs rows, so the column wrappers dissolve and their sections take named areas.
 const areasOpen = "@4xl/page:[grid-template-areas:'attention_statement'_'insights_insights'_'work_side']";
-const columnClosed = "contents @4xl/page:flex @4xl/page:min-w-0 @4xl/page:flex-col @4xl/page:gap-5";
+const columnClosed = "contents @4xl/page:grid @4xl/page:min-w-0 @4xl/page:grid-cols-subgrid @4xl/page:grid-rows-subgrid @4xl/page:self-stretch";
 
 /** On phones each of these is its own panel; on desktop they share the work panel. */
 const workSectionClass = cn(panelClass, "py-2.5 @4xl/page:rounded-none @4xl/page:bg-transparent @4xl/page:p-0");
@@ -74,7 +75,7 @@ export function DashboardContent() {
         .map((project) => ({ id: project.id, title: project.title, currency: project.currency, hourly_rate: project.hourly_rate, billing_type: project.billing_type }));
 
     return (
-        <div className="flex w-full flex-1 flex-col gap-5 pb-6 animate-fadein @4xl/page:gap-6">
+        <div className="flex w-full flex-1 flex-col gap-5 pb-6 @4xl/page:gap-6">
             <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 @4xl/page:pt-1">
                 <div className="min-w-0 flex-1 basis-80">
                     {/* The date sits where every other page keeps its description line */}
@@ -146,27 +147,26 @@ export function DashboardContent() {
                     />
                 )}
                 {/* The same elements in both states, so nothing remounts when the band opens */}
-                <div className={insightsOpen ? "contents" : cn(columnClosed, "@4xl/page:[grid-area:left]")}>
+                <div className={insightsOpen ? "contents" : cn(columnClosed, "@4xl/page:col-start-1 @4xl/page:row-span-2 @4xl/page:row-start-1")}>
                     <NeedsAttention
                         data={coreData}
                         locale={locale}
                         recentlyPaid={recentlyPaid}
-                        className="order-3 [view-transition-name:dash-attention] @4xl/page:order-none @4xl/page:[grid-area:attention]"
+                        className="order-3 [view-transition-name:dash-attention] @4xl/page:order-none @4xl/page:self-stretch @4xl/page:[grid-area:attention]"
                     />
 
-                    <div className="contents @4xl/page:block @4xl/page:rounded-panel @4xl/page:bg-card @4xl/page:px-[26px] @4xl/page:pt-[22px] @4xl/page:pb-2 @4xl/page:[grid-area:work] @4xl/page:[view-transition-name:dash-work]">
+                    <div className="contents @4xl/page:block @4xl/page:self-start @4xl/page:rounded-panel @4xl/page:bg-card @4xl/page:px-[26px] @4xl/page:pt-[22px] @4xl/page:pb-2 @4xl/page:[grid-area:work] @4xl/page:[view-transition-name:dash-work]">
                         <ActiveProjects data={coreData} className={cn(workSectionClass, "order-4 @4xl/page:order-none")} />
                         <UnpaidInvoices
                             data={coreData}
                             locale={locale}
-                            currency={currency}
                             recentlyPaid={recentlyPaid}
                             className={cn(workSectionClass, "order-6 @4xl/page:order-none @4xl/page:mt-4 @4xl/page:border-t @4xl/page:pt-[22px]")}
                         />
                     </div>
                 </div>
 
-                <div className={insightsOpen ? "contents" : cn(columnClosed, "@4xl/page:[grid-area:right]")}>
+                <div className={insightsOpen ? "contents" : cn(columnClosed, "@4xl/page:col-start-2 @4xl/page:row-span-2 @4xl/page:row-start-1")}>
                     <Statement
                         data={coreData}
                         profile={profile}
@@ -174,9 +174,9 @@ export function DashboardContent() {
                         // The panels morph to their new places rather than jumping
                         onToggleInsights={() => withViewTransition(() => setInsightsOpen((open) => !open))}
                         insightsId={INSIGHTS_ID}
-                        className="order-1 [view-transition-name:dash-statement] @4xl/page:order-none @4xl/page:[grid-area:statement]"
+                        className="order-1 [view-transition-name:dash-statement] @4xl/page:order-none @4xl/page:self-stretch @4xl/page:[grid-area:statement]"
                     />
-                    <div className="contents @4xl/page:flex @4xl/page:flex-col @4xl/page:[grid-area:side] @4xl/page:[view-transition-name:dash-side]">
+                    <div className="contents @4xl/page:flex @4xl/page:flex-col @4xl/page:self-start @4xl/page:[grid-area:side] @4xl/page:[view-transition-name:dash-side]">
                         <UpcomingDeadlines
                             data={coreData}
                             locale={locale}

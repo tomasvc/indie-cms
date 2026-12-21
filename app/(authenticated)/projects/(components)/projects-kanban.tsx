@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import {
     DndContext,
     DragOverlay,
-    PointerSensor,
+    MouseSensor,
+    TouchSensor,
     KeyboardSensor,
     useSensor,
     useSensors,
@@ -133,7 +134,9 @@ export function ProjectsKanban({ projects, clientNames, locale, showArchived, on
     }
 
     const sensors = useSensors(
-        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+        // On touch, press and hold to lift a card; a quick swipe still scrolls the board
+        useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
         useSensor(KeyboardSensor)
     );
 

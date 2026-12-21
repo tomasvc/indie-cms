@@ -1,10 +1,12 @@
 import { initials } from "@/components/workroom";
 import { cn } from "@/lib/utils";
+import { normalizeColour } from "@/lib/colour";
 
 /** The project's own colour, so it is recognised on its page and in every list.
  * 56px on the project's own page; lists pass a smaller size. */
 export function ProjectMark({ title, color, className }: { title: string; color?: string | null; className?: string }) {
-    const valid = color && /^#[0-9a-f]{6}$/i.test(color) ? color : null;
+    // Saved colours are OKLCH; older hex ones still count. Anything else falls back to the accent.
+    const valid = color ? normalizeColour(color) : null;
     return (
         <span
             aria-hidden
