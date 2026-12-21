@@ -4,9 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/workroom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Folder, Home, Menu, Receipt, Users } from "lucide-react";
+import { Folder, Home, Menu, Receipt, Settings, Users } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { NavUser } from "@/components/nav-user";
+import { RailCreate } from "@/components/rail-create";
 import { cn } from "@/lib/utils";
 
 const mainNav = [
@@ -15,11 +16,20 @@ const mainNav = [
     { label: "Clients", href: "/clients", icon: Users },
     { label: "Invoices", href: "/invoices", icon: Receipt },
 ];
+// Settings sits apart at the foot of the rail, but it is a destination like the rest, so the pill reaches it too
+const settingsNav = { label: "Settings", href: "/settings", icon: Settings };
+const allNav = [...mainNav, settingsNav];
 
 // A section stays highlighted on its detail pages too (e.g. /invoices/123)
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+
+/** A rail item: a 20px icon over a 12px label, 74px wide. Pressing it sinks it a little. */
+const railItemClass = cn(
+    "flex w-[74px] flex-col items-center gap-2 rounded-row px-1 pt-3.5 pb-2.5 text-caption leading-none font-semibold transition-[color,background-color,scale] duration-200 active:scale-[0.94] active:duration-75 motion-reduce:active:scale-100 [&_svg]:size-5",
+    focusRing
+);
 
 /**
  * The Workroom navigation rail: dark, narrow and always labelled (no icon-only state).
@@ -40,7 +50,7 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
                 </Link>
                 <nav aria-label="Primary">
                     <ul className="flex flex-col gap-1">
-                        {mainNav.map((item) => {
+                        {allNav.map((item) => {
                             const active = isActive(pathname, item.href);
                             return (
                                 <li key={item.href}>
@@ -70,14 +80,14 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
 
     return (
         <div className={cn(fontClassName, "flex h-full flex-col items-center px-2.5 pt-6 pb-5")}>
-            <nav aria-label="Primary" className="flex w-full flex-col items-center">
+            <nav aria-label="Primary" className="flex min-h-0 w-full flex-1 flex-col items-center">
                 <Link href="/dashboard" className={cn("mb-[18px] rounded-control", focusRing)}>
                     <LogoMark />
                     <span className="sr-only">Workroom dashboard</span>
                 </Link>
                 <RailNav pathname={pathname} />
             </nav>
-            <div className="mt-auto flex flex-col items-center gap-2">
+            <div className="mt-2 flex flex-col items-center gap-2">
                 <NavUser side="right" />
             </div>
         </div>
@@ -87,6 +97,8 @@ export function AppRail({ fontClassName }: { fontClassName: string }) {
 /**
  * The rail's destinations. One Rail Moss pill slides to the current page, and it moves as soon as
  * a destination is pressed, so the rail answers within a frame even while the page is loading.
+ * Below the four sections sits the New menu, an action rather than a place, so the pill never lands
+ * on it; Settings waits at the foot.
  */
 function RailNav({ pathname }: { pathname: string }) {
     const listRef = useRef<HTMLUListElement>(null);
@@ -102,11 +114,20 @@ function RailNav({ pathname }: { pathname: string }) {
         return () => window.clearTimeout(timer);
     }, [target]);
 
-    const current = target ?? mainNav.find((item) => isActive(pathname, item.href))?.href ?? null;
+    const current = target ?? allNav.find((item) => isActive(pathname, item.href))?.href ?? null;
 
     useLayoutEffect(() => {
-        const item = current ? listRef.current?.querySelector<HTMLElement>(`[data-href="${current}"]`) : null;
-        setPill(item ? { y: item.offsetTop, h: item.offsetHeight } : null);
+        const list = listRef.current;
+        const measure = () => {
+            const item = current ? list?.querySelector<HTMLElement>(`[data-href="${current}"]`) : null;
+            setPill(item ? { y: item.offsetTop, h: item.offsetHeight } : null);
+        };
+        measure();
+        // Settings follows the window's height, so the pill has to follow it there
+        if (!list) return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(list);
+        return () => observer.disconnect();
     }, [current]);
 
     useEffect(() => {
@@ -115,47 +136,51 @@ function RailNav({ pathname }: { pathname: string }) {
         return () => cancelAnimationFrame(frame);
     }, [pill, animate]);
 
+    const link = (item: (typeof allNav)[number], className?: string) => {
+        const active = isActive(pathname, item.href);
+        const shown = current === item.href;
+        return (
+            <li key={item.href} data-href={item.href} className={cn("relative", className)}>
+                <Link
+                    href={item.href}
+                    onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                        if (!isActive(pathname, item.href) || pathname !== item.href) setTarget(item.href);
+                    }}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                        railItemClass,
+                        shown
+                            ? cn("text-sidebar-accent-foreground", !pill && "bg-sidebar-accent")
+                            : "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                    )}
+                >
+                    <item.icon aria-hidden />
+                    <span>{item.label}</span>
+                </Link>
+            </li>
+        );
+    };
+
     return (
-        <div className="w-full">
-            <ul ref={listRef} className="relative flex flex-col items-center gap-2">
-                {pill && (
-                    <span
-                        aria-hidden
-                        className={cn(
-                            "pointer-events-none absolute top-0 left-1/2 w-[74px] rounded-row bg-sidebar-accent",
-                            animate && "transition-[translate,height] duration-300 ease-arrive motion-reduce:transition-none"
-                        )}
-                        style={{ translate: `-50% ${pill.y}px`, height: pill.h }}
-                    />
-                )}
-                {mainNav.map((item) => {
-                    const active = isActive(pathname, item.href);
-                    const shown = current === item.href;
-                    return (
-                        <li key={item.href} data-href={item.href} className="relative">
-                            <Link
-                                href={item.href}
-                                onClick={(event) => {
-                                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-                                    if (!isActive(pathname, item.href) || pathname !== item.href) setTarget(item.href);
-                                }}
-                                aria-current={active ? "page" : undefined}
-                                className={cn(
-                                    "flex w-[74px] flex-col items-center gap-2 rounded-row px-1 pt-3.5 pb-2.5 text-caption leading-none font-semibold transition-[color,background-color,scale] duration-200 active:scale-[0.94] active:duration-75 motion-reduce:active:scale-100 [&_svg]:size-5",
-                                    focusRing,
-                                    shown
-                                        ? cn("text-sidebar-accent-foreground", !pill && "bg-sidebar-accent")
-                                        : "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-                                )}
-                            >
-                                <item.icon aria-hidden />
-                                <span>{item.label}</span>
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>
+        <ul ref={listRef} className="relative flex w-full flex-1 flex-col items-center gap-2">
+            {pill && (
+                <span
+                    aria-hidden
+                    className={cn(
+                        "pointer-events-none absolute top-0 left-1/2 w-[74px] rounded-row bg-sidebar-accent",
+                        animate && "transition-[translate,height] duration-300 ease-arrive motion-reduce:transition-none"
+                    )}
+                    style={{ translate: `-50% ${pill.y}px`, height: pill.h }}
+                />
+            )}
+            {mainNav.map((item) => link(item))}
+            <li className="relative mt-1 flex flex-col items-center">
+                <span aria-hidden className="mb-3 block h-px w-10 bg-wr-seam" />
+                <RailCreate className={cn(railItemClass, "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent/50 data-[state=open]:text-sidebar-accent-foreground")} />
+            </li>
+            {link(settingsNav, "mt-auto")}
+        </ul>
     );
 }
 

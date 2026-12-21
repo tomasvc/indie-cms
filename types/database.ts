@@ -1051,6 +1051,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      end_demo_session: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       event_time: { Args: { p_day: string }; Returns: string }
       events_paused: { Args: Record<PropertyKey, never>; Returns: boolean }
       get_shared_invoice: { Args: { p_token: string }; Returns: Json }

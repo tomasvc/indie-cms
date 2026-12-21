@@ -58,8 +58,8 @@ const DEFAULT_VALUES: ProjectFormValues = {
  * and colour can be added from the project's Edit page later.
  */
 export function CreateProjectDialog({ trigger, clientId, open: openProp, onOpenChange }: {
-    /** The button that opens the dialog. */
-    trigger: ReactNode;
+    /** The button that opens the dialog. Leave it out when something else opens it, such as the rail's New menu. */
+    trigger?: ReactNode;
     /** Pre-selects this client, e.g. when opened from a client page. */
     clientId?: string;
     /** Controlled, for opening the dialog from elsewhere too, such as a phone menu. */
@@ -71,7 +71,7 @@ export function CreateProjectDialog({ trigger, clientId, open: openProp, onOpenC
     const setOpen = onOpenChange ?? setOpenState;
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>New project</DialogTitle>

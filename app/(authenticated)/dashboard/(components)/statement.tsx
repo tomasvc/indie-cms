@@ -5,6 +5,7 @@ import { rebilledByInvoice } from "@/lib/helpers/expenses";
 import { getClientRevenueBreakdown } from "@/lib/dashboard/financials";
 import { comparableChange, formatMoney, moneyEntries, todayISO, type MoneyByCurrency } from "@/lib/money";
 import { MoneyStack } from "@/components/money-stack";
+import { StatementContours } from "./statement-contours";
 import { moneyTotals } from "@/components/workroom";
 import { cn } from "@/lib/utils";
 import type { Invoice, Profile } from "@/types";
@@ -57,11 +58,12 @@ export function Statement({ data, profile, insightsOpen, onToggleInsights, insig
         <section
             aria-labelledby="owed-title"
             className={cn(
-                "flex flex-col rounded-panel bg-wr-statement p-[18px] text-wr-on-statement @2xl/page:p-6",
+                "relative isolate flex flex-col rounded-panel bg-wr-statement p-[18px] text-wr-on-statement @2xl/page:p-6",
                 insightsOpen && "@max-4xl/page:rounded-b-none",
                 className
             )}
         >
+            <StatementContours />
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 [grid-template-areas:'label_meta'_'amount_amount'_'note_note'] @md/page:[grid-template-areas:'label_meta'_'amount_note'] @4xl/page:[grid-template-areas:'label_meta'_'amount_amount'_'note_note']">
                 <h2 id="owed-title" className="text-title font-semibold text-wr-frost [grid-area:label]">Owed to you</h2>
                 <p className="justify-self-end text-right text-meta font-medium text-wr-frost tabular-nums [grid-area:meta] @2xl/page:text-body">

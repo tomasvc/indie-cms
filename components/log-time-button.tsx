@@ -15,7 +15,7 @@ import { TimeEntryForm } from "@/app/(authenticated)/projects/[id]/(components)/
 type LoggableProject = { id: string; title: string; currency: string | null; hourly_rate?: number | null; billing_type?: string | null };
 
 /** Log time from anywhere, without opening the project first. */
-export function LogTimeButton({ projects, rateDefaults, defaultProjectId, className, variant = "outline", locale, open: openProp, onOpenChange }: {
+export function LogTimeButton({ projects, rateDefaults, defaultProjectId, className, variant = "outline", locale, open: openProp, onOpenChange, hideTrigger = false }: {
     projects: LoggableProject[];
     className?: string;
     /** Your default rate and its currency, used where a project has no rate of its own. */
@@ -28,6 +28,8 @@ export function LogTimeButton({ projects, rateDefaults, defaultProjectId, classN
     /** Controlled, for opening the dialog from elsewhere too, such as a phone menu. */
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** Leave the button out when something else opens the dialog, such as the rail's New menu. */
+    hideTrigger?: boolean;
 }) {
     const [openState, setOpenState] = useState(false);
     const open = openProp ?? openState;
@@ -44,12 +46,14 @@ export function LogTimeButton({ projects, rateDefaults, defaultProjectId, classN
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant={variant} className={className}>
-                    <ClockIcon className="hidden @xl/page:block" aria-hidden />
-                    Log time
-                </Button>
-            </DialogTrigger>
+            {!hideTrigger && (
+                <DialogTrigger asChild>
+                    <Button variant={variant} className={className}>
+                        <ClockIcon className="hidden @xl/page:block" aria-hidden />
+                        Log time
+                    </Button>
+                </DialogTrigger>
+            )}
             <DialogContent>
                 {project && (
                     <TimeEntryForm

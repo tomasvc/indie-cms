@@ -456,6 +456,8 @@ Shared building blocks live in `components/workroom.tsx` (classes, `PageHeader`,
   - the 30-day note;
   - a two-cell definition list, Received this month and Left to invoice (fees, time and expenses not yet invoiced);
   - the Client insights disclosure button.
+
+  Behind the content sits the sign-in contour map, held still (`StatementContours`, the shader's `still` mode: one frame, redrawn only on resize or a theme change). It shows at 45% opacity in the top-right and fades out before the amount, so no figure sits on a line. The shader's colour variables point at the slab, seam and mint, so it follows every palette and dark mode. It fades in once on first paint and never moves after that, because motion beside the figures would only decorate. This texture belongs to the statement and the auth slab: no other surface gets it.
 - **Unboxed aside:** section titles and `FactRow` lists (label left in Pewter, 17px bold figure right, 1px rules between) sitting straight on the paper. Used for a project's Money and Client, and a client's Money and Contact.
 
 ### Money strip (Invoices)
@@ -586,13 +588,15 @@ Shared building blocks live in `components/workroom.tsx` (classes, `PageHeader`,
   - A 94px Damson column with a 22px radius, floating 16px from the window edge. In dark mode it gets a 1px seam edge.
   - Top: the Mist logo tile (40px, 12px radius, "W" in extra-bold Damson).
   - Then the four destinations as stacked items: a 20px icon over a 12px semibold label, 74px wide, 14px radius.
+  - Below them, after a 40px seam rule, the **New** item: the same shape, with a plus. It is an action, not a place, so the pill never lands on it. It opens a menu to the right: Log time (only while a project is active or in review), New invoice, New project, New client. These open the same dialogs as the page headers (New invoice goes to its form), and closing one returns focus to New.
+  - **Settings** sits at the foot, above the avatar. It is a destination like the four above, so it carries the pill and `aria-current` on its page.
   - Item colours: inactive items are Frost; hover tints them with Rail Plum at 50%; the current page is solid Rail Plum with Panel White text and `aria-current="page"`.
-  - At the foot: the account avatar (36px, Mist fallback initials). Its menu opens to the right and holds Settings, Theme (Light, Dark, Match system) and Sign out.
+  - At the very foot: the account avatar (36px, Mist fallback initials). Its menu opens to the right and holds the name and email, Settings and Log out. Theme lives in Settings.
   - The rail is pinned open. It is already the compact form, and the only smaller form would be icon-only navigation.
 - **Phone bar (under 768px):**
   - A sticky 56px bar on the page ground with a 1px rule below.
   - Contents: a 44px menu button, "Workroom" in 17px bold, then the avatar.
-  - The menu opens the rail as an 18rem sheet. It holds the logo and name, then 48px rows with icon and label side by side.
+  - The menu opens the rail as an 18rem sheet. It holds the logo and name, then 48px rows with icon and label side by side: the four destinations, then Settings. New stays off phones; each page header keeps its own create action there.
   - Choosing a destination closes the sheet.
 - **Focus:** inside the rail, focus rings are Rose.
 

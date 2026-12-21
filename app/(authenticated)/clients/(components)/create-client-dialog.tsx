@@ -12,16 +12,25 @@ import { DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useState } from "react";
 import { useFormAction } from "@/hooks/use-form-action";
 
-export function CreateClientDialog() {
-    const [open, setOpen] = useState(false);
+export function CreateClientDialog({ open: openProp, onOpenChange, hideTrigger = false }: {
+    /** Controlled, for opening the dialog from elsewhere too, such as the rail's New menu. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    hideTrigger?: boolean;
+} = {}) {
+    const [openState, setOpenState] = useState(false);
+    const open = openProp ?? openState;
+    const setOpen = onOpenChange ?? setOpenState;
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button className={headerActionClass}>
-                    <PlusIcon aria-hidden />
-                    New client
-                </Button>
-            </DialogTrigger>
+            {!hideTrigger && (
+                <DialogTrigger asChild>
+                    <Button className={headerActionClass}>
+                        <PlusIcon aria-hidden />
+                        New client
+                    </Button>
+                </DialogTrigger>
+            )}
             <DialogContent>
                 <CreateClientForm onCreated={() => setOpen(false)} />
             </DialogContent>

@@ -201,11 +201,16 @@ export function AuthShader({
   variant = "ribbons",
   controls,
   onReady,
+  still = false,
+  style,
 }: {
   className?: string;
   variant?: AuthShaderVariant;
   controls?: React.RefObject<AuthShaderControls>;
   onReady?: () => void;
+  /** Draw one frame and stop, as under reduced motion. Redraws only on resize or a theme change. */
+  still?: boolean;
+  style?: React.CSSProperties;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef(controls);
@@ -255,6 +260,7 @@ export function AuthShader({
     applyTheme();
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frozen = reduceMotion || still;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
@@ -280,7 +286,7 @@ export function AuthShader({
       resize();
       const c = controlsRef.current?.current;
       const fade = reduceMotion || !c ? 1 : c.fade;
-      if (!reduceMotion) shaderTime += Math.min(now - last, 100) / 1000;
+      if (!frozen) shaderTime += Math.min(now - last, 100) / 1000;
       last = now;
 
       gl.uniform1f(uFade, fade);
@@ -288,13 +294,13 @@ export function AuthShader({
       gl.uniform1f(uTime, shaderTime);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (framesDrawn === 0) canvas.style.visibility = "visible";
-      if (framesDrawn === (reduceMotion ? 0 : 1)) ready();
+      if (framesDrawn === (frozen ? 0 : 1)) ready();
       framesDrawn++;
     };
 
     const loop = (now: number) => {
       if (framesDrawn < 2 || now - last >= FRAME_MS) draw(now);
-      if (visible && !reduceMotion) raf = requestAnimationFrame(loop);
+      if (visible && !frozen) raf = requestAnimationFrame(loop);
     };
 
     const play = () => {
@@ -315,7 +321,7 @@ export function AuthShader({
     document.addEventListener("visibilitychange", onVisibility);
 
     const ro = new ResizeObserver(() => {
-      if (reduceMotion) draw(performance.now());
+      if (frozen) draw(performance.now());
     });
     ro.observe(canvas);
 
@@ -323,7 +329,7 @@ export function AuthShader({
       applyTheme();
       draw(performance.now());
     });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-palette"] });
 
     play();
 
@@ -338,14 +344,14 @@ export function AuthShader({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [variant]);
+  }, [variant, still]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden
       className={className}
-      style={{ visibility: "hidden" }}
+      style={{ ...style, visibility: "hidden" }}
     />
   );
 }
